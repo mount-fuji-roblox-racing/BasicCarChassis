@@ -9,7 +9,10 @@ local REAR_OFF, REAR_ON, BRAKING = Color3.fromRGB(90, 15, 15), Color3.fromRGB(17
 local function light(group: Instance, lit: boolean, colour: Color3, shines: boolean)
 	for _, part in group:GetDescendants() do
 		if part:IsA("BasePart") then
-			part.Color, part.Material = colour, if lit then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			local own = part:GetAttribute("OffColour") :: Color3? -- what it looks like when it is off, if the car says so
+			part.Color = if own and not lit then own else colour
+			-- Soft: the red floor of a lamp gets brighter, and only the bulbs in it glow
+			part.Material = if lit and not part:GetAttribute("Soft") then Enum.Material.Neon else Enum.Material.SmoothPlastic
 		elseif part:IsA("SpotLight") then
 			part.Enabled = shines
 		end
@@ -17,6 +20,7 @@ local function light(group: Instance, lit: boolean, colour: Color3, shines: bool
 end
 
 function Lamps.show(car: any, on: boolean, braking: boolean)
+	car:SetAttribute("Lit", on) -- pop-up headlights go up and down with this: the client's PopUps script
 	light(car.Lights.Headlights, on, if on then FRONT_ON else FRONT_OFF, on)
 	light(car.Lights.Tail, on or braking, if braking then BRAKING elseif on then REAR_ON else REAR_OFF, braking)
 end

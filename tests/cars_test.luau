@@ -1,0 +1,58 @@
+-- Every car in src/Cars has the numbers that the physics needs, and they are a road car's.
+local fs = require("@lune/fs")
+local W = require("./world")
+local Coupe = require("../src/Cars/Coupe") :: any
+local near = W.near
+
+-- The cars ask Roblox for CarSpecs, because the game puts a copy of their file inside the car
+local place: any = { Name = "CarSpecs" }
+function place.GetService() return place end
+function place.WaitForChild() return place end
+local extra = { game = place, modules = { CarSpecs = require("../src/CarSpecs") } }
+
+local cars: { [string]: any } = {}
+for _, file in fs.readDir("src/Cars") do
+	local name = string.gsub(file, "%.luau$", "")
+	cars[name] = load(`src/Cars/{name}`, extra)
+end
+
+return {
+	["every car has every number that the coupe has, of the same kind"] = function()
+		for name, car in cars do
+			local function look(from: any, to: any, path: string)
+				for key, value in from do
+					assert(type(to[key]) == type(value), `{name}: {path}{key} is {to[key]}`)
+					if type(value) == "table" and key ~= "gears" then look(value, to[key], `{path}{key}.`) end
+				end
+			end
+			look(Coupe, car, "")
+		end
+	end,
+	["the numbers are those of a road car, and the gears get longer"] = function()
+		local function between(value: number, least: number, most: number, what: string)
+			assert(value >= least and value <= most, `{what} is {value}`)
+		end
+		for name, car in cars do
+			between(car.mass, 800, 1900, `{name}: mass`)
+			between(car.frontWeight, 0.35, 0.66, `{name}: weight on the front`)
+			between(car.power / 745.7, 100, 650, `{name}: horsepower`)
+			between(car.redline, car.fullTorqueRpm + 500, 10000, `{name}: redline`)
+			near(car.front.driveShare + car.rear.driveShare, 1, 1e-9, `{name}: of the power`)
+			for i = 2, #car.gears do
+				assert(car.gears[i] < car.gears[i - 1], `{name}: gear {i} is shorter than gear {i - 1}`)
+			end
+		end
+	end,
+	["a car as heavy as the coupe gets the coupe's springs and brakes, a heavier one stronger ones"] = function()
+		local CarSpecs = require("../src/CarSpecs") :: any
+		local function make(mass: number): any
+			return CarSpecs.make({
+				mass = mass, frontWeight = Coupe.frontWeight, length = 4.24, width = 1.775, tyreRadius = 0.3128, power = 147000, peakTorque = 205,
+				fullTorqueRpm = 6000, idle = 800, redline = 7400, gears = { 3, 2, 1 }, finalDrive = 4, shiftTime = 0.1, frontDrive = 0, dragArea = 0.6,
+			})
+		end
+		near(make(Coupe.mass).front.springRate, Coupe.front.springRate, 1e-6, "N/m")
+		near(make(Coupe.mass * 1.5).rear.springRate, Coupe.rear.springRate * 1.5, 1e-6, "N/m")
+		near(make(Coupe.mass * 1.5).front.brakeTorque, Coupe.front.brakeTorque * 1.5, 1e-6, "Nm")
+	end,
+}
