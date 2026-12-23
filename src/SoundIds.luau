@@ -7,4 +7,6 @@ return {
 	squeal = 109487442763183, -- tyre squeal loop from the Roblox library
 	scrape = 9116893519, -- metal on concrete, Pro Sound Effects, from the Roblox library
 	wind = 5113213873, -- Creator Store, by WOOFER137
+	blocks = 96736575139316, -- our own: tyres over raised blocks, loop
+	post = 124274195941067, -- our own: a rubber post hit by a car
 }

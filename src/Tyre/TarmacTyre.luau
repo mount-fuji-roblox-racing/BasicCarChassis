@@ -28,7 +28,7 @@ local SHARED = {
 	fastFrom = 12,
 	fastTo = 30,
 }
-local SURFACES = { Grass = 0.6, LeafyGrass = 0.6, Ground = 0.65, Sand = 0.5, Rock = 0.8, Slate = 0.8 } -- everything else is 1
+local SURFACES = { Grass = 0.6, LeafyGrass = 0.6, Ground = 0.65, Sand = 0.5, Rock = 0.8, Slate = 0.8, Blocks = 0.85 } -- everything else is 1
 
 -- 0 below `from`, 1 above `to`, smooth between
 local function ease(from: number, to: number, x: number): number
