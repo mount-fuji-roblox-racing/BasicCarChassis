@@ -1,0 +1,120 @@
+-- THE WORD LIST. Every word that the code uses for the car, with its unit. It does nothing, so look things up here.
+-- Shared types. Metres, kilograms, seconds, newtons and radians everywhere.
+-- Directions are Roblox's: X right, Y up, Z back. Travel is positive when the wheel moves up.
+-- Steer is positive to the right.
+
+export type WheelName = "FL" | "FR" | "RL" | "RR"
+
+-- The car's shape
+export type Points = { [string]: Vector3 } -- suspension points by name, from the car's centre of mass
+export type WheelModel = { centre: Vector3, radius: number, points: Points }
+export type ModelData = { wheels: { [WheelName]: WheelModel } }
+
+-- The car's numbers
+export type Axle = {
+	springRate: number, -- N/m, of one spring
+	bumpDamping: number, -- N s/m, compressing
+	reboundDamping: number, -- N s/m, extending
+	antiRollBar: number, -- N/m of travel difference, left to right
+	bumpTravel: number, -- m, up from level to the bump stop
+	droopTravel: number, -- m, down from level to hanging
+	brakeTorque: number, -- Nm per wheel
+	handbrakeTorque: number, -- Nm per wheel
+	driveShare: number, -- 0 to 1, this axle's part of the drive
+	wheelInertia: number, -- kg m2 per wheel
+}
+export type Settings = {
+	mass: number, -- kg
+	tyre: string?, -- which file in Tyre. Without it: TarmacTyre
+	inertia: Vector3, -- kg m2, around the car's own X, Y and Z
+	front: Axle,
+	rear: Axle,
+	efficiency: number, -- share of the engine's torque that reaches the road
+	power: number, -- W
+	peakTorque: number, -- Nm, of the engine
+	engineBraking: number, -- Nm at the redline, throttle closed
+	idle: number, -- rpm
+	redline: number, -- rpm
+	gears: { number }, -- first to last, final drive included
+	dragArea: number, -- m2
+	steerLock: number, -- rad
+	steerSlip: number, -- rad past the bend itself that full steering may turn the front wheels
+	steerBend: number, -- m2/s2: how tight a bend full steering asks for
+	selfSteer: number, -- s, rad of steer per rad/s of yaw
+	driftHelp: number, -- 0 to 1: how much of a slide the front wheels steer into by themselves
+	driftHelpMost: number, -- rad, the most that the help may steer
+	steerPressRate: number, -- per second
+	steerReleaseRate: number, -- per second
+	gravityShare: number, -- of workspace.Gravity
+	hillGravity: number, -- m/s2, along the road
+}
+
+-- What goes into Car.step, and what comes out
+export type BodyState = {
+	cframe: CFrame, -- of the centre of mass
+	velocity: Vector3, -- m/s, world
+	spin: Vector3, -- rad/s, world
+	gravity: number, -- m/s2, after gravityShare
+}
+export type Inputs = { throttle: number, brake: number, steer: number, handbrake: boolean, reverse: boolean } & {
+	clutch: boolean?, -- pressed: no drive
+	manual: boolean?, -- sequential gearbox
+	shift: number?, -- sequential: gears up (or down, below 0), for one frame
+}
+export type Contact = {
+	point: Vector3, -- m, world, where the road is under the wheel
+	normal: Vector3,
+	material: string,
+}
+export type Contacts = { [WheelName]: Contact? }
+export type WheelResult = {
+	travel: number, -- m
+	steer: number, -- rad
+	camber: number, -- rad
+	spin: number, -- rad/s
+	slide: number, -- m/s
+	load: number, -- weight on it, 1 when parked, 0 in the air
+	grip: number, -- share in use, 0 to 1
+	weight: number, -- N on it
+	forward: number, -- N its tyre pushes the car forwards
+	side: number, -- N to the right
+}
+export type Result = {
+	force: Vector3, -- N, world, from the road (and later the air). Gravity is not in it
+	torque: Vector3, -- Nm, world, around the centre of mass
+	wheels: { [WheelName]: WheelResult },
+}
+
+-- What a plugin may know about the car. Read only
+export type State = {
+	speed: number, -- m/s at the front tyres' tread, like a real speedometer
+	gear: number, -- 0 is neutral, -1 reverse
+	rpm: number,
+	redline: number,
+	gearSpeeds: { number }, -- m/s at the redline, first to last
+	engine: { torque: number, toWheels: number, turning: number, open: boolean, limiting: boolean, shifting: number, kicking: boolean }, -- Sim/Engine
+	settings: Settings,
+	inputs: Inputs,
+	wheels: { [WheelName]: WheelResult },
+}
+-- Every module in Plugins is one of these. It starts when someone gets in, and stops when they get out
+export type Plugin = (root: BasePart) -> { update: (state: State) -> (), stop: () -> () }
+
+-- How much grip there is, in newtons: forwards, then sideways
+export type Tyre = {
+	limits: (
+		self: Tyre,
+		load: number,
+		restLoad: number,
+		slipAngle: number,
+		slipRatio: number,
+		camber: number,
+		speed: number,
+		material: string,
+		dt: number,
+		pulling: number -- share of the forward grip that the engine or the brakes use now, 0 to 1
+	) -> (number, number),
+}
+export type TyreFactory = (isFront: boolean) -> Tyre
+
+return {}

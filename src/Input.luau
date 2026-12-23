@@ -1,0 +1,249 @@
+-- WHAT THE DRIVER PRESSES. To change a key or a button, change the list ACTIONS below, or keyboard(), mouse() and controller().
+--
+-- Every key and button of the car, for keyboard, mouse, controller and phone. All work at the same time.
+-- Held things (pedals, steering) go into read(). Presses (gears, lights) become a named action that anyone can listen to.
+-- A wheel works if Roblox sees it as a controller.
+local UserInputService = game:GetService("UserInputService")
+local Types = require("./Types")
+local Controls = require("./Sim/Controls")
+local Devices = require("./Devices")
+local Touch = require("./Touch")
+
+local Input = {}
+
+-- The Studio checks (tests/studio) drive the car by setting this. nil: the player drives
+Input.scripted = nil :: Types.Inputs?
+Input.mouse = false -- steering with the mouse. N switches it
+
+-- ===== PRESSED ONCE: which key does what =====
+local KEY = Enum.KeyCode
+local ACTIONS: { [Enum.KeyCode]: string } = {
+	[KEY.E] = "gear up", [KEY.ButtonY] = "gear up",
+	[KEY.Q] = "gear down", [KEY.ButtonX] = "gear down",
+	[KEY.M] = "gearbox", [KEY.DPadUp] = "gearbox",
+	[KEY.V] = "camera", [KEY.DPadLeft] = "camera",
+	[KEY.H] = "lights",
+	[KEY.F6] = "debug",
+	[KEY.N] = "mouse",
+	[KEY.T] = "restart", [KEY.DPadDown] = "restart",
+	[KEY.R] = "back on road", [KEY.DPadRight] = "back on road",
+	[KEY.P] = "practice pad",
+	[KEY.G] = "tuning",
+	[KEY.Backspace] = "get out", [KEY.ButtonB] = "get out",
+}
+local STICK_ZONE = 0.05 -- of its way
+local MOUSE_WIDTH, MOUSE_ZONE = 0.35, 0.2 -- full lock this far from the middle, of the screen's width; of that way, still
+local LOOK = math.rad(50) -- Z and C
+local STILL = 0.3 -- m/s. Slower than this with no pedal down, it parks
+local SLOW = 1.4 -- m/s (5 km/h). Faster than this, one wrong button on a controller or phone must not throw you out
+
+-- ===== WHAT IT REMEMBERS =====
+local listeners: { [string]: { [any]: () -> () } } = {}
+local connections: { RBXScriptConnection } = {}
+local touch: Touch.Touch? = nil
+local reversing = false
+local handbrake, handbrakeHeld = false, false
+local manual = false -- sequential gearbox
+local shift = 0 -- presses since the last frame: up less down
+local pace = 0 -- m/s
+local keySteer = 0 -- how far the steering keys have turned the wheel, -1 to 1
+local away = false -- the player clicked out of the window
+local parked = true -- held by the handbrake until the driver does something, so that it does not roll away
+
+-- ===== PRESSES: gears, lights, camera and so on =====
+-- Run something when the driver presses for it. Returns how to stop that
+function Input.on(action: string, run: () -> ()): () -> ()
+	local all = listeners[action] or {}
+	listeners[action] = all
+	local id = {}
+	all[id] = run
+	return function()
+		all[id] = nil
+	end
+end
+
+function Input.press(action: string)
+	if action == "gear up" or action == "gear down" then
+		shift += if action == "gear up" then 1 else -1
+		manual = true -- shifting yourself takes over from the automatic. "gearbox" gives it back
+	elseif action == "gearbox" then
+		manual = not manual
+	elseif action == "mouse" then
+		Input.mouse = not Input.mouse
+	end
+	for _, run in table.clone(listeners[action] or {}) do
+		run()
+	end
+end
+
+-- ===== GETTING IN AND OUT =====
+-- From when the driver sits down. The E that got them in was before this, so it does not change gear
+function Input.start()
+	shift, reversing, handbrake, handbrakeHeld = 0, false, false, false
+	keySteer, away, parked = 0, false, true
+	touch = if UserInputService.TouchEnabled then Touch.start(Input.press) else nil
+	local function onPress(input: InputObject, taken: boolean)
+		local action = ACTIONS[input.KeyCode]
+		if action and not taken and not (action == "get out" and input.KeyCode ~= KEY.Backspace and pace > SLOW) then
+			Input.press(action)
+		end
+	end
+	connections = {
+		UserInputService.InputBegan:Connect(onPress),
+		-- A key that comes up in another window is never heard of here, and the car would drive on by itself
+		UserInputService.WindowFocusReleased:Connect(function()
+			away = true
+		end),
+		UserInputService.WindowFocused:Connect(function()
+			away = false
+		end),
+	}
+end
+
+-- After a restart: the wheel is straight, the car is not in reverse, and it waits for the driver
+function Input.letGo()
+	reversing, handbrake, keySteer, parked = false, false, 0, true
+end
+
+function Input.stop()
+	for _, connection in connections do
+		connection:Disconnect()
+	end
+	if touch then
+		touch.stop()
+	end
+	connections, touch = {}, nil
+end
+
+-- ===== HELD DOWN: pedals and steering, one function per device =====
+local function held(...: Enum.KeyCode): boolean
+	for _, key in { ... } do
+		if UserInputService:IsKeyDown(key) then
+			return true
+		end
+	end
+	return false
+end
+
+local function amount(on: boolean): number
+	return if on then 1 else 0
+end
+
+local function keyboard(): Devices.Asked
+	return {
+		throttle = amount(held(KEY.W, KEY.Up)),
+		brake = amount(held(KEY.S, KEY.Down)),
+		steer = 0,
+		keys = amount(held(KEY.D, KEY.Right)) - amount(held(KEY.A, KEY.Left)),
+		handbrake = held(KEY.Space),
+		clutch = held(KEY.LeftShift),
+	}
+end
+
+-- Left button goes, right button brakes, the pointer steers. The left hand has the handbrake and the clutch
+local function mouse(): Devices.Asked
+	local width = workspace.CurrentCamera.ViewportSize.X
+	local across = (UserInputService:GetMouseLocation().X - width / 2) / (width * MOUSE_WIDTH)
+	return {
+		throttle = amount(UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)),
+		brake = amount(UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)),
+		steer = Devices.deadzone(across, MOUSE_ZONE),
+		keys = 0,
+		handbrake = held(KEY.LeftShift, KEY.Space),
+		clutch = held(KEY.W),
+	}
+end
+
+local function sticks(pad: Enum.UserInputType): { [Enum.KeyCode]: Vector3 }
+	local at = {}
+	for _, input in UserInputService:GetGamepadState(pad) do
+		at[input.KeyCode] = input.Position
+	end
+	return at
+end
+
+local function controller(pad: Enum.UserInputType): Devices.Asked
+	local at = sticks(pad)
+	return {
+		throttle = (at[KEY.ButtonR2] or Vector3.zero).Z,
+		brake = (at[KEY.ButtonL2] or Vector3.zero).Z,
+		steer = Devices.deadzone((at[KEY.Thumbstick1] or Vector3.zero).X, STICK_ZONE),
+		keys = 0,
+		handbrake = UserInputService:IsGamepadButtonDown(pad, KEY.ButtonL1),
+		clutch = UserInputService:IsGamepadButtonDown(pad, KEY.ButtonR1),
+	}
+end
+
+-- ===== EVERY FRAME: all devices together =====
+local function devices(speed: number): { Devices.Asked }
+	local all = {}
+	if not UserInputService:GetFocusedTextBox() then -- not typing in the chat
+		table.insert(all, if Input.mouse then mouse() else keyboard())
+	end
+	for _, pad in UserInputService:GetConnectedGamepads() do
+		table.insert(all, controller(pad))
+	end
+	if touch then
+		table.insert(all, touch.read(speed, manual))
+	end
+	return all
+end
+
+-- What the driver does now. forwards: m/s the car rolls forwards. speed: m/s any way, so that the handbrake does not stay
+-- on in a sideways slide. dt: s since the last frame
+function Input.read(settings: Types.Settings, forwards: number, speed: number, dt: number): Types.Inputs
+	pace = speed
+	if Input.scripted then
+		return Input.scripted
+	end
+	local asked = Devices.combine(if away then {} else devices(speed))
+	keySteer = Controls.smooth(settings, keySteer, asked.keys, dt)
+
+	handbrake = Controls.handbrake(handbrake, handbrakeHeld, asked.handbrake, speed)
+	handbrakeHeld = asked.handbrake
+	local throttle, brake
+	throttle, brake, reversing = Devices.pedals(asked.throttle, asked.brake, forwards, reversing, manual)
+	-- Parked: from a restart, or from standing still with no pedal down, until a pedal is touched
+	local pedal = math.max(asked.throttle, asked.brake) > 0.05
+	parked = not pedal and (parked or speed < STILL)
+	local shifted = shift
+	shift = 0
+	return {
+		throttle = throttle,
+		brake = brake,
+		steer = Devices.stronger(keySteer, asked.steer),
+		handbrake = handbrake or parked,
+		reverse = reversing,
+		clutch = asked.clutch,
+		manual = manual,
+		shift = shifted,
+	}
+end
+
+-- ===== LOOKING AROUND =====
+-- Where the driver looks: rad to the left. Z and C, or the right stick. Pressing that stick looks back
+function Input.look(): number
+	local look = 0
+	if not UserInputService:GetFocusedTextBox() then
+		look = LOOK * (amount(held(KEY.Z)) - amount(held(KEY.C)))
+	end
+	for _, pad in UserInputService:GetConnectedGamepads() do
+		local stick = sticks(pad)[KEY.Thumbstick2] or Vector3.zero
+		local asked = if UserInputService:IsGamepadButtonDown(pad, KEY.ButtonR3) then math.pi else Devices.look(stick.X, stick.Y)
+		look = if asked ~= 0 then asked else look
+	end
+	return look
+end
+
+-- The right stick itself, for the free camera
+function Input.lookStick(): Vector2
+	for _, pad in UserInputService:GetConnectedGamepads() do
+		local stick = sticks(pad)[KEY.Thumbstick2] or Vector3.zero
+		if stick.Magnitude > STICK_ZONE * 2 then
+			return Vector2.new(stick.X, -stick.Y)
+		end
+	end
+	return Vector2.zero
+end
+
+return Input
