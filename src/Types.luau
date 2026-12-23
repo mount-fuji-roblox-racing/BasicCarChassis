@@ -56,6 +56,8 @@ export type Settings = {
 	clutchBite: number, -- times the engine's torque that the clutch can carry while it slips
 	flywheel: number, -- kg m2
 	dragArea: number, -- m2
+	gutterHold: number, -- times a wheel's parked weight: how hard a gutter's wall can hold it
+	gutterScrub: number, -- share of that which rubs off as drag
 	steerLock: number, -- rad
 	lockLostPerSpeed: number, -- share of lock lost per m/s
 	lockLostMax: number, -- 0 to 1
@@ -90,10 +92,17 @@ export type Inputs = { throttle: number, brake: number, steer: number, handbrake
 	manual: boolean?, -- sequential gearbox
 	shift: number?, -- sequential: gears up (or down, below 0), for one frame
 }
+-- A wall beside a wheel, low down: the side of a gutter
+export type Wall = {
+	point: Vector3, -- m, world, anywhere on it
+	away: Vector3, -- out of the wall, towards the wheel
+	height: number, -- m, from the gutter's floor to its edge
+}
 export type Contact = {
 	point: Vector3, -- m, world, where the road is under the wheel
 	normal: Vector3,
 	material: string,
+	walls: { [string]: Wall }?, -- only in a gutter: left and right
 }
 export type Contacts = { [WheelName]: Contact? }
 export type WheelResult = {
@@ -107,6 +116,7 @@ export type WheelResult = {
 	weight: number, -- N on it
 	forward: number, -- N its tyre pushes the car forwards
 	side: number, -- N to the right
+	hook: number?, -- N a gutter's wall holds it with
 }
 export type Result = {
 	force: Vector3, -- N, world, from the road (and later the air). Gravity is not in it

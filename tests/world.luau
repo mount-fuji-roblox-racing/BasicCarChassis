@@ -64,7 +64,7 @@ function world.new(o: any): any
 		cframe = CFrame.fromMatrix(place.position + up * world.MIDDLE, place.right, up)
 	end
 	return setmetatable({
-		settings = settings, model = model, car = Car.new(settings, model, o.tyre or require("../src/Tyre/" .. settings.tyre)), line = o.line, roads = o.roads,
+		settings = settings, model = model, car = Car.new(settings, model, o.tyre or require("../src/Tyre/" .. settings.tyre)), line = o.line, roads = o.roads, gutter = o.gutter,
 		normal = tilt.UpVector, start = cframe, near = {}, result = nil :: any,
 		body = { cframe = cframe, velocity = cframe.LookVector * ((o.kmh or 0) / 3.6), spin = Vector3.zero, gravity = world.GRAVITY },
 	}, World)
@@ -81,10 +81,17 @@ function World:contacts(): Types.Contacts
 			local place = self.roads.at(self.line, along)
 			normal, through = place.right:Cross(place.forward), place.position
 		end
+		local walls
+		if self.gutter then -- (line, along, side) -> how deep the ground is there, and its walls
+			local along, side = self.roads.find(self.line, from, self.near[name])
+			local depth
+			depth, walls = self.gutter(self.line, along, side)
+			through -= normal * depth
+		end
 		local facing = cframe.UpVector:Dot(normal)
 		local length = (from - through):Dot(normal) / facing
 		if facing > 0.01 and length >= 0 and length < 1.7 then
-			contacts[name] = { point = from - cframe.UpVector * length, normal = normal, material = "Asphalt" }
+			contacts[name] = { point = from - cframe.UpVector * length, normal = normal, material = "Asphalt", walls = walls }
 		end
 	end
 	return contacts

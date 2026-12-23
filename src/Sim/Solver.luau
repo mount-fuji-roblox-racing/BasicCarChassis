@@ -12,6 +12,7 @@
 local Types = require("../Types")
 local Body = require("./Body")
 local Geometry = require("./Geometry")
+local Hook = require("./Hook")
 local Suspension = require("./Suspension")
 local Wheel = require("./Wheel")
 
@@ -138,25 +139,47 @@ function Solver.solve(
 	local pull = Vector3.new(0, -state.gravity, 0) + (relief or Vector3.zero)
 	local result: Types.Result = { force = (relief or Vector3.zero) * car.settings.mass, torque = Vector3.zero, wheels = {} }
 	local grips: { [Wheel]: Grip? } = {}
+	local hooks: { [Wheel]: { any } } = {}
+	local held: { [Wheel]: number } = {}
 
 	-- Each slice: gravity, find the road, then improve the guess PASSES times, then add it all up
 	for _ = 1, slices do
 		body.velocity += body.cframe:VectorToObjectSpace(pull * body.slice)
 		for _, wheel in car.wheels do
 			grips[wheel] = Wheel.findRoad(body, wheel, demands[wheel.name].steer, contacts[wheel.name])
+			hooks[wheel] = Hook.find(body, wheel, grips[wheel], contacts[wheel.name], car.settings.gutterHold)
 		end
 		for _, wheel in car.wheels do
 			carryOn(body, wheel, grips[wheel], demands[wheel.name])
+			for _, hook in hooks[wheel] do
+				Hook.carryOn(body, hook)
+			end
 		end
 		for _ = 1, PASSES do
 			for _, wheel in car.wheels do
 				solveWheel(body, wheel, grips[wheel], demands[wheel.name], car.settings.brakeSlip)
+				for _, hook in hooks[wheel] do
+					Hook.solve(body, hook)
+				end
 			end
 		end
 		for _, wheel in car.wheels do
 			local force, torque = pushOnCar(body, wheel, grips[wheel])
 			result.force += force / slices
 			result.torque += torque / slices
+			held[wheel] = 0
+			for _, hook in hooks[wheel] do
+				local rub = Hook.rub(body, hook, car.settings.gutterScrub)
+				if rub ~= 0 then
+					Body.apply(body, hook.along, rub)
+				end
+				local push, along = hook.push, hook.along
+				local f = push.direction * hook.memory.force + (if along then along.direction * rub else Vector3.zero)
+				local t = push.lever * hook.memory.force + (if along then along.lever * rub else Vector3.zero)
+				result.force += body.cframe:VectorToWorldSpace(f) / slices
+				result.torque += body.cframe:VectorToWorldSpace(t) / slices
+				held[wheel] += hook.memory.force
+			end
 		end
 		Body.advance(body)
 	end
@@ -176,6 +199,7 @@ function Solver.solve(
 			weight = wheel.load,
 			forward = wheel.forward,
 			side = wheel.side,
+			hook = held[wheel],
 			-- Of what it can push forwards. The sideways limit is no use here: it grows with the slip angle, from 0
 			grip = if grip and wheel.load > 0
 				then math.min(1, math.sqrt(wheel.forward ^ 2 + wheel.side ^ 2) / (grip.forwardLimit * wheel.load))

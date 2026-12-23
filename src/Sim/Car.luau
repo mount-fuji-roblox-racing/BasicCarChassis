@@ -51,6 +51,7 @@ function Car.new(settings: Types.Settings, model: Types.ModelData, tyre: Types.T
 			forward = 0,
 			side = 0,
 			braking = 0,
+			hooks = {},
 		}
 	end
 	local fl, fr, rl, rr = wheel("FL", -1), wheel("FR", 1), wheel("RL", -1), wheel("RR", 1)
@@ -80,6 +81,7 @@ end
 function Car.reset(car: Car)
 	for _, wheel in car.wheels do
 		wheel.travel, wheel.spin, wheel.load, wheel.forward, wheel.side, wheel.braking = 0, 0, 0, 0, 0, 0
+		table.clear(wheel.hooks)
 	end
 	car.swing, car.sliding, car.engine = 0, 0, Engine.new(car.settings)
 end

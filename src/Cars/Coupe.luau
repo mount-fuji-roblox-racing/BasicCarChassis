@@ -66,6 +66,8 @@ return {
 	clutchBite = 1.5, -- times the engine's torque that the clutch can carry while it slips
 	flywheel = 0.12, -- kg m2. Higher: a stronger kick when you let go of the clutch
 	dragArea = 0.72, -- m2. More than the real car's air drag, because nothing else here slows a rolling car: it tops out at the real 226 km/h
+	gutterHold = 2.5, -- FEEL: of a wheel's parked weight, how hard a gutter's wall can hold it. More: faster in gutters
+	gutterScrub = 0.08, -- FEEL: share of that which rubs off as drag
 	brakeSlip = 0.1, -- brakes aim for wheels this share slower than the road. Lower: like ABS. 1: they lock
 
 	steerLock = math.rad(36), -- a lot: room to hold a slide
