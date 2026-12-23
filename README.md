@@ -6,7 +6,9 @@ The driving part of Midnight Touge Racing (MTR), and of RIJ (Racing in Japan) la
 
 | What | Where |
 |---|---|
-| how a car drives: weight, power, gears, brakes, steering | `src/Cars/Coupe` (based on the Toyota GT86) |
+| how all cars drive: springs, brakes, steering | `src/Cars/Coupe` (based on the Toyota GT86). The other cars are scaled from it |
+| one car: weight, size, power, gears, driven wheels | its file in `src/Cars` |
+| how a car is scaled from the coupe | `src/CarSpecs` |
 | how it slides | `src/Tyre/TarmacTyre`, with the numbers of "Tarmac drift" in `src/Setups` over it |
 | keys and buttons | `src/Input`, the list ACTIONS |
 | phone buttons | `src/Touch` |
@@ -17,7 +19,7 @@ The driving part of Midnight Touge Racing (MTR), and of RIJ (Racing in Japan) la
 | the debug menu (G): what is in it | `src/Tuning` |
 | the debug menu: how it looks | `src/DebugMenu` |
 
-A new car is a new file in `src/Cars` and a model, never a copied script.
+A new car is a new file in `src/Cars` and a model, never a copied script. The model is in GameAssets.
 
 ## Rules
 
