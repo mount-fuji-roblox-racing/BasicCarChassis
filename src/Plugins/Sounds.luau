@@ -1,8 +1,14 @@
--- THE ENGINE'S SOUND. Two loops, idle and engine: more revs, higher pitch.
--- Engine and handbrake lever. Only the driver hears them.
+-- THE ENGINE'S SOUND, and the handbrake lever. Every car has its own loops (EngineSounds): idle, rev with the foot down, release with
+-- the foot off, and the limiter. Each plays as fast as the engine turns. Only the driver hears them.
 local Types = require("../Types")
 
+local EngineSounds = require("../EngineSounds")
 local SoundIds = require("../SoundIds")
+
+local IDLE_UNTIL, IDLE_GONE = 1.3, 2.6 -- times the idle revs: all idle sound below, none above
+local LOUD, QUIET = 0.7, 0.4 -- FEEL: volume at the redline, and just above idle
+local LIMITER_VOLUME, LIMITER_HOLDS = 0.35, 0.12 -- s: the limiter flickers, its sound should not
+local SMOOTH = 0.06 -- s, from foot down to foot off
 
 local function sounds(root: BasePart)
 	local made: { Sound } = {}
@@ -19,17 +25,30 @@ local function sounds(root: BasePart)
 		table.insert(made, new)
 		return new
 	end
-	local engine, idle, lever = sound(SoundIds.engine, true), sound(SoundIds.idle, true), sound(SoundIds.lever, false)
-	local pulled = false
+	-- The game writes on the car which one it is
+	local own = EngineSounds[((root.Parent :: Instance):GetAttribute("CarId") :: any) or "GT86"] or EngineSounds.GT86
+	local idle, rev, release = sound(own.idle[1], true), sound(own.rev[1], true), sound(own.release[1], true)
+	local limiter = if own.limiter then sound(own.limiter, true) else nil
+	local lever = sound(SoundIds.lever, false)
+	local pulled, foot, before, limited = false, 0, os.clock(), -1
 
 	return {
 		update = function(state: Types.State)
-			local revs = state.rpm / state.redline
-			local low = math.clamp(1 - (revs - 0.15) * 4, 0, 1) -- all idle sound at a standstill, none from 40% revs
-			engine.PlaybackSpeed = 0.55 + 1.2 * revs -- FEEL: these two depend on the recording
-			engine.Volume = (1 - low) * (0.35 + 0.35 * state.inputs.throttle)
-			idle.PlaybackSpeed = 0.85 + revs
+			local now = os.clock()
+			foot += (state.inputs.throttle - foot) * math.min((now - before) / SMOOTH, 1)
+			before = now
+			local rpm = math.max(state.rpm, 1)
+			local low = math.clamp((IDLE_GONE - rpm / state.settings.idle) / (IDLE_GONE - IDLE_UNTIL), 0, 1)
+			local loud = (1 - low) * (QUIET + (LOUD - QUIET) * math.min(rpm / state.redline, 1))
+			idle.PlaybackSpeed, rev.PlaybackSpeed, release.PlaybackSpeed = rpm / own.idle[2], rpm / own.rev[2], rpm / own.release[2]
 			idle.Volume = low * 0.5
+			rev.Volume, release.Volume = loud * math.sqrt(foot), loud * 0.7 * math.sqrt(1 - foot)
+			if limiter then
+				if state.engine.limiting then
+					limited = now
+				end
+				limiter.Volume = if now - limited < LIMITER_HOLDS and limited >= 0 then LIMITER_VOLUME else 0
+			end
 
 			if state.inputs.handbrake ~= pulled then
 				pulled = state.inputs.handbrake

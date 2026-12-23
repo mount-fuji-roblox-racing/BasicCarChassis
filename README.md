@@ -14,7 +14,8 @@ The driving part of Midnight Touge Racing (MTR), and of RIJ (Racing in Japan) la
 | phone buttons | `src/Touch` |
 | cameras and speed feel | `src/CameraViews`, `src/Plugins/Cameras` |
 | smoke, tyre marks, squeal | `src/Plugins/Tyres` |
-| sounds | `src/SoundIds` (stand-ins, replace before release) |
+| engine sounds of each car | `src/EngineSounds` |
+| other sounds | `src/SoundIds` (stand-ins, replace before release) |
 | the setups (B). **"Tarmac drift" is the one the game uses**, the others are only there to compare | `src/Setups` |
 | the debug menu (G): what is in it | `src/Tuning` |
 | the debug menu: how it looks | `src/DebugMenu` |
