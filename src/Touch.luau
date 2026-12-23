@@ -11,6 +11,7 @@ local Touch = {}
 export type Touch = { read: (speed: number, manual: boolean) -> Devices.Asked, stop: () -> (), touching: { [any]: Vector2 } }
 
 local BIG, SMALL, GAP = 80, 46, 10 -- px
+local TOP = 72 -- px from the top to the small buttons: the game has its money above them
 local TILT, TILT_ZONE = 40, 0.12 -- deg for full lock; of that, still
 local SLOW = 1.4 -- m/s. Get out and the steering mode only show when slower
 local FAINT, PUSHED = 0.55, 0.15 -- see-through
@@ -57,8 +58,10 @@ function Touch.start(press: (action: string) -> ()): Touch
 	local gas = button(screen, "GAS", true, false, 20, 20, BIG, BIG * 1.6)
 	local brake = button(screen, "BRAKE", true, false, 20 + far, 20, BIG, BIG * 1.6)
 	local hand = button(screen, "HAND-\nBRAKE", true, false, 20, 20 + BIG * 1.6 + GAP, BIG, 50)
-	local up = button(screen, "GEAR +", true, false, 20 + far, 20 + BIG * 1.6 + GAP, BIG, 50)
-	local down = button(screen, "GEAR -", true, false, 20 + far * 2, 20 + BIG * 1.6 + GAP, BIG, 50)
+	-- Only when you shift yourself. Above the brake is free: the game puts its own button there
+	local up = button(screen, "GEAR +", true, false, 20 + far * 2, 20 + 50 + GAP, BIG, 50)
+	local down = button(screen, "GEAR -", true, false, 20 + far * 2, 20, BIG, 50)
+	up.Visible, down.Visible = false, false
 
 	-- The buttons that you tap instead of hold
 	local taps: { [GuiButton]: () -> () } = {
@@ -67,7 +70,7 @@ function Touch.start(press: (action: string) -> ()): Touch
 	}
 	local small = {}
 	for i, each in { { "AUTO", "gearbox" }, { "CAM", "camera" }, { "STEER", "" }, { "EXIT", "get out" } } do
-		local new = button(screen, each[1], false, true, 20 + (i - 1) * (SMALL + 6), 8, SMALL, SMALL)
+		local new = button(screen, each[1], false, true, 20 + (i - 1) * (SMALL + 6), TOP, SMALL, SMALL)
 		small[each[1]] = new
 		taps[new] = function() press(each[2]) end
 	end
@@ -149,6 +152,7 @@ function Touch.start(press: (action: string) -> ()): Touch
 		read = function(speed: number, manual: boolean): Devices.Asked
 			small.EXIT.Visible, small.STEER.Visible = speed < SLOW, speed < SLOW
 			small.AUTO.Text = if manual then "SEQ" else "AUTO"
+			up.Visible, down.Visible = manual, manual
 			if not screen.Enabled then
 				return Devices.combine({})
 			end
