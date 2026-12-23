@@ -12,6 +12,7 @@ The driving part of Midnight Touge Racing (MTR), and of RIJ (Racing in Japan) la
 | how it slides | `src/Tyre/TarmacTyre`, with the numbers of "Tarmac drift" in `src/Setups` over it |
 | keys and buttons | `src/Input`, the list ACTIONS |
 | phone buttons | `src/Touch` |
+| the look of every screen | `src/Gui`; the round dial is `src/Gauge`, where it stands is at the top of `src/Plugins/Dash` |
 | cameras and speed feel | `src/CameraViews`, `src/Plugins/Cameras` |
 | smoke, tyre marks, squeal | `src/Plugins/Tyres` |
 | engine sounds of each car | `src/EngineSounds` |

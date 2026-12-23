@@ -11,10 +11,10 @@ local Touch = {}
 export type Touch = { read: (speed: number, manual: boolean) -> Devices.Asked, stop: () -> (), touching: { [any]: Vector2 } }
 
 local BIG, SMALL, GAP = 80, 46, 10 -- px
-local TOP = 72 -- px from the top to the small buttons: the game has its money above them
+local TOP = 48 -- px from the top to the small buttons: the game has its money above them
 local TILT, TILT_ZONE = 40, 0.12 -- deg for full lock; of that, still
 local SLOW = 1.4 -- m/s. Get out and the steering mode only show when slower
-local FAINT, PUSHED = 0.55, 0.15 -- see-through
+local FAINT, PUSHED = 0.72, 0.3 -- see-through
 
 -- ===== THE THREE STEERING MODES =====
 local mode = "Buttons" -- kept for the next car
@@ -29,12 +29,13 @@ end
 -- ===== HELPERS: make a button, and is a finger on it? =====
 -- x, y: px from the corner that it belongs to. right: that corner is the right one. top: and the upper one
 local function button(screen: ScreenGui, words: string, right: boolean, top: boolean, x: number, y: number, width: number, height: number): any
-	local new = Gui.make("TextButton", screen, 0, 0, width, height, Color3.fromRGB(18, 19, 22))
+	local new = Gui.make("TextButton", screen, 0, 0, width, height, Gui.INK)
 	new.AnchorPoint = Vector2.new(if right then 1 else 0, if top then 0 else 1)
 	new.Position = UDim2.new(new.AnchorPoint.X, if right then -x else x, new.AnchorPoint.Y, if top then y else -y)
 	new.AutoButtonColor, new.BackgroundTransparency = false, FAINT
-	new.Text, new.TextColor3, new.Font, new.TextSize = words, Gui.WHITE, Enum.Font.GothamBold, if height > SMALL then 15 else 11
-	Instance.new("UICorner", new)
+	new.Text, new.TextColor3, new.FontFace, new.TextSize = words, Gui.WHITE, Gui.FONT, if height > SMALL then 18 else 12
+	Instance.new("UICorner", new).CornerRadius = UDim.new(0, 6)
+	Gui.edge(new).Transparency = 0.6
 	return new
 end
 
@@ -58,9 +59,9 @@ function Touch.start(press: (action: string) -> ()): Touch
 	local gas = button(screen, "GAS", true, false, 20, 20, BIG, BIG * 1.6)
 	local brake = button(screen, "BRAKE", true, false, 20 + far, 20, BIG, BIG * 1.6)
 	local hand = button(screen, "HAND-\nBRAKE", true, false, 20, 20 + BIG * 1.6 + GAP, BIG, 50)
-	-- Only when you shift yourself. Above the brake is free: the game puts its own button there
-	local up = button(screen, "GEAR +", true, false, 20 + far * 2, 20 + 50 + GAP, BIG, 50)
-	local down = button(screen, "GEAR -", true, false, 20 + far * 2, 20, BIG, 50)
+	-- Only when you shift yourself. Above the brake. Left of the brake is free: the dash and the game's own button are there
+	local up = button(screen, "+", true, false, 20 + far, 20 + BIG * 1.6 + GAP, SMALL, 50)
+	local down = button(screen, "-", true, false, 20 + far + SMALL + 6, 20 + BIG * 1.6 + GAP, SMALL, 50)
 	up.Visible, down.Visible = false, false
 
 	-- The buttons that you tap instead of hold

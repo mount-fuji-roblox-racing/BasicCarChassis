@@ -10,7 +10,28 @@ local Gui = {
 	GREEN = Color3.fromRGB(90, 200, 110),
 	YELLOW = Color3.fromRGB(240, 200, 70),
 	BLUE = Color3.fromRGB(90, 170, 255),
+	INK = Color3.fromRGB(11, 13, 17), -- what everything stands on
+	FONT = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.Bold), -- all letters
+	FAST = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.Bold, Enum.FontStyle.Italic), -- numbers that run
 }
+
+-- A hairline around something. colour, thick: only when it says something
+function Gui.edge(on: GuiObject, colour: Color3?, thick: number?): UIStroke
+	local edge = Instance.new("UIStroke")
+	edge.Color, edge.Thickness, edge.ApplyStrokeMode = colour or Gui.WHITE, thick or 1, Enum.ApplyStrokeMode.Border
+	edge.Transparency = if colour then 0 else 0.82
+	edge.Parent = on
+	return edge
+end
+
+-- A soft dark edge around letters that stand on the road without a box
+function Gui.outline(on: Instance, thick: number): UIStroke
+	local edge = Instance.new("UIStroke")
+	edge.Color, edge.Thickness, edge.ApplyStrokeMode = Gui.INK, thick, Enum.ApplyStrokeMode.Contextual
+	edge.Transparency = 0.45
+	edge.Parent = on
+	return edge
+end
 
 -- Where screens go
 function Gui.home(): Instance
@@ -39,7 +60,7 @@ end
 function Gui.text(parent: Instance, x: number, y: number, width: number, height: number, size: number, words: string?): TextLabel
 	local label = Gui.make("TextLabel", parent, x, y, width, height)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamBold
+	label.FontFace = Gui.FONT
 	label.TextSize, label.TextColor3, label.Text = size, Gui.WHITE, words or ""
 	return label
 end
@@ -48,6 +69,8 @@ end
 function Gui.bar(parent: Instance, x: number, y: number, width: number, height: number, colour: Color3, upwards: boolean?): Frame
 	local back = Gui.make("Frame", parent, x, y, width, height, Gui.GREY)
 	local fill = Gui.make("Frame", back, 0, 0, 0, 0, colour)
+	Instance.new("UICorner", back).CornerRadius = UDim.new(0.5, 0)
+	Instance.new("UICorner", fill).CornerRadius = UDim.new(0.5, 0)
 	if upwards then
 		fill.AnchorPoint, fill.Position = Vector2.new(0, 1), UDim2.fromScale(0, 1)
 	end
@@ -59,10 +82,11 @@ function Gui.panel(name: string, corner: Vector2, margin: Vector2, width: number
 	local screen = Instance.new("ScreenGui")
 	screen.Name, screen.ResetOnSpawn = name, false
 	screen.Parent = Gui.home()
-	local panel = Gui.make("Frame", screen, 0, 0, width, height, Color3.fromRGB(18, 19, 22))
+	local panel = Gui.make("Frame", screen, 0, 0, width, height, Gui.INK)
 	panel.AnchorPoint, panel.Position = corner, UDim2.new(corner.X, margin.X, corner.Y, margin.Y)
-	panel.BackgroundTransparency = 0.3
-	Instance.new("UICorner", panel)
+	panel.BackgroundTransparency = 0.22
+	Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 4)
+	Gui.edge(panel)
 	return screen, panel
 end
 
