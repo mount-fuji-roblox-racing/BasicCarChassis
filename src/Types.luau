@@ -28,6 +28,7 @@ export type Settings = {
 	mass: number, -- kg
 	tyre: string?, -- which file in Tyre. Without it: TarmacTyre
 	inertia: Vector3, -- kg m2, around the car's own X, Y and Z
+	frontWeight: number, -- share of the weight on the front wheels. Read once, when the car is made
 	front: Axle,
 	rear: Axle,
 	efficiency: number, -- share of the engine's torque that reaches the road
@@ -36,10 +37,15 @@ export type Settings = {
 	engineBraking: number, -- Nm at the redline, throttle closed
 	idle: number, -- rpm
 	redline: number, -- rpm
-	gears: { number }, -- first to last, final drive included
+	gears: { number }, -- first to last
 	finalDrive: number, -- times all of them
-	boostRpm: number, -- the turbo is awake from here
-	noBoost: number, -- share of the torque without it
+	fullTorqueRpm: number, -- all of the torque from here
+	lowRevTorque: number, -- share of the torque at the lowest revs
+	aspiration: string, -- "None", "Turbo" or "Super"
+	boostBar: number, -- bar above the air outside, the most
+	spoolRpm: number, -- a turbo gives all its boost from here
+	lagTime: number, -- s a turbo takes to spin up
+	antiLag: number, -- 0 to 1: how much of its speed it keeps with the throttle closed
 	shiftUp: number, -- of the redline: where the automatic takes the next gear
 	shiftDown: number, -- of the redline: it goes down when the lower gear would turn slower than this
 	shiftTime: number, -- s without drive
@@ -114,7 +120,7 @@ export type State = {
 	rpm: number,
 	redline: number,
 	gearSpeeds: { number }, -- m/s at the redline, first to last
-	engine: { torque: number, toWheels: number, turning: number, open: boolean, limiting: boolean, shifting: number, kicking: boolean }, -- Sim/Engine
+	engine: { boost: number, torque: number, toWheels: number, turning: number, open: boolean, limiting: boolean, shifting: number, kicking: boolean }, -- Sim/Engine
 	settings: Settings,
 	inputs: Inputs,
 	wheels: { [WheelName]: WheelResult },

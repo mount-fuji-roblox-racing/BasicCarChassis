@@ -63,8 +63,12 @@ return {
 		for index in Setups do
 			local s0 = session(index)
 			for i, each in s0.rows do
-				for _, value in { each.least, each.most } do
+				for turn, value in { each.least, each.most, each.least, each.most } do
 					local s, w = session(index)
+					if turn > 2 then -- again with a turbo, for what only a turbo uses
+						if each.group ~= "ENGINE" and each.group ~= "GEARS" then break end
+						Tuning.set(s, row(s, "aspiration"), 2)
+					end
 					Tuning.set(s, s.rows[i], value)
 					for _, press in { { throttle = 1, steer = 1 }, { throttle = 0, steer = -0.5, brake = 1 }, { throttle = 1, steer = 0, handbrake = true }, { throttle = 1, steer = 0 } } do
 						local ok, message = pcall(function() w:run(0.4, press) end)
@@ -78,7 +82,8 @@ return {
 	end,
 	["+ and - go to the next whole step, also from a number in between"] = function()
 		local s = session(3)
-		local torque = row(s, "peakTorque") -- 285, in steps of 10
+		local torque = row(s, "peakTorque") -- in steps of 10
+		Tuning.set(s, torque, 285)
 		Tuning.step(s, torque, 1)
 		near(torque.read(s.car), 290, 1e-6, "Nm after +")
 		Tuning.step(s, torque, 1)
@@ -90,7 +95,7 @@ return {
 	["what follows: weight takes the inertia along, front power leaves the rest to the rear, lowering moves the wheels"] = function()
 		local s, w = session(3)
 		local before = w.settings.inertia.Y
-		Tuning.set(s, row(s, "mass"), 2160)
+		Tuning.set(s, row(s, "mass"), 2490)
 		near(w.settings.inertia.Y, before * 2, 0.01, "kg m2")
 		Tuning.set(s, row(s, "front.driveShare"), 50)
 		near(w.settings.rear.driveShare, 0.5, 1e-9)
@@ -104,12 +109,12 @@ return {
 		Tuning.set(s, row(s, "power"), 400)
 		Tuning.set(s, row(s, "tyre.rear.side"), 1)
 		Tuning.use(s, 2)
-		near(row(s, "power").read(s.car), 170000 / 745.7, 0.01, "hp in the second")
+		near(row(s, "power").read(s.car), 147000 / 745.7, 0.01, "hp in the second")
 		near(row(s, "tyre.rear.side").read(s.car), 0.82, 1e-9)
 		Tuning.use(s, 1)
 		near(row(s, "power").read(s.car), 400, 1e-6, "hp back in the first")
 		local text = Tuning.text(s)
-		assert(string.find(text, "power = 400 hp %(was 228%)") and string.find(text, "tyre.rear.side = 1.00 %(was 0.82%)"), text)
+		assert(string.find(text, "power = 400 hp %(was 197.1%)") and string.find(text, "tyre.rear.side = 1.00 %(was 0.82%)"), text)
 		near(row(session(1, changed), "power").read(session(1, changed).car), 400, 1e-6, "hp in the next car")
 		Tuning.use(s, 4) -- after the last comes the first
 		assert(s.index == 1)

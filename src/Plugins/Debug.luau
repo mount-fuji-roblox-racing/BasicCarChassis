@@ -97,13 +97,14 @@ local function gearChart(panel: Frame): (state: Types.State, speed: number) -> (
 				old:Destroy()
 			end
 			table.clear(rows)
+			local tall = math.min(74 / #speeds, 14) -- px
 			for gear, top in speeds do
-				local y = 128 + (gear - 1) * 14
+				local y = 127 + (gear - 1) * tall
 				local from = top * 0.4 -- where the clutch lets go and the turbo wakes up
-				local row = Gui.make("Frame", panel, 14 + from * perSpeed, y, (top - from) * perSpeed, 10)
+				local row = Gui.make("Frame", panel, 14 + from * perSpeed, y, (top - from) * perSpeed, tall - 3)
 				table.insert(rows, row)
-				Gui.text(row, (top - from) * perSpeed - 26, 0, 24, 10, 9, tostring(math.round(top * 3.6))).ZIndex = 4
-				Gui.text(row, 2 - 14 - from * perSpeed, 0, 12, 10, 9, tostring(gear))
+				Gui.text(row, (top - from) * perSpeed - 26, 0, 24, tall - 3, 9, tostring(math.round(top * 3.6))).ZIndex = 4
+				Gui.text(row, 2 - 14 - from * perSpeed, 0, 12, tall - 3, 9, tostring(gear))
 			end
 		end
 		for gear, row in rows do

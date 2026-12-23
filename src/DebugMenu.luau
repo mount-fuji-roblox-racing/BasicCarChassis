@@ -1,6 +1,7 @@
 -- THE DEBUG MENU (G). Change any number of the car while you drive it. What is in it: Tuning. The setups on top: Setups.
 -- Press + and -, or click a number and type one. Yellow: you changed it. B switches to the next setup, menu open or not.
 -- It lasts until you leave. COPY SETTINGS shows what you changed as text, and prints it to the Output window.
+local Engine = require("./Sim/Engine")
 local Gui = require("./Gui")
 local Input = require("./Input")
 local Setups = require("./Setups")
@@ -70,6 +71,11 @@ function DebugMenu.start(car: any): () -> ()
 	local setups: { TextButton }, tabs: { [string]: TextButton } = {}, {}
 
 	local function refresh()
+		hint.Text = session.setup.hint
+		if group == "ENGINE" then
+			local power, at, torque = Engine.most(car.settings)
+			hint.Text = string.format("Now, with all its boost: %d hp from %d rpm, %d Nm", power / 745.7 + 0.5, at, torque + 0.5)
+		end
 		for _, each in boxes do
 			each.box.Text = Tuning.show(each.row, each.row.read(car))
 			each.box.TextColor3 = if Tuning.isChanged(session, each.row) then Gui.YELLOW else Gui.WHITE
@@ -88,8 +94,8 @@ function DebugMenu.start(car: any): () -> ()
 		box.Font, box.TextSize, box.ClearTextOnFocus = Enum.Font.GothamBold, 12, true
 		Instance.new("UICorner", box).CornerRadius = UDim.new(0, 5)
 		box.FocusLost:Connect(function()
-			local typed = tonumber(box.Text)
-			if typed and typed == typed then
+			local typed = Tuning.read(row, box.Text)
+			if typed then
 				Tuning.set(session, row, typed)
 			end
 			refresh()
@@ -129,7 +135,6 @@ function DebugMenu.start(car: any): () -> ()
 			line(row, (i - 1) * ROW)
 		end
 		list.CanvasSize, list.CanvasPosition = UDim2.fromOffset(0, #shown * ROW), Vector2.zero
-		hint.Text = session.setup.hint
 		for i, each in setups do
 			light(each, i == session.index)
 		end

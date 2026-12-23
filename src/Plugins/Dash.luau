@@ -14,6 +14,7 @@ local KEYS = {
 local function dash(_root: BasePart)
 	local screen, panel = Gui.panel("RIJ dash", Vector2.new(0.5, 1), Vector2.new(0, -12), 280, 114)
 	local revs = Gui.bar(panel, 14, 14, 252, 10, Gui.WHITE)
+	local boost = Gui.bar(panel, 14, 26, 252, 4, Gui.BLUE) -- under the revs, for a car with a turbo or a supercharger
 	local gear = Gui.text(panel, 14, 32, 60, 56, 52)
 	local speed = Gui.text(panel, 84, 32, 110, 56, 44)
 	local handbrake = Gui.text(panel, 204, 32, 62, 18, 13, "BRAKE")
@@ -36,6 +37,10 @@ local function dash(_root: BasePart)
 			local inputs, share = state.inputs, math.clamp(state.rpm / state.redline, 0, 1)
 			revs.Size = UDim2.fromScale(share, 1)
 			revs.BackgroundColor3 = if share > SHIFT_LIGHT then Gui.RED else Gui.WHITE
+			local settings = state.settings
+			local behind = boost.Parent :: Frame
+			behind.Visible = settings.aspiration ~= "None"
+			boost.Size = UDim2.fromScale(math.clamp(state.engine.boost / math.max(settings.boostBar, 0.01), 0, 1), 1)
 			gear.Text = if state.gear == -1 then "R" elseif state.gear == 0 then "N" else tostring(state.gear)
 			speed.Text = tostring(math.round(math.abs(state.speed) * 3.6))
 			handbrake.TextColor3 = if inputs.handbrake then Gui.RED else Gui.GREY

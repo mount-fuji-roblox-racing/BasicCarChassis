@@ -15,6 +15,7 @@ export type Row = {
 	step: number, -- all of these in the unit shown
 	least: number,
 	most: number,
+	choices: { string }?, -- a word instead of a number: the first is 1
 	read: (car: any) -> number,
 	write: (car: any, value: number) -> (),
 }
@@ -22,7 +23,7 @@ export type Row = {
 Tuning.GROUPS = { "MAIN", "ENGINE", "GEARS", "TYRES", "SPRINGS", "BRAKES", "STEERING", "BODY" }
 -- The first page: the ones that change the most
 Tuning.MAIN = {
-	"grip", "tailGrip", "efficiency", "driftHelp", "steerPressRate", "steerSlip", "front.springRate", "rear.springRate",
+	"power", "aspiration", "boostBar", "grip", "tailGrip", "efficiency", "driftHelp", "steerPressRate", "steerSlip", "front.springRate", "rear.springRate",
 	"front.brakeTorque", "rear.brakeTorque", "mass", "lowered",
 }
 local TYRES: { [string]: any } = {
@@ -36,13 +37,18 @@ local DEG, PERCENT = 180 / math.pi, 100
 -- ===== THE CAR'S OWN NUMBERS =====
 -- id, group, name, hint, unit, what 1 is in that unit, step, least, most
 local SETTINGS: { { any } } = {
-	{ "power", "ENGINE", "Power", "how fast it gets at speed", "hp", 1 / 745.7, 10, 20, 2000 },
-	{ "peakTorque", "ENGINE", "Torque", "how hard it pulls out of bends", "Nm", 1, 10, 20, 3000 },
+	{ "power", "ENGINE", "Power", "of the bare engine. Boost comes on top", "hp", 1 / 745.7, 10, 20, 2000 },
+	{ "peakTorque", "ENGINE", "Torque", "bare engine. How hard it pulls out of bends", "Nm", 1, 10, 20, 3000 },
 	{ "efficiency", "ENGINE", "All of the engine", "share that reaches the road", "%", PERCENT, 5, 5, 400 },
 	{ "redline", "ENGINE", "Redline", "most revs", "rpm", 1, 100, 3000, 15000 },
 	{ "idle", "ENGINE", "Idle", "revs when standing still", "rpm", 1, 50, 300, 2500 },
-	{ "boostRpm", "ENGINE", "Turbo awake from", "0: no turbo lag", "rpm", 1, 100, 0, 12000 },
-	{ "noBoost", "ENGINE", "Torque without turbo", "share, at the lowest revs", "%", PERCENT, 5, 5, 100 },
+	{ "aspiration", "ENGINE", "Turbo or super", "none, turbo or supercharger", "", { "None", "Turbo", "Super" }, 1, 1, 3 },
+	{ "boostBar", "ENGINE", "Boost", "1 bar doubles power and torque", "bar", 1, 0.1, 0, 3 },
+	{ "spoolRpm", "ENGINE", "Turbo: full boost from", "higher: a bigger turbo", "rpm", 1, 250, 1000, 12000 },
+	{ "lagTime", "ENGINE", "Turbo: lag", "time it takes to spin up", "s", 1, 0.05, 0, 3 },
+	{ "antiLag", "ENGINE", "Turbo: anti-lag", "keeps it spinning when you lift off", "%", PERCENT, 10, 0, 100 },
+	{ "fullTorqueRpm", "ENGINE", "Full torque from", "higher: you have to rev it", "rpm", 1, 100, 0, 12000 },
+	{ "lowRevTorque", "ENGINE", "Torque at low revs", "share, at the lowest revs", "%", PERCENT, 5, 5, 100 },
 	{ "engineBraking", "ENGINE", "Engine braking", "more: slows more when you lift off", "Nm", 1, 5, 0, 500 },
 	{ "revTime", "ENGINE", "Rev delay", "less: revs follow at once", "s", 1, 0.01, 0, 1 },
 	{ "flywheel", "ENGINE", "Flywheel", "more: stronger clutch kick", "kg m2", 1, 0.01, 0.01, 1 },
@@ -50,12 +56,13 @@ local SETTINGS: { { any } } = {
 	{ "pullAway", "ENGINE", "Start revs", "of the redline, pulling away", "%", PERCENT, 5, 10, 95 },
 	{ "front.driveShare", "ENGINE", "Power to the front", "0 rear drive, 50 all four, 100 front drive", "%", PERCENT, 5, 0, 100 },
 
-	{ "finalDrive", "GEARS", "All gears", "more: shorter, quicker, lower top speed", "%", PERCENT, 2, 30, 300 },
-	{ "gears.1", "GEARS", "1st gear", "engine turns for one of the wheel", "", 1, 0.2, 1, 40 },
-	{ "gears.2", "GEARS", "2nd gear", "higher: shorter gear", "", 1, 0.2, 1, 40 },
-	{ "gears.3", "GEARS", "3rd gear", "higher: shorter gear", "", 1, 0.1, 1, 40 },
-	{ "gears.4", "GEARS", "4th gear", "higher: shorter gear", "", 1, 0.1, 1, 40 },
-	{ "gears.5", "GEARS", "5th gear", "the last one sets the top speed", "", 1, 0.1, 1, 40 },
+	{ "finalDrive", "GEARS", "Final drive", "all gears. Higher: quicker, lower top speed", "", 1, 0.1, 0.5, 20 },
+	{ "gears.1", "GEARS", "1st gear", "higher: shorter gear, more pull", "", 1, 0.05, 0.2, 20 },
+	{ "gears.2", "GEARS", "2nd gear", "", "", 1, 0.05, 0.2, 20 },
+	{ "gears.3", "GEARS", "3rd gear", "", "", 1, 0.05, 0.2, 20 },
+	{ "gears.4", "GEARS", "4th gear", "", "", 1, 0.05, 0.2, 20 },
+	{ "gears.5", "GEARS", "5th gear", "", "", 1, 0.05, 0.2, 20 },
+	{ "gears.6", "GEARS", "6th gear", "", "", 1, 0.05, 0.2, 20 },
 	{ "shiftTime", "GEARS", "Shift time", "without power", "s", 1, 0.02, 0, 1 },
 	{ "shiftUp", "GEARS", "Automatic: up at", "of the redline", "%", PERCENT, 1, 40, 100 },
 	{ "shiftDown", "GEARS", "Automatic: down at", "of the redline, in the lower gear", "%", PERCENT, 1, 10, 100 },
@@ -99,8 +106,8 @@ local SETTINGS: { { any } } = {
 	{ "gravityShare", "BODY", "Gravity", "of Roblox's. Less: floats, and grips less", "%", PERCENT, 5, 10, 150 },
 	{ "hillGravity", "BODY", "Hill pull", "how hard hills pull. 9.81 is real", "m/s2", 1, 0.5, 0, 30 },
 }
--- Not in the menu: inertia follows the weight, rear.driveShare is what the front leaves, and tyre comes with the setup
-Tuning.WITHOUT_ROW = { inertia = true, tyre = true, ["rear.driveShare"] = true }
+-- Not in the menu: inertia follows the weight, frontWeight only counts when the car is made, rear.driveShare is what the front leaves, and tyre comes with the setup
+Tuning.WITHOUT_ROW = { inertia = true, frontWeight = true, tyre = true, ["rear.driveShare"] = true }
 
 -- ===== THE TYRES' NUMBERS =====
 -- name, hint, step, least, most. `axle`: a front and a rear one. `shared`: all four
@@ -154,17 +161,17 @@ local function find(settings: any, id: string): (any, any)
 end
 
 local function settingRow(id: string, line: { any }, name: string): Row
-	local scale = line[6]
+	local scale, choices = line[6], if type(line[6]) == "table" then line[6] else nil
 	return {
-		id = id, group = line[2], name = name, hint = line[4], unit = line[5], step = line[7], least = line[8], most = line[9],
+		id = id, group = line[2], name = name, hint = line[4], unit = line[5], step = line[7], least = line[8], most = line[9], choices = choices,
 		read = function(car)
 			local from, key = find(car.settings, id)
-			return from[key] * scale
+			return if choices then table.find(choices, from[key]) else from[key] * scale
 		end,
 		write = function(car, value)
 			local to, key = find(car.settings, id)
 			local before = to[key]
-			to[key] = value / scale
+			to[key] = if choices then choices[math.round(value)] else value / scale
 			if FOLLOWS[id] then
 				FOLLOWS[id](car, before)
 			end
@@ -300,9 +307,26 @@ end
 
 -- As many decimals as the step has, and one more for a number in between
 function Tuning.show(row: Row, value: number): string
+	if row.choices then
+		return row.choices[value]
+	end
 	local decimals = if row.step >= 1 then 0 elseif row.step >= 0.1 then 1 elseif row.step >= 0.01 then 2 else 3
 	local rough = string.format(`%.{decimals}f`, value)
 	return if math.abs(tonumber(rough) :: number - value) > row.step / 100 then string.format(`%.{decimals + 1}f`, value) else rough
+end
+
+-- What someone typed. nil: that is nothing for this row. For a word its first letters are enough
+function Tuning.read(row: Row, typed: string): number?
+	if not row.choices then
+		local value = tonumber(typed)
+		return if value == value then value else nil
+	end
+	for i, choice in row.choices do
+		if typed ~= "" and string.sub(string.lower(choice), 1, #typed) == string.lower(typed) then
+			return i
+		end
+	end
+	return nil
 end
 
 -- What was changed, to send to someone or to write into Setups

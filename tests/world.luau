@@ -5,7 +5,7 @@ local Car = require("../src/Sim/Car")
 local Coupe = require("../src/Cars/Coupe") :: any
 
 local world = {}
-world.WHEELBASE, world.TRACK, world.RADIUS, world.MIDDLE = 2.5, 1.49, 0.31, 0.7
+world.WHEELBASE, world.TRACK, world.REAR_TRACK, world.RADIUS, world.MIDDLE = 2.57, 1.52, 1.54, 0.3127, 0.7
 world.GRAVITY = 196.2 * 0.266 * 0.5
 local PHYSICS = 240
 
@@ -48,7 +48,7 @@ function world.new(o: any): any
 	end
 	local wheels: any = {}
 	for name, at in { FL = { -1, -1 }, FR = { 1, -1 }, RL = { -1, 1 }, RR = { 1, 1 } } do
-		local centre = Vector3.new(at[1] * world.TRACK / 2, world.RADIUS - world.MIDDLE, at[2] * world.WHEELBASE / 2)
+		local centre = Vector3.new(at[1] * (if at[2] < 0 then world.TRACK else world.REAR_TRACK) / 2, world.RADIUS - world.MIDDLE, (at[2] / 2 + settings.frontWeight - 0.5) * world.WHEELBASE)
 		local points = {}
 		for point, from in STANDARD do
 			points[point] = centre + from * Vector3.new(at[1], 1, 1) * world.RADIUS

@@ -31,31 +31,25 @@ end
 local function map(panel: Frame, settings: Types.Settings): (state: Types.State) -> ()
 	Gui.make("Frame", panel, LEFT, MAP_TOP + MAP_TALL, WIDE, 1, Gui.GREY)
 	local torque, power = line(panel, MAP_TOP, MAP_TALL, MAP_POINTS, ORANGE), line(panel, MAP_TOP, MAP_TALL, MAP_POINTS, Gui.BLUE)
-	local function powerAt(rpm: number): number -- W
-		return Engine.torque(settings, rpm) * rpm * math.pi / 30
-	end
 	local title = Gui.text(panel, LEFT, 4, WIDE, 14, 11)
 	title.TextXAlignment = Enum.TextXAlignment.Left
+	local mostTorque = 1 -- Nm, top of the chart
 	local drawn = "" -- the numbers behind the lines now. The debug menu can change them
 	local function drawLines()
-		local now = `{settings.redline} {settings.peakTorque} {settings.power} {settings.boostRpm} {settings.noBoost}`
+		local now = `{settings.redline} {settings.peakTorque} {settings.power} {settings.fullTorqueRpm} {settings.lowRevTorque} {settings.aspiration} {settings.boostBar} {settings.spoolRpm}`
 		if now == drawn then
 			return
 		end
 		drawn = now
-		local mostPower, mostAt = 0, 0
-		for i = 0, 200 do
-			local rpm = settings.redline * i / 200
-			if powerAt(rpm) > mostPower + 1 then
-				mostPower, mostAt = powerAt(rpm), rpm
-			end
-		end
+		local mostPower, mostAt, most = Engine.most(settings)
+		mostTorque = most
 		for i = 1, MAP_POINTS do
 			local rpm = settings.redline * (i - 1) / (MAP_POINTS - 1)
-			torque(i, Engine.torque(settings, rpm) / settings.peakTorque * 0.95)
-			power(i, powerAt(rpm) / mostPower * 0.95)
+			local here = Engine.torque(settings, rpm, Engine.fullBoost(settings, rpm))
+			torque(i, here / mostTorque * 0.95)
+			power(i, here * rpm * math.pi / 30 / mostPower * 0.95)
 		end
-		title.Text = string.format("most: %d Nm, %d hp from %d rpm", settings.peakTorque, mostPower / HP, mostAt)
+		title.Text = string.format("most: %d Nm, %d hp from %d rpm", mostTorque, mostPower / HP, mostAt)
 	end
 	local revs = Gui.make("Frame", panel, LEFT, MAP_TOP, 1, MAP_TALL, Gui.WHITE)
 	local now = Gui.make("Frame", panel, LEFT, MAP_TOP, 8, 8, Gui.WHITE)
@@ -64,7 +58,7 @@ local function map(panel: Frame, settings: Types.Settings): (state: Types.State)
 	return function(state: Types.State)
 		drawLines()
 		local x = LEFT + math.clamp(state.rpm / settings.redline, 0, 1) * WIDE
-		local share = math.clamp(state.engine.torque / settings.peakTorque * 0.95, -0.2, 1.05)
+		local share = math.clamp(state.engine.torque / mostTorque * 0.95, -0.2, 1.05)
 		revs.Position = UDim2.fromOffset(x, MAP_TOP)
 		now.Position = UDim2.fromOffset(x, MAP_TOP + (1 - share) * MAP_TALL)
 	end
@@ -86,7 +80,7 @@ local function words(panel: Frame): (state: Types.State) -> ()
 		table.sort(doing)
 		label.Text = table.concat({
 			string.format("gear %s of %d, x%.2f, %s", if state.gear == -1 then "R" else tostring(state.gear), #settings.gears, ratio, if state.inputs.manual then "sequential" else "automatic"),
-			string.format("revs   %5d of %d", state.rpm, settings.redline),
+			string.format("revs   %5d of %d%s", state.rpm, settings.redline, if settings.aspiration == "None" then "" else string.format("  boost %.2f", engine.boost)),
 			string.format("wheels want %5d rpm", engine.turning),
 			string.format("engine %5d Nm %4d hp", engine.torque, engine.torque * state.rpm * math.pi / 30 / HP),
 			string.format("wheels %5d Nm", engine.toWheels),

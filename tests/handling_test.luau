@@ -35,17 +35,17 @@ return {
 			assert(back > -4, `flicked {back} deg the other way`)
 		end
 	end,
-	["power slide: full throttle in a bend gives 20 to 45 deg at 60 km/h, and holds"] = function()
-		for _, side in { -1, 1 } do
-			local w = rolling(60)
+	["power slide: full throttle in a bend gives 16 to 45 deg at 60 and 70 km/h, and comes back"] = function()
+		for side, kmh in { [-1] = 60, [1] = 70 } do
+			local w = rolling(kmh)
 			local most = w:run(2.5, { throttle = 1, steer = side })
-			assert(most > 20 and most < 45, `{most} deg`)
+			assert(most > 16 and most < 45, `{most} deg`)
 			w:run(1.5, { throttle = 0.3, steer = 0 })
 			near(w:slip(), 0, 3, "deg after letting go")
 		end
 	end,
 	["without power the same corner hardly slides"] = function()
-		assert(rolling(60):run(2.5, { throttle = 0.3, steer = 1 }) < 14)
+		assert(rolling(70):run(2.5, { throttle = 0.3, steer = 1 }) < 10)
 	end,
 	["handbrake: swings the tail out, and it comes back"] = function()
 		for _, kmh in { 60, 90 } do
@@ -118,16 +118,16 @@ return {
 		near((far[1] - far[2]).Magnitude / far[2].Magnitude, 0, 0.01, "30 against 60")
 		near((far[3] - far[2]).Magnitude / far[2].Magnitude, 0, 0.01, "144 against 60")
 	end,
-	["speed: 0 to 100 km/h in 4 to 6 s, and about 185 at the top"] = function()
+	["speed, near the real GT86: 0 to 100 km/h in 6 to 7.6 s, and 226 at the top"] = function()
 		local w, time = W.new({}), 0
 		while w:kmh() < 100 do
 			w:step({ throttle = 1, steer = 0 }, 60)
 			time += 1 / 60
-			assert(time < 6, "too slow")
+			assert(time < 7.6, "too slow")
 		end
-		assert(time > 4, `{time} s`)
-		w:run(35, { throttle = 1, steer = 0 })
-		near(w:kmh(), 185, 6, "km/h")
+		assert(time > 6, `{time} s`)
+		w:run(90, { throttle = 1, steer = 0 })
+		near(w:kmh(), 226, 2, "km/h")
 		near(w:heading(), 0, 0.5, "deg turned")
 	end,
 	["reset puts everything back to standing still"] = function()

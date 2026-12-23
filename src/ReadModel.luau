@@ -36,7 +36,7 @@ function ReadModel.tyre(car: Model, name: string): (Vector3, number)
 end
 
 -- The simulated box, in studs: where it is and how big. It has the size that gives the car's inertia, points the way
--- the wheels do, and sits on Floor, midway between the wheels. Its middle is the centre of mass.
+-- the wheels do, and sits on Floor, between the wheels. Its middle is the centre of mass.
 function ReadModel.box(car: Model): (CFrame, Vector3)
 	local settings: Types.Settings = require((car :: any).Settings)
 	local fl, fr, rl, rr =
@@ -48,6 +48,8 @@ function ReadModel.box(car: Model): (CFrame, Vector3)
 	local x, y, z = scale * (i.Y + i.Z - i.X), scale * (i.X + i.Z - i.Y), scale * (i.X + i.Y - i.Z)
 	local size = Units.toStuds(Vector3.new(math.sqrt(x), math.sqrt(y), math.sqrt(z)))
 	local middle = (fl + fr + rl + rr) / 4
+	-- The centre of mass is nearer the axle that carries more
+	middle += (fl + fr - rl - rr) / 2 * (settings.frontWeight - 0.5)
 	local floor = ((car :: any).Floor.CFrame.Position - middle):Dot(up)
 	return CFrame.fromMatrix(middle + up * (floor + size.Y / 2), right, up), size
 end

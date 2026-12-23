@@ -16,6 +16,8 @@ export type Engine = {
 	turning: number, -- rpm that the wheels make it turn at
 	open: boolean, -- the clutch
 	limiting: boolean, -- the rev limiter cuts the fuel
+	boost: number, -- bar
+	spool: number, -- how fast the turbo spins, 0 to 1
 }
 
 -- ===== NUMBERS =====
@@ -24,6 +26,10 @@ local RPM = 60 / (2 * math.pi) -- per rad/s
 local OVER_REV = 2 -- FEEL: too low a gear brakes with up to this many times the engine braking at the redline
 local LIMITER = 1.01 -- of the redline: from here the engine is cut. Just above it, or the wheels would flutter at the redline
 local KICK_ENDS = 150 -- rpm above the wheels
+local SPOOL_FROM = 0.35 -- of spoolRpm: below this the exhaust does not turn the turbo
+local COASTS = 2 -- a turbo slows down this many times slower than it spins up, so a short lift costs little boost
+local SUPER_FULL, SUPER_LEAST = 0.3, 0.5 -- a supercharger: full boost from this share of the redline; share of it at 0 rpm
+local SUPER_COST = 0.15 -- of what it adds, because the engine has to turn it
 
 -- Engine turns for one of the wheel, final drive included
 function Engine.ratio(settings: Types.Settings, gear: number): number
@@ -34,17 +40,65 @@ end
 function Engine.new(settings: Types.Settings): Engine
 	return {
 		gear = 1, rpm = settings.idle, shifting = 0, kicking = false,
-		torque = 0, toWheels = 0, turning = 0, open = false, limiting = false,
+		torque = 0, toWheels = 0, turning = 0, open = false, limiting = false, boost = 0, spool = 0,
 	}
 end
 
--- At full throttle, Nm: flat, then falling so that the power stays the same
-function Engine.torque(settings: Types.Settings, rpm: number): number
+-- ===== TURBO AND SUPERCHARGER =====
+-- How fast the exhaust would turn the turbo at these revs, 0 to 1
+local function exhaust(settings: Types.Settings, rpm: number): number
+	local from = SPOOL_FROM * settings.spoolRpm
+	return math.clamp((rpm - from) / math.max(settings.spoolRpm - from, 1), 0, 1)
+end
+
+-- The most boost at these revs, bar: full throttle, and time enough to spin up
+function Engine.fullBoost(settings: Types.Settings, rpm: number): number
+	if settings.aspiration == "Turbo" then
+		return settings.boostBar * exhaust(settings, rpm)
+	elseif settings.aspiration == "Super" then
+		return settings.boostBar * math.min(SUPER_LEAST + (1 - SUPER_LEAST) * rpm / (SUPER_FULL * settings.redline), 1)
+	end
+	return 0
+end
+
+-- The boost now. A supercharger is tied to the engine and follows at once. A turbo has to spin up first
+local function breathe(engine: Engine, settings: Types.Settings, throttle: number, dt: number)
+	if settings.aspiration == "Turbo" then
+		local target = exhaust(settings, engine.rpm) * math.max(throttle, settings.antiLag)
+		local time = settings.lagTime * (if target > engine.spool then 1 else COASTS)
+		engine.spool += (target - engine.spool) * (1 - math.exp(-dt / math.max(time, 0.001)))
+		engine.boost = settings.boostBar * engine.spool * throttle -- a closed throttle blows it off
+	else
+		engine.spool, engine.boost = 0, Engine.fullBoost(settings, engine.rpm) * throttle
+	end
+end
+
+-- Times the bare engine's torque. boost: bar
+local function gain(settings: Types.Settings, boost: number): number
+	return 1 + boost * (if settings.aspiration == "Super" then 1 - SUPER_COST else 1)
+end
+
+-- At full throttle, Nm: flat, then falling so that the power stays the same. boost: bar
+function Engine.torque(settings: Types.Settings, rpm: number, boost: number): number
 	if rpm > settings.redline * LIMITER then
 		return 0
 	end
-	local boost = settings.noBoost + (1 - settings.noBoost) * math.min(rpm / math.max(settings.boostRpm, 1), 1)
-	return math.min(settings.peakTorque * boost, settings.power / math.max(rpm / RPM, 1))
+	local share = settings.lowRevTorque + (1 - settings.lowRevTorque) * math.min(rpm / math.max(settings.fullTorqueRpm, 1), 1)
+	return math.min(settings.peakTorque * share, settings.power / math.max(rpm / RPM, 1)) * gain(settings, boost)
+end
+
+-- The most it can do with all its boost: W, the rpm where that starts, and Nm
+function Engine.most(settings: Types.Settings): (number, number, number)
+	local power, at, torque = 0, 0, 0
+	for i = 0, 200 do
+		local rpm = settings.redline * i / 200
+		local here = Engine.torque(settings, rpm, Engine.fullBoost(settings, rpm))
+		torque = math.max(torque, here)
+		if here * rpm / RPM > power + 1 then
+			power, at = here * rpm / RPM, rpm
+		end
+	end
+	return power, at, torque
 end
 
 -- ===== THE AUTOMATIC GEARBOX: which gear does it want? =====
@@ -94,13 +148,14 @@ function Engine.step(
 	local open = inputs.handbrake or inputs.clutch or engine.gear == 0
 	local free = settings.idle + throttle * ((if open then 1 else settings.pullAway) * settings.redline - settings.idle)
 	local wanted = if open then free else math.clamp(turning, free, settings.redline)
-	local torque = throttle * Engine.torque(settings, math.max(turning, free))
+	breathe(engine, settings, throttle, dt)
+	local torque = throttle * Engine.torque(settings, math.max(turning, free), engine.boost)
 
 	-- 3. The clutch: let go of it at high revs and the car gets a kick
 	engine.kicking = open or (engine.kicking and engine.rpm > wanted + KICK_ENDS)
 	if engine.kicking and not open then
 		-- The clutch slips: the flywheel gives what it has too much to the wheels
-		local carried = settings.clutchBite * settings.peakTorque
+		local carried = settings.clutchBite * settings.peakTorque * gain(settings, engine.boost)
 		engine.rpm -= (carried - torque) / settings.flywheel * RPM * dt
 		torque = carried
 	else

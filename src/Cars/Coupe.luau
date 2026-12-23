@@ -1,54 +1,62 @@
 -- THE COUPE'S NUMBERS. This is the file to change when the car should drive differently.
 -- "FEEL" means: picked by feel, change it freely. Kilograms, metres, newtons, seconds.
--- A light, rear wheel drive coupe with modest power: carrying speed matters more than the throttle.
+-- Based on the Toyota GT86 with the 6-speed manual: its size, weight, engine, gearbox and tyre size are the real ones.
+-- Not real, for the feel: the grip, springs, brakes and drift help, and the centre of mass, which is higher.
 
 -- The car is one solid box. It stands 0.17 m above the road, so its middle, the centre of mass, is 0.7 m up
-local MASS, WIDTH, HEIGHT, LENGTH = 1080, 1.72, 1.06, 4.0
+local MASS, WIDTH, HEIGHT, LENGTH = 1245, 1.775, 1.06, 4.24
 
 return {
 	mass = MASS,
 	inertia = Vector3.new(HEIGHT ^ 2 + LENGTH ^ 2, WIDTH ^ 2 + LENGTH ^ 2, WIDTH ^ 2 + HEIGHT ^ 2) * (MASS / 12),
+	frontWeight = 0.53, -- 53 : 47
 	tyre = "TarmacTyre",
 	grip = 1, -- times what the tyres give, all four
 	tailGrip = 1, -- times what the rear tyres give sideways. Lower: the tail slides sooner
 
 	front = {
-		springRate = 60000, -- higher: leans and dives less, jumps about more on bumps
-		bumpDamping = 6200,
-		reboundDamping = 9200,
-		antiRollBar = 15000, -- higher: this end lets go sooner
+		springRate = 69000, -- higher: leans and dives less, jumps about more on bumps
+		bumpDamping = 7150,
+		reboundDamping = 10600,
+		antiRollBar = 17300, -- higher: this end lets go sooner
 		bumpTravel = 0.11,
 		droopTravel = 0.10,
-		brakeTorque = 1700,
+		brakeTorque = 1960,
 		handbrakeTorque = 0,
 		driveShare = 0,
 		wheelInertia = 1.1,
 		bumpStop = 20, -- times the spring rate, on top of the spring
 	},
 	rear = {
-		springRate = 54000,
-		bumpDamping = 5600,
-		reboundDamping = 8200,
-		antiRollBar = 11000,
+		springRate = 62000,
+		bumpDamping = 6450,
+		reboundDamping = 9450,
+		antiRollBar = 12700,
 		bumpTravel = 0.11,
 		droopTravel = 0.10,
-		brakeTorque = 430, -- much less than the front, or the tail comes round under braking
-		handbrakeTorque = 3600, -- locks the wheels at once
+		brakeTorque = 500, -- much less than the front, or the tail comes round under braking
+		handbrakeTorque = 4150, -- locks the wheels at once
 		driveShare = 1,
 		wheelInertia = 1.1,
 		bumpStop = 20, -- times the spring rate, on top of the spring
 	},
 
-	power = 170000, -- W: 228 hp
-	peakTorque = 285, -- Nm
-	boostRpm = 3000, -- FEEL: the turbo is awake from here
-	noBoost = 0.4, -- FEEL: share of the torque without it
-	efficiency = 0.8, -- FEEL: the easiest way to make the whole car quicker or slower
-	engineBraking = 75,
-	idle = 1000,
-	redline = 7600,
-	gears = { 14.5, 10.0, 7.5, 5.9, 4.8 }, -- they end at 61, 89, 118, 150 and 185 km/h
-	finalDrive = 1, -- times all of them
+	power = 147000, -- W: 200 PS, 197 hp
+	peakTorque = 205, -- Nm
+	fullTorqueRpm = 2800, -- FEEL: all of the torque from here
+	lowRevTorque = 0.65, -- FEEL: share of the torque at the lowest revs
+	-- Power and torque above are the bare engine's. A turbo or a supercharger comes on top: 1 bar doubles them
+	aspiration = "None", -- "None", "Turbo" or "Super"
+	boostBar = 0.6, -- bar above the air outside
+	spoolRpm = 4000, -- FEEL: a turbo gives all its boost from here. Higher: a bigger turbo
+	lagTime = 0.35, -- FEEL: s a turbo takes to spin up
+	antiLag = 0, -- share of its speed that it keeps with the throttle closed
+	efficiency = 0.85, -- FEEL: the easiest way to make the whole car quicker or slower
+	engineBraking = 60,
+	idle = 750,
+	redline = 7400,
+	gears = { 3.626, 2.188, 1.541, 1.213, 1.0, 0.767 }, -- on 215/45 R17 they end at 59, 97, 138, 175, 213 and 277 km/h
+	finalDrive = 4.1, -- times all of them
 	shiftUp = 0.93, -- of the redline
 	shiftDown = 0.8, -- of the redline: what the lower gear would turn at
 	shiftTime = 0.1, -- FEEL: s without drive
@@ -57,7 +65,7 @@ return {
 	reverseForce = 0.35, -- FEEL: of the forward force
 	clutchBite = 1.5, -- times the engine's torque that the clutch can carry while it slips
 	flywheel = 0.12, -- kg m2. Higher: a stronger kick when you let go of the clutch
-	dragArea = 0.75,
+	dragArea = 0.72, -- m2. More than the real car's air drag, because nothing else here slows a rolling car: it tops out at the real 226 km/h
 	brakeSlip = 0.1, -- brakes aim for wheels this share slower than the road. Lower: like ABS. 1: they lock
 
 	steerLock = math.rad(36), -- a lot: room to hold a slide

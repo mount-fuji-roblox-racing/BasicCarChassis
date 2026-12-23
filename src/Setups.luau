@@ -9,7 +9,7 @@ return {
 		name = "Gravel tyres",
 		hint = "BCC's gravel tyres and steering, tarmac suspension",
 		-- ACBW's Puma on tarmac (200 N/mm, 7900 / 9500 Ns/m, bars 10 / 14 N/mm), made to lean and bounce the same here:
-		-- x 1080 / 1260 for the weight and x 0.5 / 0.65 for the gravity, and the dampers x the root of the second
+		-- x 1245 / 1260 for the weight and x 0.5 / 0.65 for the gravity, and the dampers x the root of the second
 		changes = {
 			tyre = "GravelTyreRwd",
 			lowered = 0.025,
@@ -23,8 +23,8 @@ return {
 			driftHelp = 0,
 			steerPressRate = 4,
 			steerReleaseRate = 6,
-			front = { springRate = 132000, bumpDamping = 5940, reboundDamping = 7140, antiRollBar = 6600, bumpTravel = 0.06, droopTravel = 0.05, brakeTorque = 945 },
-			rear = { springRate = 132000, bumpDamping = 5940, reboundDamping = 7140, antiRollBar = 9200, bumpTravel = 0.06, droopTravel = 0.064, brakeTorque = 625 },
+			front = { springRate = 152000, bumpDamping = 6850, reboundDamping = 8230, antiRollBar = 7600, bumpTravel = 0.06, droopTravel = 0.05, brakeTorque = 1090 },
+			rear = { springRate = 152000, bumpDamping = 6850, reboundDamping = 8230, antiRollBar = 10600, bumpTravel = 0.06, droopTravel = 0.064, brakeTorque = 720 },
 		},
 	},
 	{
@@ -36,8 +36,8 @@ return {
 			tyre = "GravelTyreRwd",
 			lowered = 0.025,
 			steerSlip = math.rad(8),
-			front = { springRate = 132000, bumpDamping = 5940, reboundDamping = 7140, antiRollBar = 30000, bumpTravel = 0.06, droopTravel = 0.05, brakeTorque = 945 },
-			rear = { springRate = 100000, bumpDamping = 5940, reboundDamping = 7140, antiRollBar = 0, bumpTravel = 0.06, droopTravel = 0.064, brakeTorque = 200 },
+			front = { springRate = 152000, bumpDamping = 6850, reboundDamping = 8230, antiRollBar = 34600, bumpTravel = 0.06, droopTravel = 0.05, brakeTorque = 1090 },
+			rear = { springRate = 115000, bumpDamping = 6850, reboundDamping = 8230, antiRollBar = 0, bumpTravel = 0.06, droopTravel = 0.064, brakeTorque = 230 },
 		},
 	},
 	{ name = "Tarmac tyres", hint = "how it was before", changes = {} },

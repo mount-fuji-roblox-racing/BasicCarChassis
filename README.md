@@ -6,7 +6,7 @@ The driving part of RIJ (Racing in Japan): physics, tyres, engine, controls, cam
 
 | What | Where |
 |---|---|
-| how a car drives: weight, power, brakes, steering | `src/Cars/Coupe` |
+| how a car drives: weight, power, gears, brakes, steering | `src/Cars/Coupe` (based on the Toyota GT86) |
 | how it slides | `src/Tyre/GravelTyre` (now the first setup), `src/Tyre/TarmacTyre` |
 | keys and buttons | `src/Input`, the list ACTIONS |
 | phone buttons | `src/Touch` |
