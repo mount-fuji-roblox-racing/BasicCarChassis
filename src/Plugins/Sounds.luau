@@ -28,7 +28,7 @@ local function sounds(root: BasePart)
 	-- The game writes on the car which one it is
 	local own = EngineSounds[((root.Parent :: Instance):GetAttribute("CarId") :: any) or "GT86"] or EngineSounds.GT86
 	local idle, rev, release = sound(own.idle[1], true), sound(own.rev[1], true), sound(own.release[1], true)
-	local limiter = if own.limiter then sound(own.limiter, true) else nil
+	local limiter = if own.limiter then sound(own.limiter[1], true) else nil
 	local lever = sound(SoundIds.lever, false)
 	local pulled, foot, before, limited = false, 0, os.clock(), -1
 
@@ -41,13 +41,13 @@ local function sounds(root: BasePart)
 			local low = math.clamp((IDLE_GONE - rpm / state.settings.idle) / (IDLE_GONE - IDLE_UNTIL), 0, 1)
 			local loud = (1 - low) * (QUIET + (LOUD - QUIET) * math.min(rpm / state.redline, 1))
 			idle.PlaybackSpeed, rev.PlaybackSpeed, release.PlaybackSpeed = rpm / own.idle[2], rpm / own.rev[2], rpm / own.release[2]
-			idle.Volume = low * 0.5
-			rev.Volume, release.Volume = loud * math.sqrt(foot), loud * 0.7 * math.sqrt(1 - foot)
+			idle.Volume = low * 0.5 * own.idle[3]
+			rev.Volume, release.Volume = loud * math.sqrt(foot) * own.rev[3], loud * 0.7 * math.sqrt(1 - foot) * own.release[3]
 			if limiter then
 				if state.engine.limiting then
 					limited = now
 				end
-				limiter.Volume = if now - limited < LIMITER_HOLDS and limited >= 0 then LIMITER_VOLUME else 0
+				limiter.Volume = if now - limited < LIMITER_HOLDS and limited >= 0 then LIMITER_VOLUME * own.limiter[2] else 0
 			end
 
 			if state.inputs.handbrake ~= pulled then
