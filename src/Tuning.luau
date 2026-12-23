@@ -71,9 +71,9 @@ local SETTINGS: { { any } } = {
 	{ "grip", "TYRES", "Grip, all tyres", "times what they give", "%", PERCENT, 2, 10, 500 },
 	{ "tailGrip", "TYRES", "Tail grip, sideways", "less: tail slides sooner", "%", PERCENT, 2, 20, 300 },
 
-	{ "gutterHold", "TYRES", "Gutter hold", "more: faster in gutters, harder to fall out", "%", PERCENT, 25, 0, 600 },
-	{ "gutterCatch", "TYRES", "Gutter catch", "pulls your wheels in. 0: you do it yourself", "%", PERCENT, 25, 0, 600 },
-	{ "gutterReach", "TYRES", "Gutter reach", "how near you must be for the catch", "m", 1, 0.1, 0, 2 },
+	{ "gutterHold", "TYRES", "Gutter hold", "more: faster in gutters, harder to fall out", "%", PERCENT, 50, 0, 3000 },
+	{ "gutterCatch", "TYRES", "Gutter catch", "pulls your wheels in. 0: you do it yourself", "%", PERCENT, 50, 0, 3000 },
+	{ "gutterReach", "TYRES", "Gutter reach", "0: your tyre must touch the gutter", "m", 1, 0.1, 0, 1.9 },
 	{ "gutterScrub", "TYRES", "Gutter rub", "speed lost along the gutter's wall", "%", PERCENT, 1, 0, 50 },
 
 	{ "~springRate", "SPRINGS", "Springs", "more: leans and dives less", "N/mm", 0.001, 5, 5, 1000 },

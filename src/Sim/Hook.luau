@@ -10,7 +10,8 @@ local Wheel = require("./Wheel")
 local Hook = {}
 
 local HALF = 0.1075 -- m, half of a 215 tyre
-local STIFF, DAMP = 250000, 9000 -- N/m and N s/m, sideways, of a tyre against a wall
+local STIFF, DAMP = 250000, 9000 -- N/m and N s/m, sideways, of a tyre against a wall, at least
+local GIVES = 0.06 -- m the tyre gives at its full hold. Less than HALF, or it is over the edge before the hold is used up
 local SETTLE = 0.5 -- m/s. A tyre that drops in half over the edge is eased in this fast, not thrown
 local TOUCHES = 0.04 -- m above its lowest point, where the tyre meets the wall
 -- FEEL: how high the wall pushes, from the road (0) to the car's middle (1). On a real car it pushes at the road, which leans
@@ -72,7 +73,7 @@ end
 function Hook.catch(body: Body.Body, wheel: Wheel.Wheel, grip: Wheel.Grip?, wall: Types.Wall, settings: Types.Settings): { any }
 	local at = wheel.model.centre
 	local gap = (body.cframe * at - wall.point):Dot(wall.away) -- below 0: still on the road
-	if -gap > settings.gutterReach then
+	if -gap > settings.gutterReach + HALF then -- at 0 the tyre itself has to touch the gutter
 		table.clear(wheel.hooks)
 		return {}
 	end
@@ -104,9 +105,10 @@ function Hook.solve(body: Body.Body, hook: any)
 		memory.force = force
 		return
 	end
-	local hard = STIFF * slice + DAMP
+	local stiff = math.max(STIFF, hook.most / GIVES)
+	local hard = stiff * slice + DAMP
 	local softness = hard * slice * hook.push.give
-	local wanted = if hook.deep + closing * slice > 0 then STIFF * hook.deep + hard * closing else -math.huge
+	local wanted = if hook.deep + closing * slice > 0 then stiff * hook.deep + hard * closing else -math.huge
 	local force = if wanted == -math.huge then 0 else math.clamp((wanted + softness * memory.force) / (1 + softness), 0, hook.most)
 	Body.apply(body, hook.push, force - memory.force)
 	memory.force = force

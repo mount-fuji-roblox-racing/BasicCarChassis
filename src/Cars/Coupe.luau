@@ -68,7 +68,7 @@ return {
 	dragArea = 0.72, -- m2. More than the real car's air drag, because nothing else here slows a rolling car: it tops out at the real 226 km/h
 	gutterHold = 6, -- FEEL: of a wheel's parked weight, how hard a gutter's wall can hold it. More: faster in gutters
 	gutterCatch = 6, -- FEEL: how hard a gutter pulls the inside wheels in when they are near. 0: you hit it yourself
-	gutterReach = 1.6, -- FEEL: m from the gutter where the pull starts
+	gutterReach = 0, -- m between tyre and gutter where the pull starts. 0: the tyre has to touch it. More could be a power-up
 	gutterScrub = 0.08, -- FEEL: share of that which rubs off as drag
 	brakeSlip = 0.1, -- brakes aim for wheels this share slower than the road. Lower: like ABS. 1: they lock
 
