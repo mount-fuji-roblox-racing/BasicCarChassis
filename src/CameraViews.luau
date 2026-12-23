@@ -4,7 +4,8 @@
 local Players = game:GetService("Players")
 
 -- The chase camera. Level, backs away with speed, comes in on the brakes
-local AWAY, ABOVE, TILT = 1.5, 0.46, math.rad(-7) -- car widths behind the tail and above the middle; rad
+-- High enough to see the road in front of the car: what is painted there has to be read (it was 0.46 and -7 until 23 Dec 2026)
+local AWAY, ABOVE, TILT = 1.5, 0.85, math.rad(-10) -- car widths behind the tail and above the middle; rad
 local SPEED_PULL, FAST = 0.27, 146 -- share further away at this speed, studs/s (140 km/h)
 local BRAKE_PULL, G = 0.05, 36.9 -- share per g; studs/s2 in one g
 local MOST_PULL = 0.42

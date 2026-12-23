@@ -262,11 +262,11 @@ end
 
 -- What the driver has changed, for each setup by its name: row id -> value as shown. Kept for the next car
 export type Changed = { [string]: { [string]: number } }
-export type Session = { car: any, base: any, index: number, setup: Setups.Setup, rows: { Row }, normal: { [string]: number }, changed: Changed }
+export type Session = { car: any, base: any, index: number, setup: Setups.Setup, rows: { Row }, normal: { [string]: number }, changed: Changed, over: ((settings: any) -> ())? }
 
--- car.settings must be this car's own copy
-function Tuning.new(car: any, index: number, changed: Changed): Session
-	local session = { car = car, base = deepCopy(car.settings), changed = changed } :: any
+-- car.settings must be this car's own copy. over: what the game changes on top of every setup, such as upgrades
+function Tuning.new(car: any, index: number, changed: Changed, over: ((settings: any) -> ())?): Session
+	local session = { car = car, base = deepCopy(car.settings), changed = changed, over = over } :: any
 	Tuning.use(session, index)
 	return session
 end
@@ -279,6 +279,9 @@ function Tuning.use(session: Session, index: number)
 	put(car.settings, session.base)
 	car.settings.tyreNumbers = nil -- of the last setup
 	put(car.settings, session.setup.changes)
+	if session.over then
+		session.over(car.settings)
+	end
 	Car.lower(car)
 	Car.fit(car, assert(TYRES[car.settings.tyre], `no tyre called {car.settings.tyre}`))
 	session.rows, session.normal = Tuning.rows(car), {}
