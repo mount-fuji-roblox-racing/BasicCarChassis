@@ -60,6 +60,12 @@ export type Settings = {
 	gutterCatch: number, -- the same, for how hard a gutter pulls in a wheel beside it
 	gutterReach: number, -- m from the gutter where that starts
 	gutterScrub: number, -- share of that which rubs off as drag
+	wallGrace: number, -- s. These six are for the game: what leaning on a barrier costs
+	wallDrag: number, -- m/s2
+	wallSlowest: number, -- m/s
+	wallPower: number, -- 0 to 1
+	wallWeakTime: number, -- s
+	wallHit: number, -- m/s per m/s
 	steerLock: number, -- rad
 	lockLostPerSpeed: number, -- share of lock lost per m/s
 	lockLostMax: number, -- 0 to 1
@@ -136,6 +142,7 @@ export type State = {
 	gearSpeeds: { number }, -- m/s at the redline, first to last
 	engine: { boost: number, torque: number, toWheels: number, turning: number, open: boolean, limiting: boolean, shifting: number, kicking: boolean }, -- Sim/Engine
 	settings: Settings,
+	wall: { touching: boolean, riding: boolean, corner: Vector3? }?, -- the barrier it leans on, if the game looks for one
 	inputs: Inputs,
 	wheels: { [WheelName]: WheelResult },
 }

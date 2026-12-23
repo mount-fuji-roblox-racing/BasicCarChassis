@@ -66,10 +66,17 @@ return {
 	clutchBite = 1.5, -- times the engine's torque that the clutch can carry while it slips
 	flywheel = 0.12, -- kg m2. Higher: a stronger kick when you let go of the clutch
 	dragArea = 0.72, -- m2. More than the real car's air drag, because nothing else here slows a rolling car: it tops out at the real 226 km/h
-	gutterHold = 6, -- FEEL: of a wheel's parked weight, how hard a gutter's wall can hold it. More: faster in gutters
-	gutterCatch = 6, -- FEEL: how hard a gutter pulls the inside wheels in when they are near. 0: you hit it yourself
+	gutterHold = 5, -- FEEL: of a wheel's parked weight, how hard a gutter's wall can hold it. More: faster in gutters
+	gutterCatch = 0, -- FEEL: how hard a gutter pulls the inside wheels in when they are near. 0: you hit it yourself
 	gutterReach = 0, -- m between tyre and gutter where the pull starts. 0: the tyre has to touch it. More could be a power-up
-	gutterScrub = 0.08, -- FEEL: share of that which rubs off as drag
+	gutterScrub = 0, -- FEEL: share of that which rubs off as drag
+	-- Leaning on a barrier. The game uses these (WallRide), the car itself does not. All FEEL
+	wallGrace = 0.3, -- s on the wall that cost nothing
+	wallDrag = 11, -- m/s of speed lost per s after that: 40 km/h
+	wallSlowest = 12.5, -- m/s, 45 km/h: the wall takes no more than down to this
+	wallPower = 0.3, -- share of the throttle that is left on the wall
+	wallWeakTime = 0.5, -- s that it stays like that after leaving the wall
+	wallHit = 1, -- m/s lost for each m/s straight into the wall, on top of what the hit itself takes
 	brakeSlip = 0.1, -- brakes aim for wheels this share slower than the road. Lower: like ABS. 1: they lock
 
 	steerLock = math.rad(36), -- a lot: room to hold a slide

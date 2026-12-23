@@ -109,6 +109,12 @@ local SETTINGS: { { any } } = {
 	{ "mass", "BODY", "Weight", "", "kg", 1, 20, 300, 5000 },
 	{ "dragArea", "BODY", "Air drag", "more: lower top speed", "m2", 1, 0.05, 0, 5 },
 	{ "gravityShare", "BODY", "Gravity", "of Roblox's. Less: floats, and grips less", "%", PERCENT, 5, 10, 150 },
+	{ "wallGrace", "BODY", "Wall: free time", "leaning on a barrier costs nothing so long", "s", 1, 0.1, 0, 5 },
+	{ "wallDrag", "BODY", "Wall: slows by", "each second after that", "km/h", 3.6, 5, 0, 300 },
+	{ "wallSlowest", "BODY", "Wall: down to", "it takes no more than this", "km/h", 3.6, 5, 0, 200 },
+	{ "wallPower", "BODY", "Wall: engine left", "while on it and just after", "%", PERCENT, 10, 0, 100 },
+	{ "wallWeakTime", "BODY", "Wall: weak for", "after leaving it", "s", 1, 0.1, 0, 5 },
+	{ "wallHit", "BODY", "Wall: hard hits", "speed lost for the speed into it", "x", 1, 0.25, 0, 5 },
 	{ "hillGravity", "BODY", "Hill pull", "how hard hills pull. 9.81 is real", "m/s2", 1, 0.5, 0, 30 },
 }
 -- Not in the menu: inertia follows the weight, frontWeight only counts when the car is made, rear.driveShare is what the front leaves, and the tyre comes with the setup
