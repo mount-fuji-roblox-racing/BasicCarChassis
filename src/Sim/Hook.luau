@@ -19,11 +19,19 @@ local TOUCHES = 0.04 -- m above its lowest point, where the tyre meets the wall
 local LEVEL = 0.95
 local ENOUGH = 0.04 -- m that the tyre must be below the edge for the full hold
 
+local PULL = 150000 -- N per m/s that a wheel beside the gutter is short of its pace
+local SLOWEST, FASTEST = 1.2, 2.5 -- m/s, that pace
+local LEAVING = 0.5 -- the most hold for a driver who steers out
+
 export type Hook = { push: Body.Push, along: Body.Push?, deep: number, most: number, room: number }
 
 -- The walls beside this wheel, for one slice. `wheel.hooks` remembers how hard each one pushes
-function Hook.find(body: Body.Body, wheel: Wheel.Wheel, grip: Wheel.Grip?, contact: Types.Contact?, hold: number): { Hook }
+function Hook.find(body: Body.Body, wheel: Wheel.Wheel, grip: Wheel.Grip?, contact: Types.Contact?, settings: Types.Settings): { Hook }
 	local found = {}
+	local hold = if wheel.wanted then settings.gutterHold else math.min(settings.gutterHold, LEAVING)
+	if contact and contact.beside and wheel.wanted then
+		return Hook.catch(body, wheel, grip, contact.beside, settings)
+	end
 	local walls = if contact then contact.walls else nil
 	if not contact or not walls then
 		table.clear(wheel.hooks)
@@ -60,6 +68,26 @@ function Hook.find(body: Body.Body, wheel: Wheel.Wheel, grip: Wheel.Grip?, conta
 	return found
 end
 
+-- Not in yet, but near: pull the wheel over the edge, at a calm pace however far it is or fast it slides away
+function Hook.catch(body: Body.Body, wheel: Wheel.Wheel, grip: Wheel.Grip?, wall: Types.Wall, settings: Types.Settings): { any }
+	local at = wheel.model.centre
+	local gap = (body.cframe * at - wall.point):Dot(wall.away) -- below 0: still on the road
+	if -gap > settings.gutterReach then
+		table.clear(wheel.hooks)
+		return {}
+	end
+	local memory = wheel.hooks.beside or { force = 0, room = 0 }
+	table.clear(wheel.hooks)
+	wheel.hooks.beside = memory
+	return { {
+		push = Body.push(body, Vector3.new(at.X, at.Y * (1 - LEVEL), at.Z), body.cframe:VectorToObjectSpace(wall.away)),
+		along = if grip then grip.along else nil,
+		pace = math.clamp(-gap * 4, SLOWEST, FASTEST),
+		most = settings.gutterCatch * wheel.restLoad,
+		memory = memory,
+	} }
+end
+
 -- Start a slice from the last one's push
 function Hook.carryOn(body: Body.Body, hook: any)
 	Body.apply(body, hook.push, hook.memory.force)
@@ -69,6 +97,13 @@ end
 function Hook.solve(body: Body.Body, hook: any)
 	local slice, memory = body.slice, hook.memory
 	local closing = -Body.speedAlong(body, hook.push)
+	if hook.pace then
+		local softness = PULL * slice * hook.push.give
+		local force = math.clamp((PULL * (hook.pace + closing) + softness * memory.force) / (1 + softness), 0, hook.most)
+		Body.apply(body, hook.push, force - memory.force)
+		memory.force = force
+		return
+	end
 	local hard = STIFF * slice + DAMP
 	local softness = hard * slice * hook.push.give
 	local wanted = if hook.deep + closing * slice > 0 then STIFF * hook.deep + hard * closing else -math.huge
@@ -79,7 +114,7 @@ end
 
 -- Rubbing along the concrete costs a little speed. Returns N forwards
 function Hook.rub(body: Body.Body, hook: any, scrub: number): number
-	if not hook.along then
+	if not hook.along or hook.pace then
 		return 0
 	end
 	local speed = Body.speedAlong(body, hook.along)

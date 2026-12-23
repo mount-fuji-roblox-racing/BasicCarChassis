@@ -147,7 +147,7 @@ function Solver.solve(
 		body.velocity += body.cframe:VectorToObjectSpace(pull * body.slice)
 		for _, wheel in car.wheels do
 			grips[wheel] = Wheel.findRoad(body, wheel, demands[wheel.name].steer, contacts[wheel.name])
-			hooks[wheel] = Hook.find(body, wheel, grips[wheel], contacts[wheel.name], car.settings.gutterHold)
+			hooks[wheel] = Hook.find(body, wheel, grips[wheel], contacts[wheel.name], car.settings)
 		end
 		for _, wheel in car.wheels do
 			carryOn(body, wheel, grips[wheel], demands[wheel.name])

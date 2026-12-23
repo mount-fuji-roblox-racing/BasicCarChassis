@@ -81,17 +81,17 @@ function World:contacts(): Types.Contacts
 			local place = self.roads.at(self.line, along)
 			normal, through = place.right:Cross(place.forward), place.position
 		end
-		local walls
+		local walls, beside
 		if self.gutter then -- (line, along, side) -> how deep the ground is there, and its walls
 			local along, side = self.roads.find(self.line, from, self.near[name])
 			local depth
-			depth, walls = self.gutter(self.line, along, side)
+			depth, walls, beside = self.gutter(self.line, along, side, wheel.centre.X)
 			through -= normal * depth
 		end
 		local facing = cframe.UpVector:Dot(normal)
 		local length = (from - through):Dot(normal) / facing
 		if facing > 0.01 and length >= 0 and length < 1.7 then
-			contacts[name] = { point = from - cframe.UpVector * length, normal = normal, material = "Asphalt", walls = walls }
+			contacts[name] = { point = from - cframe.UpVector * length, normal = normal, material = "Asphalt", walls = walls, beside = beside }
 		end
 	end
 	return contacts

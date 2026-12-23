@@ -28,6 +28,7 @@ export type Wheel = {
 	forward: number,
 	side: number,
 	braking: number,
+	wanted: boolean?, -- a gutter on this side may take it
 	hooks: { [string]: { force: number, room: number } }, -- the gutter walls it leans on: see Hook
 }
 

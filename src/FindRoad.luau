@@ -1,4 +1,5 @@
--- WHAT IS UNDER EACH WHEEL? One ray per wheel, from its top, down the car. In a gutter two more, to its walls.
+-- WHAT IS UNDER EACH WHEEL? One ray per wheel, from its top, down the car. In a gutter two more, to its walls. On the road a few more
+-- beside each wheel: is there a gutter that it could drop into?
 --
 -- A gutter is any part with the attribute Gutter: how deep it is, in metres. Its walls are any parts beside it.
 local Types = require("./Types")
@@ -9,6 +10,7 @@ local FindRoad = {}
 local RAY = 1.7 -- m, from the top of the wheel. Longer than it can hang, so a landing is seen a frame early
 local STEEPEST = math.cos(math.rad(60)) -- a steeper hit is the side of a kerb
 local ASIDE = 0.5 -- m to each side, to look for a gutter's walls
+local BESIDE = { 0.3, 0.65, 1, 1.35, 1.7, 2.05 } -- m out from the wheel, where it looks for a gutter
 local UPRIGHT = 0.4 -- a wall's normal leans up less than this
 
 -- cframe: the car's middle, studs. Points come back in metres from the car's middle: far from the middle of the map,
@@ -38,6 +40,20 @@ function FindRoad.all(cframe: CFrame, model: Types.ModelData, rays: RaycastParam
 				end
 			end
 			contact.walls = walls
+		else
+			local out = cframe.RightVector * math.sign(wheel.centre.X)
+			for _, away in BESIDE do
+				local floor = workspace:Raycast(top + out * Units.toStuds(away), -cframe.UpVector * Units.toStuds(RAY), rays)
+				local deep = floor and floor.Instance and floor.Instance:GetAttribute("Gutter")
+				if floor and deep then
+					local from = floor.Position + floor.Normal * Units.toStuds(math.min(0.04, deep / 2))
+					local wall = workspace:Raycast(from, -out * Units.toStuds(ASIDE), rays)
+					if wall and math.abs(wall.Normal:Dot(floor.Normal)) < UPRIGHT then
+						contact.beside = { point = Units.toMetres(wall.Position - cframe.Position), away = wall.Normal, height = deep }
+					end
+					break
+				end
+			end
 		end
 		contacts[name] = contact
 	end

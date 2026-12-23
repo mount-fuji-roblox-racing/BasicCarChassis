@@ -57,6 +57,8 @@ export type Settings = {
 	flywheel: number, -- kg m2
 	dragArea: number, -- m2
 	gutterHold: number, -- times a wheel's parked weight: how hard a gutter's wall can hold it
+	gutterCatch: number, -- the same, for how hard a gutter pulls in a wheel beside it
+	gutterReach: number, -- m from the gutter where that starts
 	gutterScrub: number, -- share of that which rubs off as drag
 	steerLock: number, -- rad
 	lockLostPerSpeed: number, -- share of lock lost per m/s
@@ -103,6 +105,7 @@ export type Contact = {
 	normal: Vector3,
 	material: string,
 	walls: { [string]: Wall }?, -- only in a gutter: left and right
+	beside: Wall?, -- the near wall of a gutter just outside this wheel, which could drop in
 }
 export type Contacts = { [WheelName]: Contact? }
 export type WheelResult = {

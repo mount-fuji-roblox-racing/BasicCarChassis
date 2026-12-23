@@ -10,9 +10,12 @@ local Solver = require("./Solver")
 
 local Car = {}
 
+local FREE = 1 -- s after the handbrake before a gutter may take the car again
+
 -- swing: rad/s, the car's rotation as its front wheels have felt it so far
 -- sliding: rad between where it points and where it goes, right is positive, eased the same way
-export type Car = Solver.Car & { swing: number, sliding: number, engine: Engine.Engine, lowered: number }
+-- leaving: s until a gutter may take it again
+export type Car = Solver.Car & { swing: number, sliding: number, engine: Engine.Engine, lowered: number, leaving: number }
 
 local function isFront(name: Types.WheelName): boolean
 	return name == "FL" or name == "FR"
@@ -56,7 +59,7 @@ function Car.new(settings: Types.Settings, model: Types.ModelData, tyre: Types.T
 	end
 	local fl, fr, rl, rr = wheel("FL", -1), wheel("FR", 1), wheel("RL", -1), wheel("RR", 1)
 	fl.other, fr.other, rl.other, rr.other = fr, fl, rr, rl
-	local car = { settings = settings, wheels = { fl, fr, rl, rr }, swing = 0, sliding = 0, engine = Engine.new(settings), lowered = 0 }
+	local car = { settings = settings, wheels = { fl, fr, rl, rr }, swing = 0, sliding = 0, engine = Engine.new(settings), lowered = 0, leaving = 0 }
 	Car.lower(car)
 	return car
 end
@@ -84,6 +87,7 @@ function Car.reset(car: Car)
 		table.clear(wheel.hooks)
 	end
 	car.swing, car.sliding, car.engine = 0, 0, Engine.new(car.settings)
+	car.leaving = 0
 end
 
 -- ===== HILLS =====
@@ -151,6 +155,12 @@ function Car.step(
 			brake = axle.brakeTorque * inputs.brake,
 			handbrake = if inputs.handbrake then axle.handbrakeTorque else 0,
 		}
+	end
+
+	-- A gutter takes the wheels that come near and keeps them, however you steer. The handbrake lets go
+	car.leaving = if inputs.handbrake then FREE else math.max(car.leaving - dt, 0)
+	for _, wheel in car.wheels do
+		wheel.wanted = forwards > 3 and car.leaving == 0
 	end
 
 	-- 4. The solver works out what the road does about it. Then the air slows the car down
