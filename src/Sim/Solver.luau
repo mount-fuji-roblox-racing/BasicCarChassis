@@ -195,6 +195,8 @@ function Solver.solve(
 			camber = Geometry.at(wheel.arms, wheel.travel).camber,
 			spin = wheel.spin,
 			slide = math.sqrt(along * along + across * across),
+			across = across,
+			rolling = if grip then Body.speedAlong(body, grip.along) else 0,
 			load = wheel.load / wheel.restLoad,
 			weight = wheel.load,
 			forward = wheel.forward,
