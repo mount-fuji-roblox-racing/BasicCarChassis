@@ -27,6 +27,7 @@ export type Axle = {
 export type Settings = {
 	mass: number, -- kg
 	tyre: string?, -- which file in Tyre. Without it: TarmacTyre
+	tyreNumbers: { [string]: { [string]: number } }?, -- put over that tyre's own: front, rear and shared
 	inertia: Vector3, -- kg m2, around the car's own X, Y and Z
 	frontWeight: number, -- share of the weight on the front wheels. Read once, when the car is made
 	front: Axle,

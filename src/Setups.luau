@@ -1,10 +1,19 @@
 -- WHOLE SETUPS TO COMPARE. The debug menu (G) lists them, and B switches to the next one while you drive.
 -- Each one is the car's own settings (Cars/Coupe) with the numbers below put over them. The first is what you start with.
--- `tyre` is a file in Tyre. A new setup is a new entry here.
+-- `tyre` is a file in Tyre, and `tyreNumbers` goes over the numbers in it. A new setup is a new entry here.
 
 export type Setup = { name: string, hint: string, changes: { [string]: any } }
 
 return {
+	{
+		name = "Tarmac drift",
+		hint = "found by the owner: less grip, looser tail",
+		-- Tuned while driving, 22 Dec 2026, from "Tarmac tyres"
+		changes = {
+			grip = 0.8,
+			tyreNumbers = { rear = { side = 0.88, sideFast = 1, powerLoss = 1 } },
+		},
+	},
 	{
 		name = "Gravel tyres",
 		hint = "BCC's gravel tyres and steering, tarmac suspension",

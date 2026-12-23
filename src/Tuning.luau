@@ -106,8 +106,8 @@ local SETTINGS: { { any } } = {
 	{ "gravityShare", "BODY", "Gravity", "of Roblox's. Less: floats, and grips less", "%", PERCENT, 5, 10, 150 },
 	{ "hillGravity", "BODY", "Hill pull", "how hard hills pull. 9.81 is real", "m/s2", 1, 0.5, 0, 30 },
 }
--- Not in the menu: inertia follows the weight, frontWeight only counts when the car is made, rear.driveShare is what the front leaves, and tyre comes with the setup
-Tuning.WITHOUT_ROW = { inertia = true, frontWeight = true, tyre = true, ["rear.driveShare"] = true }
+-- Not in the menu: inertia follows the weight, frontWeight only counts when the car is made, rear.driveShare is what the front leaves, and the tyre comes with the setup
+Tuning.WITHOUT_ROW = { inertia = true, frontWeight = true, tyre = true, tyreNumbers = true, ["rear.driveShare"] = true }
 
 -- ===== THE TYRES' NUMBERS =====
 -- name, hint, step, least, most. `axle`: a front and a rear one. `shared`: all four
@@ -266,6 +266,7 @@ function Tuning.use(session: Session, index: number)
 	session.index = (index - 1) % #Setups + 1
 	session.setup = Setups[session.index]
 	put(car.settings, session.base)
+	car.settings.tyreNumbers = nil -- of the last setup
 	put(car.settings, session.setup.changes)
 	Car.lower(car)
 	Car.fit(car, assert(TYRES[car.settings.tyre], `no tyre called {car.settings.tyre}`))

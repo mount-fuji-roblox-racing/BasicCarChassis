@@ -18,6 +18,19 @@ local function isFront(name: Types.WheelName): boolean
 	return name == "FL" or name == "FR"
 end
 
+-- A tyre with this car's own numbers put over it
+local function makeTyre(settings: Types.Settings, name: Types.WheelName, tyre: Types.TyreFactory): Types.Tyre
+	local new = tyre(isFront(name)) :: any
+	local numbers: any = settings.tyreNumbers or {}
+	for part, into in { [if isFront(name) then "front" else "rear"] = new.axle, shared = new.shared } do
+		for key, value in numbers[part] or {} do
+			assert(into[key], `the tyre has no number called {key}`)
+			into[key] = value
+		end
+	end
+	return new
+end
+
 -- ===== MAKING A CAR: once, when someone sits down =====
 -- Four wheels, an engine, and the numbers from Settings
 function Car.new(settings: Types.Settings, model: Types.ModelData, tyre: Types.TyreFactory): Car
@@ -28,7 +41,7 @@ function Car.new(settings: Types.Settings, model: Types.ModelData, tyre: Types.T
 			outward = outward,
 			axle = if isFront(name) then settings.front else settings.rear,
 			arms = Geometry.build(model.wheels[name], outward),
-			tyre = tyre(isFront(name)),
+			tyre = makeTyre(settings, name, tyre),
 			grip = 1,
 			sideGrip = 1,
 			restLoad = 0,
@@ -59,7 +72,7 @@ end
 -- Other tyres, while it drives
 function Car.fit(car: Car, tyre: Types.TyreFactory)
 	for _, wheel in car.wheels do
-		wheel.tyre = tyre(isFront(wheel.name))
+		wheel.tyre = makeTyre(car.settings, wheel.name, tyre)
 	end
 end
 
