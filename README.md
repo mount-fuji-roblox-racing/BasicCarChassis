@@ -1,19 +1,19 @@
 # BasicCarChassis
 
-The driving part of RIJ (Racing in Japan): physics, tyres, engine, controls, cameras, dash, sounds and the live debug menu. It knows nothing about roads, races or money. The game ([GameBrain](https://github.com/mount-fuji-roblox-racing/GameBrain)) uses the car; the car never uses the game.
+The driving part of Midnight Touge Racing (MTR), and of RIJ (Racing in Japan) later: physics, tyres, engine, controls, cameras, dash, sounds and the live debug menu. It knows nothing about roads, races or money. The game ([GameBrain](https://github.com/mount-fuji-roblox-racing/GameBrain)) uses the car; the car never uses the game.
 
 ## To change
 
 | What | Where |
 |---|---|
 | how a car drives: weight, power, gears, brakes, steering | `src/Cars/Coupe` (based on the Toyota GT86) |
-| how it slides | `src/Tyre/GravelTyre` (now the first setup), `src/Tyre/TarmacTyre` |
+| how it slides | `src/Tyre/TarmacTyre`, with the numbers of "Tarmac drift" in `src/Setups` over it |
 | keys and buttons | `src/Input`, the list ACTIONS |
 | phone buttons | `src/Touch` |
 | cameras and speed feel | `src/CameraViews`, `src/Plugins/Cameras` |
 | smoke, tyre marks, squeal | `src/Plugins/Tyres` |
 | sounds | `src/SoundIds` (stand-ins, replace before release) |
-| the setups to compare (B) | `src/Setups` |
+| the setups (B). **"Tarmac drift" is the one the game uses**, the others are only there to compare | `src/Setups` |
 | the debug menu (G): what is in it | `src/Tuning` |
 | the debug menu: how it looks | `src/DebugMenu` |
 
@@ -34,4 +34,4 @@ From this folder, with [lune](https://github.com/lune-org/lune) 0.11:
 
 ## Where it comes from
 
-Started from RRC's Brick-Chassis-Car, commit `7fbcb42` (22 Dec 2026), with the shape of ACBW's Tarmac Medium tyre. New here: tarmac tyre, drift help, steering limited to what the tyres can use, parking by itself, debug menu, setups. `GravelTyre` and `GravelTyreRwd` are BCC's own, to the newton. **Keep this repo private until RRC's other contributors have agreed.**
+Started from RRC's Brick-Chassis-Car, commit `7fbcb42` (22 Dec 2026), with the shape of ACBW's Tarmac Medium tyre. New here: tarmac tyre, drift help, steering limited to what the tyres can use, parking by itself, debug menu, setups. `GravelTyre` and `GravelTyreRwd` are BCC's own, to the newton. RRC's owner made RRC and owns this game too, and has cleared the reuse (22 Dec 2026).
