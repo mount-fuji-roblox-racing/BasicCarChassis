@@ -18,15 +18,21 @@ export type Axle = {
 local FRONT: Axle = { grip = 0.86, side = 1.0, sideFast = 1.0, peak = 7, deep = 0.95, powerLoss = 0, brakeLoss = 0.38 }
 local REAR: Axle = { grip = 0.86, side = 0.97, sideFast = 1.22, peak = 6, deep = 1.5, powerLoss = 0.88, brakeLoss = 0 }
 
-local LOCKED, SPINNING = 0.6, 0.8 -- of the grip that is left when the wheel locks or spins
-local LOCKED_SIDE = 0.55 -- of the side grip that a locked wheel keeps: the handbrake swings the car and does not spin it
-local LOAD_LOSS = 0.12 -- twice the load gives 2 ^ -0.12 = 0.92 of the grip per newton
-local FAST_FROM, FAST_TO = 12, 30 -- m/s: loose when slow, planted when fast. In between, the rear tyres go from `side` to `sideFast`
+-- The same for all four
+local SHARED = {
+	locked = 0.6, -- of the grip that is left when the wheel locks
+	spinning = 0.8, -- when it spins
+	lockedSide = 0.55, -- of the side grip that a locked wheel keeps: the handbrake swings the car and does not spin it
+	loadLoss = 0.12, -- twice the load gives 2 ^ -0.12 = 0.92 of the grip per newton
+	-- m/s: loose when slow, planted when fast. In between, the rear tyres go from `side` to `sideFast`
+	fastFrom = 12,
+	fastTo = 30,
+}
 local SURFACES = { Grass = 0.6, LeafyGrass = 0.6, Ground = 0.65, Sand = 0.5, Rock = 0.8, Slate = 0.8 } -- everything else is 1
 
 -- 0 below `from`, 1 above `to`, smooth between
 local function ease(from: number, to: number, x: number): number
-	local t = math.clamp((x - from) / (to - from), 0, 1)
+	local t = math.clamp((x - from) / math.max(to - from, 0.001), 0, 1)
 	return t * t * (3 - 2 * t)
 end
 
@@ -45,26 +51,26 @@ function TarmacTyre.limits(
 	_dt: number,
 	pulling: number
 ): (number, number)
-	local axle: Axle, angle = self.axle, math.deg(slipAngle)
+	local axle: Axle, shared, angle = self.axle, self.shared, math.deg(slipAngle)
 	local rolling = ease(1.5, 4.5, speed) -- m/s. Slip means nothing at walking pace: there the tyre just holds
 	local locked = 1 - ease(-0.95, -0.7, slipRatio) -- 0 rolling, 1 locked
 	local spinning = ease(0.15, 0.6, slipRatio)
 
 	local grip = axle.grip * (SURFACES[material] or 1)
-	grip *= math.clamp((load / restLoad) ^ -LOAD_LOSS, 0.6, 1.4)
-	local forward = grip * math.min(1 - (1 - LOCKED) * locked, 1 - (1 - SPINNING) * spinning)
+	grip *= math.clamp((load / restLoad) ^ -shared.loadLoss, 0.6, 1.4)
+	local forward = grip * math.min(1 - (1 - shared.locked) * locked, 1 - (1 - shared.spinning) * spinning)
 
 	local x = angle / axle.peak
 	local curve = if x < 1 then x + 0.5 * x * (1 - x) else 1 + (axle.deep - 1) * ease(axle.peak, 45, angle)
-	local side = axle.side + (axle.sideFast - axle.side) * ease(FAST_FROM, FAST_TO, speed)
+	local side = axle.side + (axle.sideFast - axle.side) * ease(shared.fastFrom, shared.fastTo, speed)
 	side *= 1 + (curve - 1) * rolling
 	-- What it uses forwards it cannot use sideways. In step with the throttle, so that the right foot sets the angle of the slide
 	local used = math.min(pulling / math.max(grip, 0.01), 1)
 	side *= 1 - (if slipRatio < 0 then axle.brakeLoss else axle.powerLoss) * used * rolling
-	side *= 1 - (1 - LOCKED_SIDE) * locked * rolling
+	side *= 1 - (1 - shared.lockedSide) * locked * rolling
 	return forward * load, grip * side * load
 end
 
 return function(isFront: boolean): Types.Tyre
-	return setmetatable({ axle = table.clone(if isFront then FRONT else REAR) }, TarmacTyre) :: any
+	return setmetatable({ axle = table.clone(if isFront then FRONT else REAR), shared = table.clone(SHARED) }, TarmacTyre) :: any
 end

@@ -1,141 +1,322 @@
--- THE TUNING PANEL (G). Change how the car drives while you drive it: one thing at a time, then feel the difference.
--- It lasts until you leave. Found something good? COPY prints the numbers to the Output window, to write into Cars/Coupe and
--- Tyre/TarmacTyre.
-local Gui = require("./Gui")
-local Input = require("./Input")
+-- EVERY NUMBER THAT YOU CAN CHANGE WHILE DRIVING, and what the debug menu (DebugMenu) calls it.
+-- Nothing of Roblox in here. A row reads and writes one number of the running car, in the unit that people use for it.
+-- A new number in Cars/Coupe or in a tyre needs a line here: a test fails without it.
+local Car = require("./Sim/Car")
+local Setups = require("./Setups")
 
 local Tuning = {}
 
-type Row = { name: string, hint: string, step: number, least: number, most: number, unit: string, read: (car: any) -> number, write: (car: any, value: number) -> () }
+export type Row = {
+	id: string, -- where the number is: "front.springRate", "tyre.rear.side"
+	group: string,
+	name: string,
+	hint: string,
+	unit: string,
+	step: number, -- all of these in the unit shown
+	least: number,
+	most: number,
+	read: (car: any) -> number,
+	write: (car: any, value: number) -> (),
+}
 
-local function rear(car: any): any
-	return car.wheels[3].tyre.axle
-end
--- Left and right have a tyre each
-local function each(car: any, from: number, change: (axle: any) -> ())
-	for i = from, 4 do
-		change(car.wheels[i].tyre.axle)
+Tuning.GROUPS = { "MAIN", "ENGINE", "GEARS", "TYRES", "SPRINGS", "BRAKES", "STEERING", "BODY" }
+-- The first page: the ones that change the most
+Tuning.MAIN = {
+	"grip", "tailGrip", "efficiency", "driftHelp", "steerPressRate", "steerSlip", "front.springRate", "rear.springRate",
+	"front.brakeTorque", "rear.brakeTorque", "mass", "lowered",
+}
+local TYRES: { [string]: any } = {
+	TarmacTyre = require("./Tyre/TarmacTyre"),
+	GravelTyre = require("./Tyre/GravelTyre"),
+	GravelTyreRwd = require("./Tyre/GravelTyreRwd"),
+}
+
+local DEG, PERCENT = 180 / math.pi, 100
+
+-- ===== THE CAR'S OWN NUMBERS =====
+-- id, group, name, hint, unit, what 1 is in that unit, step, least, most
+local SETTINGS: { { any } } = {
+	{ "power", "ENGINE", "Power", "how fast it gets at speed", "hp", 1 / 745.7, 10, 20, 2000 },
+	{ "peakTorque", "ENGINE", "Torque", "how hard it pulls out of bends", "Nm", 1, 10, 20, 3000 },
+	{ "efficiency", "ENGINE", "All of the engine", "share that reaches the road", "%", PERCENT, 5, 5, 400 },
+	{ "redline", "ENGINE", "Redline", "most revs", "rpm", 1, 100, 3000, 15000 },
+	{ "idle", "ENGINE", "Idle", "revs when standing still", "rpm", 1, 50, 300, 2500 },
+	{ "boostRpm", "ENGINE", "Turbo awake from", "0: no turbo lag", "rpm", 1, 100, 0, 12000 },
+	{ "noBoost", "ENGINE", "Torque without turbo", "share, at the lowest revs", "%", PERCENT, 5, 5, 100 },
+	{ "engineBraking", "ENGINE", "Engine braking", "more: slows more when you lift off", "Nm", 1, 5, 0, 500 },
+	{ "revTime", "ENGINE", "Rev delay", "less: revs follow at once", "s", 1, 0.01, 0, 1 },
+	{ "flywheel", "ENGINE", "Flywheel", "more: stronger clutch kick", "kg m2", 1, 0.01, 0.01, 1 },
+	{ "clutchBite", "ENGINE", "Clutch bite", "of the torque, in a clutch kick", "x", 1, 0.1, 1, 5 },
+	{ "pullAway", "ENGINE", "Start revs", "of the redline, pulling away", "%", PERCENT, 5, 10, 95 },
+	{ "front.driveShare", "ENGINE", "Power to the front", "0 rear drive, 50 all four, 100 front drive", "%", PERCENT, 5, 0, 100 },
+
+	{ "finalDrive", "GEARS", "All gears", "more: shorter, quicker, lower top speed", "%", PERCENT, 2, 30, 300 },
+	{ "gears.1", "GEARS", "1st gear", "engine turns for one of the wheel", "", 1, 0.2, 1, 40 },
+	{ "gears.2", "GEARS", "2nd gear", "higher: shorter gear", "", 1, 0.2, 1, 40 },
+	{ "gears.3", "GEARS", "3rd gear", "higher: shorter gear", "", 1, 0.1, 1, 40 },
+	{ "gears.4", "GEARS", "4th gear", "higher: shorter gear", "", 1, 0.1, 1, 40 },
+	{ "gears.5", "GEARS", "5th gear", "the last one sets the top speed", "", 1, 0.1, 1, 40 },
+	{ "shiftTime", "GEARS", "Shift time", "without power", "s", 1, 0.02, 0, 1 },
+	{ "shiftUp", "GEARS", "Automatic: up at", "of the redline", "%", PERCENT, 1, 40, 100 },
+	{ "shiftDown", "GEARS", "Automatic: down at", "of the redline, in the lower gear", "%", PERCENT, 1, 10, 100 },
+	{ "reverseForce", "GEARS", "Reverse", "of the force of 1st gear", "%", PERCENT, 5, 5, 100 },
+
+	{ "grip", "TYRES", "Grip, all tyres", "times what they give", "%", PERCENT, 2, 10, 500 },
+	{ "tailGrip", "TYRES", "Tail grip, sideways", "less: tail slides sooner", "%", PERCENT, 2, 20, 300 },
+
+	{ "~springRate", "SPRINGS", "Springs", "more: leans and dives less", "N/mm", 0.001, 5, 5, 1000 },
+	{ "~bumpDamping", "SPRINGS", "Bump damping", "more: wheel goes up slower", "Ns/m", 1, 200, 0, 40000 },
+	{ "~reboundDamping", "SPRINGS", "Rebound damping", "more: wheel comes down slower", "Ns/m", 1, 200, 0, 40000 },
+	{ "~antiRollBar", "SPRINGS", "Anti-roll bar", "more: this end lets go sooner", "N/mm", 0.001, 1, 0, 300 },
+	{ "~bumpTravel", "SPRINGS", "Travel up", "to the bump stop", "mm", 1000, 5, 5, 400 },
+	{ "~droopTravel", "SPRINGS", "Travel down", "until the wheel leaves the road", "mm", 1000, 5, 5, 400 },
+	{ "~bumpStop", "SPRINGS", "Bump stop", "times the spring", "x", 1, 1, 0, 60 },
+	{ "lowered", "SPRINGS", "Lowered by", "more: car sits lower", "mm", 1000, 5, -150, 120 },
+
+	{ "~brakeTorque", "BRAKES", "Brakes", "too much at the rear: it spins", "Nm", 1, 50, 0, 10000 },
+	{ "rear.handbrakeTorque", "BRAKES", "Handbrake", "less: slows the rear, no lock", "Nm", 1, 100, 0, 10000 },
+	{ "front.handbrakeTorque", "BRAKES", "Handbrake, front", "normally none", "Nm", 1, 100, 0, 10000 },
+	{ "brakeSlip", "BRAKES", "Brake slip", "low: like ABS. 100: wheels lock", "%", PERCENT, 5, 0, 100 },
+	{ "~wheelInertia", "BRAKES", "Wheel weight", "more: slower to spin up and to lock", "kg m2", 1, 0.1, 0.2, 10 },
+
+	{ "steerLock", "STEERING", "Most steering", "how far the wheels can turn", "deg", DEG, 1, 5, 70 },
+	{ "steerPressRate", "STEERING", "Turn-in speed", "how fast a key turns the wheel", "/s", 1, 0.5, 0.5, 50 },
+	{ "steerReleaseRate", "STEERING", "Return speed", "the same when you let go", "/s", 1, 0.5, 0.5, 50 },
+	{ "steerSlip", "STEERING", "Steering at speed", "more: sharper, easier to spin. 90: no limit", "deg", DEG, 1, 1, 90 },
+	{ "steerBend", "STEERING", "Steering in slow bends", "more: turns tighter when slow", "", 1, 5, 0, 1000 },
+	{ "lockLostPerSpeed", "STEERING", "Steering lost at speed", "for each 100 km/h", "%", PERCENT * 100 / 3.6, 2, 0, 200 },
+	{ "lockLostMax", "STEERING", "Most steering lost", "never more than this", "%", PERCENT, 5, 0, 95 },
+	{ "selfSteer", "STEERING", "Self steer", "wheels follow a slide when you let go", "s", 1, 0.005, 0, 0.3 },
+	{ "swingTime", "STEERING", "Self steer delay", "too little: it shakes", "s", 1, 0.01, 0.03, 1 },
+	{ "driftHelp", "STEERING", "Drift help", "0: you catch every slide yourself", "%", PERCENT, 10, 0, 100 },
+	{ "driftHelpMost", "STEERING", "Drift help, most", "how far it may steer", "deg", DEG, 1, 0, 60 },
+	{ "driftHelpFrom", "STEERING", "Drift help from", "smaller slides get none", "deg", DEG, 1, 0, 45 },
+	{ "driftHelpSpeed", "STEERING", "Drift help fades below", "", "km/h", 3.6, 2, 1, 100 },
+	{ "slideTime", "STEERING", "Drift help delay", "less: catches sooner, robotic", "s", 1, 0.01, 0.01, 1 },
+
+	{ "mass", "BODY", "Weight", "", "kg", 1, 20, 300, 5000 },
+	{ "dragArea", "BODY", "Air drag", "more: lower top speed", "m2", 1, 0.05, 0, 5 },
+	{ "gravityShare", "BODY", "Gravity", "of Roblox's. Less: floats, and grips less", "%", PERCENT, 5, 10, 150 },
+	{ "hillGravity", "BODY", "Hill pull", "how hard hills pull. 9.81 is real", "m/s2", 1, 0.5, 0, 30 },
+}
+-- Not in the menu: inertia follows the weight, rear.driveShare is what the front leaves, and tyre comes with the setup
+Tuning.WITHOUT_ROW = { inertia = true, tyre = true, ["rear.driveShare"] = true }
+
+-- ===== THE TYRES' NUMBERS =====
+-- name, hint, step, least, most. `axle`: a front and a rear one. `shared`: all four
+local TYRE_WORDS: { [string]: { [string]: { any } } } = {
+	axle = {
+		grip = { "Grip", "forwards, of the load", 0.02, 0.05, 5 },
+		rubber = { "Rubber", "grip of the tyre alone", 0.02, 0.05, 5 },
+		parts = { "Rubber share", "against 1 part of road", 0.1, 0.1, 20 },
+		side = { "Sideways grip", "of the forward grip, when slow", 0.02, 0.1, 5 },
+		sideFast = { "Sideways grip, fast", "the same at speed", 0.02, 0.1, 5 },
+		peak = { "Slip for full grip", "deg. Less: reacts sooner", 0.5, 0.5, 45 },
+		deep = { "Grip in a big slide", "more: harder to spin", 0.05, 0.1, 5 },
+		powerLoss = { "Lost under power", "more: easier power slides", 0.05, 0, 1 },
+		brakeLoss = { "Lost under braking", "sideways. More: turns less", 0.05, 0, 1 },
+		brakeShare = { "Lost under braking", "sideways. More: turns less", 0.05, 0, 1 },
+	},
+	shared = {
+		road = { "Road grip", "of the road itself", 0.05, 0, 5 },
+		locked = { "Grip when locked", "share that is left", 0.05, 0, 1.5 },
+		spinning = { "Grip when spinning", "share that is left", 0.05, 0, 1.5 },
+		sliding = { "Grip when sliding", "share that is left", 0.05, 0, 1.5 },
+		lockedSide = { "Sideways when locked", "less: handbrake swings more", 0.05, 0, 1.5 },
+		loadLoss = { "Load loss", "more: weight on a tyre helps less", 0.02, 0, 1 },
+		fastFrom = { "Fast grip starts at", "m/s", 1, 0, 100 },
+		fastTo = { "Fast grip complete at", "m/s", 1, 0, 100 },
+	},
+}
+local ORDER = { "grip", "rubber", "parts", "side", "sideFast", "peak", "deep", "powerLoss", "brakeLoss", "brakeShare", "road", "locked", "spinning", "sliding", "lockedSide", "loadLoss", "fastFrom", "fastTo" }
+
+-- ===== READING AND WRITING =====
+-- What has to follow when a number changes
+local FOLLOWS: { [string]: (car: any, before: number) -> () } = {
+	mass = function(car, before)
+		car.settings.inertia *= car.settings.mass / before
+	end,
+	lowered = function(car)
+		Car.lower(car)
+	end,
+	["front.driveShare"] = function(car)
+		car.settings.rear.driveShare = 1 - car.settings.front.driveShare
+	end,
+}
+
+-- "front.springRate" -> the table settings.front, and "springRate"
+local function find(settings: any, id: string): (any, any)
+	local first, second = string.match(id, "^(%w+)%.(%w+)$")
+	if first then
+		return settings[first], tonumber(second) or second
 	end
+	return settings, id
 end
 
-Tuning.ROWS = {
-	{ name = "Grip", hint = "all four tyres", step = 0.03, least = 0.5, most = 1.4, unit = "",
-		read = function(car) return rear(car).grip end,
-		write = function(car, value) each(car, 1, function(axle) axle.grip = value end) end },
-	{ name = "Tail grip", hint = "less: tail slides sooner", step = 0.03, least = 0.7, most = 1.3, unit = "",
-		read = function(car) return rear(car).side end,
-		write = function(car, value) each(car, 3, function(axle) axle.sideFast += value - axle.side; axle.side = value end) end },
-	{ name = "Power slides", hint = "more: throttle kicks the tail out", step = 0.05, least = 0, most = 1, unit = "",
-		read = function(car) return rear(car).powerLoss end,
-		write = function(car, value) each(car, 3, function(axle) axle.powerLoss = value end) end },
-	{ name = "Drift help", hint = "0: you catch every slide yourself", step = 0.1, least = 0, most = 1, unit = "",
-		read = function(car) return car.settings.driftHelp end,
-		write = function(car, value) car.settings.driftHelp = value end },
-	{ name = "Power", hint = "share that reaches the road", step = 0.05, least = 0.4, most = 1.6, unit = "",
-		read = function(car) return car.settings.efficiency end,
-		write = function(car, value) car.settings.efficiency = value end },
-	{ name = "Steering at speed", hint = "more: sharper, easier to spin", step = 1, least = 4, most = 20, unit = " deg",
-		read = function(car) return math.deg(car.settings.steerSlip) end,
-		write = function(car, value) car.settings.steerSlip = math.rad(value) end },
-	{ name = "Steering quickness", hint = "how fast a key turns the wheel", step = 0.5, least = 2, most = 12, unit = "",
-		read = function(car) return car.settings.steerPressRate end,
-		write = function(car, value) car.settings.steerPressRate = value end },
-	{ name = "Brakes", hint = "front, Nm. The rear follows", step = 100, least = 600, most = 3000, unit = "",
-		read = function(car) return car.settings.front.brakeTorque end,
+local function settingRow(id: string, line: { any }, name: string): Row
+	local scale = line[6]
+	return {
+		id = id, group = line[2], name = name, hint = line[4], unit = line[5], step = line[7], least = line[8], most = line[9],
+		read = function(car)
+			local from, key = find(car.settings, id)
+			return from[key] * scale
+		end,
 		write = function(car, value)
-			car.settings.rear.brakeTorque *= value / car.settings.front.brakeTorque
-			car.settings.front.brakeTorque = value
-		end },
-} :: { Row }
-
-function Tuning.change(row: Row, car: any, steps: number)
-	row.write(car, math.clamp(math.round((row.read(car) + steps * row.step) / row.step * 100) / 100 * row.step, row.least, row.most))
-end
-
-local changed: { [string]: number } = {} -- kept for the next car
-local open = false
-
-local function show(value: number, row: Row): string
-	return (if row.step >= 1 then string.format("%.0f", value) else string.format("%.2f", value)) .. row.unit
-end
-
--- When someone gets in. Returns how to stop
-function Tuning.start(car: any): () -> ()
-	local normal: { [string]: number } = {}
-	for _, row in Tuning.ROWS do
-		normal[row.name] = row.read(car)
-	end
-	-- The settings are shared with the last car this player had, the tyres are new: put both where the panel says
-	for _, row in Tuning.ROWS do
-		if changed[row.name] then
-			row.write(car, changed[row.name])
-		end
-	end
-
-	local TALL = 27
-	local screen, panel = Gui.panel("RIJ tuning", Vector2.new(1, 0), Vector2.new(-150, 10), 268, 34 + #Tuning.ROWS * TALL + 34)
-	panel.BackgroundTransparency = 0.15
-	screen.Enabled = open
-	Gui.text(panel, 10, 8, 248, 18, 12, "TUNE: one thing at a time")
-	local function button(x: number, y: number, width: number, words: string, run: () -> ())
-		local new = Gui.make("TextButton", panel, x, y, width, 22, Gui.GREY)
-		new.Text, new.TextColor3, new.Font, new.TextSize = words, Gui.WHITE, Enum.Font.GothamBold, 13
-		Instance.new("UICorner", new)
-		new.Activated:Connect(run)
-	end
-	local values = {}
-	local function refresh()
-		for _, row in Tuning.ROWS do
-			local value = row.read(car)
-			values[row.name].Text = show(value, row)
-			values[row.name].TextColor3 = if math.abs(value - normal[row.name]) > row.step / 10 then Gui.YELLOW else Gui.WHITE
-		end
-	end
-	for i, row in Tuning.ROWS do
-		local y = 32 + (i - 1) * TALL
-		local name = Gui.text(panel, 10, y, 140, 12, 11, row.name)
-		local hint = Gui.text(panel, 10, y + 11, 160, 10, 8, row.hint)
-		name.TextXAlignment, hint.TextXAlignment, hint.TextTransparency = Enum.TextXAlignment.Left, Enum.TextXAlignment.Left, 0.4
-		values[row.name] = Gui.text(panel, 182, y, 46, 22, 12)
-		local function step(way: number): () -> ()
-			return function()
-				Tuning.change(row, car, way)
-				changed[row.name] = row.read(car)
-				refresh()
+			local to, key = find(car.settings, id)
+			local before = to[key]
+			to[key] = value / scale
+			if FOLLOWS[id] then
+				FOLLOWS[id](car, before)
 			end
-		end
-		button(156, y, 26, "-", step(-1))
-		button(230, y, 26, "+", step(1))
-	end
-	local bottom = 36 + #Tuning.ROWS * TALL
-	button(10, bottom, 120, "BACK TO NORMAL", function()
-		for _, row in Tuning.ROWS do
-			row.write(car, normal[row.name])
-		end
-		table.clear(changed)
-		refresh()
-	end)
-	button(138, bottom, 118, "COPY", function()
-		local lines = { "RIJ tuning:" }
-		for _, row in Tuning.ROWS do
-			table.insert(lines, `  {row.name}: {show(row.read(car), row)} (was {show(normal[row.name], row)})`)
-		end
-		print(table.concat(lines, "\n"))
-	end)
-	refresh()
+		end,
+	}
+end
 
-	local ignore = Input.on("tuning", function()
-		open = not open
-		screen.Enabled = open
-	end)
-	return function()
-		ignore()
-		screen:Destroy()
-		-- The next car measures "normal" again, so leave the shared settings as they were
-		for _, row in Tuning.ROWS do
-			row.write(car, normal[row.name])
+local function tyreRow(part: string, key: string, first: number, last: number, name: string): Row
+	local kind = if part == "shared" then "shared" else "axle"
+	local words = TYRE_WORDS[kind][key]
+	assert(words, `no words in Tuning for the tyre's {key}`)
+	return {
+		id = `tyre.{part}.{key}`, group = "TYRES", name = words[1] .. name, hint = words[2], unit = "", step = words[3], least = words[4], most = words[5],
+		read = function(car)
+			return car.wheels[first].tyre[kind][key]
+		end,
+		write = function(car, value)
+			for i = first, last do -- each wheel has a tyre of its own
+				car.wheels[i].tyre[kind][key] = value
+			end
+		end,
+	}
+end
+
+-- Every row for the car as it is now. Other tyres have other rows
+function Tuning.rows(car: any): { Row }
+	local rows: { Row } = {}
+	for _, line in SETTINGS do
+		local id = line[1]
+		if string.sub(id, 1, 1) == "~" then -- one for each end of the car
+			for _, axle in { "front", "rear" } do
+				table.insert(rows, settingRow(`{axle}.{string.sub(id, 2)}`, line, `{line[3]}, {axle}`))
+			end
+		elseif not string.find(id, "^gears%.") or car.settings.gears[tonumber(string.sub(id, 7)) :: number] then
+			table.insert(rows, settingRow(id, line, line[3]))
 		end
 	end
+	for key in car.wheels[1].tyre.axle do
+		assert(table.find(ORDER, key), `{key} is not in ORDER`)
+	end
+	for key in car.wheels[1].tyre.shared do
+		assert(table.find(ORDER, key), `{key} is not in ORDER`)
+	end
+	for _, key in ORDER do
+		if car.wheels[1].tyre.axle[key] then
+			table.insert(rows, tyreRow("front", key, 1, 2, ", front"))
+			table.insert(rows, tyreRow("rear", key, 3, 4, ", rear"))
+		end
+	end
+	for _, key in ORDER do
+		if car.wheels[1].tyre.shared[key] then
+			table.insert(rows, tyreRow("shared", key, 1, 4, ""))
+		end
+	end
+	return rows
+end
+
+-- ===== SETUPS =====
+local function deepCopy(from: any): any
+	local new = {}
+	for key, value in from do
+		new[key] = if type(value) == "table" then deepCopy(value) else value
+	end
+	return new
+end
+
+-- The tables inside stay the same ones: the wheels hold on to them
+local function put(into: any, from: any)
+	for key, value in from do
+		if type(value) == "table" and type(into[key]) == "table" then
+			put(into[key], value)
+		else
+			into[key] = value
+		end
+	end
+end
+
+-- What the driver has changed, for each setup by its name: row id -> value as shown. Kept for the next car
+export type Changed = { [string]: { [string]: number } }
+export type Session = { car: any, base: any, index: number, setup: Setups.Setup, rows: { Row }, normal: { [string]: number }, changed: Changed }
+
+-- car.settings must be this car's own copy
+function Tuning.new(car: any, index: number, changed: Changed): Session
+	local session = { car = car, base = deepCopy(car.settings), changed = changed } :: any
+	Tuning.use(session, index)
+	return session
+end
+
+-- Switch to a setup, with what the driver changed in it
+function Tuning.use(session: Session, index: number)
+	local car = session.car
+	session.index = (index - 1) % #Setups + 1
+	session.setup = Setups[session.index]
+	put(car.settings, session.base)
+	put(car.settings, session.setup.changes)
+	Car.lower(car)
+	Car.fit(car, assert(TYRES[car.settings.tyre], `no tyre called {car.settings.tyre}`))
+	session.rows, session.normal = Tuning.rows(car), {}
+	for _, row in session.rows do
+		session.normal[row.id] = row.read(car)
+	end
+	for _, row in session.rows do
+		local value = (session.changed[session.setup.name] or {})[row.id]
+		if value then
+			row.write(car, value)
+		end
+	end
+end
+
+function Tuning.set(session: Session, row: Row, value: number)
+	value = math.clamp(value, row.least, row.most)
+	row.write(session.car, value)
+	local name = session.setup.name
+	session.changed[name] = session.changed[name] or {}
+	session.changed[name][row.id] = value
+end
+
+-- One press of + or -. Lands on whole steps
+function Tuning.step(session: Session, row: Row, way: number)
+	Tuning.set(session, row, math.round(row.read(session.car) / row.step + way) * row.step)
+end
+
+-- Back to how the setup was written
+function Tuning.undo(session: Session)
+	session.changed[session.setup.name] = nil
+	Tuning.use(session, session.index)
+end
+
+function Tuning.isChanged(session: Session, row: Row): boolean
+	return math.abs(row.read(session.car) - session.normal[row.id]) > row.step / 100
+end
+
+-- As many decimals as the step has, and one more for a number in between
+function Tuning.show(row: Row, value: number): string
+	local decimals = if row.step >= 1 then 0 elseif row.step >= 0.1 then 1 elseif row.step >= 0.01 then 2 else 3
+	local rough = string.format(`%.{decimals}f`, value)
+	return if math.abs(tonumber(rough) :: number - value) > row.step / 100 then string.format(`%.{decimals + 1}f`, value) else rough
+end
+
+-- What was changed, to send to someone or to write into Setups
+function Tuning.text(session: Session): string
+	local lines = { `RIJ setup, from "{session.setup.name}":` }
+	for _, row in session.rows do
+		if Tuning.isChanged(session, row) then
+			local unit = if row.unit == "" then "" else ` {row.unit}`
+			table.insert(lines, `{row.id} = {Tuning.show(row, row.read(session.car))}{unit} (was {Tuning.show(row, session.normal[row.id])})`)
+		end
+	end
+	if #lines == 1 then
+		table.insert(lines, "nothing changed")
+	end
+	return table.concat(lines, "\n")
 end
 
 return Tuning

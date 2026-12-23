@@ -1,10 +1,12 @@
--- Prints how the coupe handles. Not a test: for tuning. lune run tests/explore
+-- Prints how the coupe handles. Not a test: for tuning. lune run tests/explore, or lune run tests/explore 1 for the first of Setups
 local roblox=require("@lune/roblox") local CFrame,Vector3=roblox.CFrame,roblox.Vector3
 local load = require("./load")
 local W = load("tests/world")
-local function go(kmh, change) local w = W.new({ kmh = kmh, change = change }); w:run(0.3, { throttle = 0.25, steer = 0 }); return w end
+local args = require("@lune/process").args
+local setup = args[1] and load("src/Setups")[tonumber(args[1])].changes
+local function go(kmh, change) local w = W.new({ kmh = kmh, change = change, setup = setup }); w:run(0.3, { throttle = 0.25, steer = 0 }); return w end
 local function f(x) return string.format("%6.1f", x) end
-do local w=W.new({}); local t=0; local a,b
+do local w=W.new({ setup = setup }); local t=0; local a,b
  while t<40 do w:step({throttle=1,steer=0},60); t+=1/60; if not a and w:kmh()>=100 then a=t end; if not b and w:kmh()>=150 then b=t end end
  print("0-100",a,"0-150",b,"top",w:kmh(),"drift off line deg",w:heading()) end
 do local w=go(100); local p=w.body.cframe.Position; local s=w:kmh(); while w:kmh()>1 do w:step({throttle=0,brake=1,steer=0},60) end; print("brake",f(s),"->0 m",(w.body.cframe.Position-p).Magnitude,w:heading()) end

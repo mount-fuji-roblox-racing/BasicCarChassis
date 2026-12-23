@@ -23,22 +23,21 @@ function Controls.smooth(settings: Types.Settings, current: number, target: numb
 	return current + math.clamp(target - current, -step, step)
 end
 
--- FEEL: the drift help. A slide smaller than HELP_FROM is just cornering, so there it does nothing. Slower than HELP_SPEED, nothing either
-local HELP_FROM, HELP_SPEED = math.rad(4), 6 -- rad; m/s
-
 -- How far the front wheels steer into a slide by themselves, rad. sliding: rad from where the car points to where it goes,
 -- right is positive. It is an assist: driftHelp 0 turns it off
 function Controls.driftHelp(settings: Types.Settings, sliding: number, speed: number): number
-	local past = math.max(math.abs(sliding) - HELP_FROM, 0) * math.min(speed / HELP_SPEED, 1)
+	local past = math.max(math.abs(sliding) - settings.driftHelpFrom, 0) * math.min(speed / math.max(settings.driftHelpSpeed, 0.1), 1)
 	return math.sign(sliding) * math.min(past * settings.driftHelp, settings.driftHelpMost)
 end
 
 -- Angle of both front wheels, rad, right is positive. steer: -1 to 1. speed: m/s. swing: rad/s the car turns left.
 -- help: rad, from driftHelp
 function Controls.steer(settings: Types.Settings, steer: number, speed: number, swing: number, help: number?): number
-	-- Less lock when fast, so that a full key press does not throw the car: only what the front tyres can use
+	-- Less lock when fast, so that a full key press does not throw the car. Two rules, and the smaller one counts:
+	-- a share of the lock is lost with speed, and never more than what the front tyres can use
+	local left = settings.steerLock * (1 - math.min(settings.lockLostPerSpeed * speed, settings.lockLostMax))
 	local usable = settings.steerSlip + settings.steerBend / math.max(speed * speed, 1)
-	local asked = steer * math.min(settings.steerLock, usable)
+	local asked = steer * math.min(left, usable)
 	-- Caster: real front wheels swing into a slide by themselves. It saves the car when the keys are let go
 	return math.clamp(asked + settings.selfSteer * swing + (help or 0), -settings.steerLock, settings.steerLock)
 end

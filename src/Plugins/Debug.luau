@@ -84,18 +84,26 @@ end
 -- ===== BELOW: how fast each gear goes =====
 local function gearChart(panel: Frame): (state: Types.State, speed: number) -> ()
 	local rows: { Frame } = {}
+	local drawn = "" -- the speeds on the chart now. The debug menu can change the gears
 	local road, wheels = Gui.make("Frame", panel, 0, 126, 2, 72, Gui.WHITE), Gui.make("Frame", panel, 0, 126, 2, 72, ORANGE)
 	road.ZIndex, wheels.ZIndex = 3, 2
 	return function(state: Types.State, speed: number)
 		local speeds = state.gearSpeeds
 		local perSpeed = CHART / speeds[#speeds]
-		if #rows == 0 then
+		local now = table.concat(speeds, " ")
+		if now ~= drawn then
+			drawn = now
+			for _, old in rows do
+				old:Destroy()
+			end
+			table.clear(rows)
 			for gear, top in speeds do
 				local y = 128 + (gear - 1) * 14
 				local from = top * 0.4 -- where the clutch lets go and the turbo wakes up
-				table.insert(rows, Gui.make("Frame", panel, 14 + from * perSpeed, y, (top - from) * perSpeed, 10))
-				Gui.text(panel, 14 + top * perSpeed - 26, y, 24, 10, 9, tostring(math.round(top * 3.6))).ZIndex = 4
-				Gui.text(panel, 2, y, 12, 10, 9, tostring(gear))
+				local row = Gui.make("Frame", panel, 14 + from * perSpeed, y, (top - from) * perSpeed, 10)
+				table.insert(rows, row)
+				Gui.text(row, (top - from) * perSpeed - 26, 0, 24, 10, 9, tostring(math.round(top * 3.6))).ZIndex = 4
+				Gui.text(row, 2 - 14 - from * perSpeed, 0, 12, 10, 9, tostring(gear))
 			end
 		end
 		for gear, row in rows do

@@ -19,6 +19,8 @@ export type Wheel = {
 	arms: Geometry.Table,
 	tyre: Types.Tyre,
 	other: Wheel, -- the wheel across the axle
+	grip: number, -- times what the tyre gives
+	sideGrip: number, -- and that, sideways
 	restLoad: number, -- N, parked
 	travel: number, -- m
 	spin: number, -- rad/s, positive rolling forwards
@@ -50,7 +52,7 @@ local function askTyre(body: Body.Body, wheel: Wheel, along: Body.Push, across: 
 	local pulling = math.min(math.abs(wheel.forward) / load, 1)
 	local most, mostSide =
 		wheel.tyre:limits(load, wheel.restLoad, slipAngle, slipRatio, camber, speed, material, body.slice, pulling)
-	return most / load, mostSide / load
+	return most / load * wheel.grip, mostSide / load * wheel.grip * wheel.sideGrip
 end
 
 -- ===== TOUCHING THE ROAD =====

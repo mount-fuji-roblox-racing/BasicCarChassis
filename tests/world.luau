@@ -3,7 +3,6 @@
 local Types = require("../src/Types")
 local Car = require("../src/Sim/Car")
 local Coupe = require("../src/Cars/Coupe") :: any
-local TarmacTyre = require("../src/Tyre/TarmacTyre")
 
 local world = {}
 world.WHEELBASE, world.TRACK, world.RADIUS, world.MIDDLE = 2.5, 1.49, 0.31, 0.7
@@ -37,6 +36,13 @@ end
 -- line, along, roads: on that road. roads is the module that knows it (RoadLine in GameBrain). The car itself never needs it
 function world.new(o: any): any
 	local settings = copy(o.settings or Coupe)
+	for key, value in o.setup or {} do
+		if type(value) == "table" and type(settings[key]) == "table" then
+			for name, number in value do settings[key][name] = number end
+		else
+			settings[key] = value
+		end
+	end
 	if o.change then
 		o.change(settings)
 	end
@@ -58,7 +64,7 @@ function world.new(o: any): any
 		cframe = CFrame.fromMatrix(place.position + up * world.MIDDLE, place.right, up)
 	end
 	return setmetatable({
-		settings = settings, model = model, car = Car.new(settings, model, o.tyre or TarmacTyre), line = o.line, roads = o.roads,
+		settings = settings, model = model, car = Car.new(settings, model, o.tyre or require("../src/Tyre/" .. settings.tyre)), line = o.line, roads = o.roads,
 		normal = tilt.UpVector, start = cframe, near = {}, result = nil :: any,
 		body = { cframe = cframe, velocity = cframe.LookVector * ((o.kmh or 0) / 3.6), spin = Vector3.zero, gravity = world.GRAVITY },
 	}, World)

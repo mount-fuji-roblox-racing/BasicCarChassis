@@ -6,7 +6,7 @@ local Gui = require("../Gui")
 
 local SHIFT_LIGHT = 0.9 -- of the redline
 local KEYS = {
-	[Enum.PreferredInput.KeyboardAndMouse] = "W A S D drive | Space handbrake | V camera | N mouse steering\nM auto/manual | E Q gears | H lights | F6 numbers | Backspace get out",
+	[Enum.PreferredInput.KeyboardAndMouse] = "W A S D drive | Space handbrake | V camera | N mouse steering\nM auto/manual | E Q gears | H lights | F6 numbers | G debug menu | B next setup | Backspace get out",
 	[Enum.PreferredInput.Gamepad] = "R2 go | L2 brake | L1 handbrake | Y X gears | B get out\nD-pad: up auto/manual, left camera, right back on road, down restart",
 	[Enum.PreferredInput.Touch] = "",
 }

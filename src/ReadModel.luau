@@ -62,6 +62,15 @@ local function missing(points: Types.Points): string?
 	return nil
 end
 
+-- Each driver changes only their own car's numbers
+local function copy(from: any): any
+	local new = {}
+	for key, value in from do
+		new[key] = if type(value) == "table" then copy(value) else value
+	end
+	return new
+end
+
 function ReadModel.read(car: Model): (Types.Settings, Types.ModelData)
 	local box = ReadModel.box(car)
 	local model: Types.ModelData = { wheels = {} }
@@ -88,7 +97,7 @@ function ReadModel.read(car: Model): (Types.Settings, Types.ModelData)
 	if #filled > 0 then
 		warn(`{car.Name}: using the standard suspension points, because {table.concat(filled, ", ")}`)
 	end
-	return require((car :: any).Settings), model
+	return copy(require((car :: any).Settings)), model
 end
 
 return ReadModel

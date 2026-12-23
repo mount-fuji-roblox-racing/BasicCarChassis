@@ -22,6 +22,7 @@ export type Axle = {
 	handbrakeTorque: number, -- Nm per wheel
 	driveShare: number, -- 0 to 1, this axle's part of the drive
 	wheelInertia: number, -- kg m2 per wheel
+	bumpStop: number, -- times the spring rate, past bumpTravel
 }
 export type Settings = {
 	mass: number, -- kg
@@ -36,17 +37,38 @@ export type Settings = {
 	idle: number, -- rpm
 	redline: number, -- rpm
 	gears: { number }, -- first to last, final drive included
+	finalDrive: number, -- times all of them
+	boostRpm: number, -- the turbo is awake from here
+	noBoost: number, -- share of the torque without it
+	shiftUp: number, -- of the redline: where the automatic takes the next gear
+	shiftDown: number, -- of the redline: it goes down when the lower gear would turn slower than this
+	shiftTime: number, -- s without drive
+	pullAway: number, -- of the redline, held by the clutch until the car catches up
+	revTime: number, -- s for the revs to follow
+	reverseForce: number, -- of the forward force
+	clutchBite: number, -- times the engine's torque that the clutch can carry while it slips
+	flywheel: number, -- kg m2
 	dragArea: number, -- m2
 	steerLock: number, -- rad
+	lockLostPerSpeed: number, -- share of lock lost per m/s
+	lockLostMax: number, -- 0 to 1
 	steerSlip: number, -- rad past the bend itself that full steering may turn the front wheels
 	steerBend: number, -- m2/s2: how tight a bend full steering asks for
 	selfSteer: number, -- s, rad of steer per rad/s of yaw
 	driftHelp: number, -- 0 to 1: how much of a slide the front wheels steer into by themselves
 	driftHelpMost: number, -- rad, the most that the help may steer
+	driftHelpFrom: number, -- rad. A smaller slide is just cornering
+	driftHelpSpeed: number, -- m/s. Slower than this the help fades
+	slideTime: number, -- s the drift help takes to see a slide
+	swingTime: number, -- s the front wheels take to swing with the car (selfSteer)
 	steerPressRate: number, -- per second
 	steerReleaseRate: number, -- per second
+	lowered: number, -- m that the body sits lower than it was modelled
 	gravityShare: number, -- of workspace.Gravity
 	hillGravity: number, -- m/s2, along the road
+	grip: number, -- times what the tyres give, all four
+	tailGrip: number, -- times what the rear tyres give sideways
+	brakeSlip: number, -- the brakes aim for a wheel this share slower than the road
 }
 
 -- What goes into Car.step, and what comes out

@@ -6,8 +6,6 @@ local Types = require("../Types")
 
 local Suspension = {}
 
-local BUMP_STOP = 20 -- FEEL: times the spring rate, on top of the spring
-
 -- F = rest load + k x travel + c x speed + bar x (this travel - the other side's travel)
 -- restLoad N, travel m (up is positive), speed m/s (positive when compressing).
 -- motionRatio is spring movement per wheel movement. A spring works through it twice, once for how far it moves
@@ -26,7 +24,7 @@ function Suspension.force(
 	local damping = (if speed > 0 then axle.bumpDamping else axle.reboundDamping) * leverage
 	local force = restLoad + stiffness * travel + damping * speed + axle.antiRollBar * (travel - otherTravel)
 	if travel > axle.bumpTravel then
-		local stop = BUMP_STOP * axle.springRate
+		local stop = axle.bumpStop * axle.springRate
 		force += stop * (travel - axle.bumpTravel)
 		stiffness += stop
 	end

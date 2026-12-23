@@ -28,7 +28,8 @@ local ACTIONS: { [Enum.KeyCode]: string } = {
 	[KEY.T] = "restart", [KEY.DPadDown] = "restart",
 	[KEY.R] = "back on road", [KEY.DPadRight] = "back on road",
 	[KEY.P] = "practice pad",
-	[KEY.G] = "tuning",
+	[KEY.G] = "debug menu",
+	[KEY.B] = "next setup",
 	[KEY.Backspace] = "get out", [KEY.ButtonB] = "get out",
 }
 local STICK_ZONE = 0.05 -- of its way

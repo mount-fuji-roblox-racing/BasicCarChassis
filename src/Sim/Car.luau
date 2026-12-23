@@ -12,12 +12,7 @@ local Car = {}
 
 -- swing: rad/s, the car's rotation as its front wheels have felt it so far
 -- sliding: rad between where it points and where it goes, right is positive, eased the same way
-export type Car = Solver.Car & { swing: number, sliding: number, engine: Engine.Engine }
-
--- FEEL: s the front wheels take to swing with the car. Without it they turn the car back harder than it turned, every
--- frame, from speed x selfSteer > wheelbase (95 km/h on a hatchback), and it shakes
-local SWING_TIME = 0.1
-local SLIDE_TIME = 0.08 -- FEEL: s the drift help takes to see a slide. Shorter: catches sooner, but feels robotic
+export type Car = Solver.Car & { swing: number, sliding: number, engine: Engine.Engine, lowered: number }
 
 local function isFront(name: Types.WheelName): boolean
 	return name == "FL" or name == "FR"
@@ -34,6 +29,8 @@ function Car.new(settings: Types.Settings, model: Types.ModelData, tyre: Types.T
 			axle = if isFront(name) then settings.front else settings.rear,
 			arms = Geometry.build(model.wheels[name], outward),
 			tyre = tyre(isFront(name)),
+			grip = 1,
+			sideGrip = 1,
 			restLoad = 0,
 			travel = 0,
 			spin = 0,
@@ -45,7 +42,25 @@ function Car.new(settings: Types.Settings, model: Types.ModelData, tyre: Types.T
 	end
 	local fl, fr, rl, rr = wheel("FL", -1), wheel("FR", 1), wheel("RL", -1), wheel("RR", 1)
 	fl.other, fr.other, rl.other, rr.other = fr, fl, rr, rl
-	return { settings = settings, wheels = { fl, fr, rl, rr }, swing = 0, sliding = 0, engine = Engine.new(settings) }
+	local car = { settings = settings, wheels = { fl, fr, rl, rr }, swing = 0, sliding = 0, engine = Engine.new(settings), lowered = 0 }
+	Car.lower(car)
+	return car
+end
+
+-- Ride height: the wheels move up into the body, so the body sits lower. Again after settings.lowered changes
+function Car.lower(car: Car)
+	local change = car.settings.lowered - car.lowered
+	car.lowered = car.settings.lowered
+	for _, wheel in car.wheels do
+		wheel.model.centre += Vector3.new(0, change, 0)
+	end
+end
+
+-- Other tyres, while it drives
+function Car.fit(car: Car, tyre: Types.TyreFactory)
+	for _, wheel in car.wheels do
+		wheel.tyre = tyre(isFront(wheel.name))
+	end
 end
 
 -- Standing still again, as if just made. For a restart: making a new car takes long enough to see
@@ -91,10 +106,10 @@ function Car.step(
 	-- Caster swings the wheels the way the car is going, so not when it rolls backwards
 	local forwards = body.velocity:Dot(body.cframe.LookVector)
 	local turning = if forwards > 0 then body.spin:Dot(body.cframe.UpVector) else 0
-	car.swing += (turning - car.swing) * (1 - math.exp(-dt / SWING_TIME))
+	car.swing += (turning - car.swing) * (1 - math.exp(-dt / math.max(settings.swingTime, 0.001)))
 	local sideways = body.velocity:Dot(body.cframe.RightVector)
 	local sliding = if forwards > 1 then math.atan2(sideways, forwards) else 0
-	car.sliding += (sliding - car.sliding) * (1 - math.exp(-dt / SLIDE_TIME))
+	car.sliding += (sliding - car.sliding) * (1 - math.exp(-dt / math.max(settings.slideTime, 0.001)))
 	local steer = Controls.steer(settings, inputs.steer, speed, car.swing, Controls.driftHelp(settings, car.sliding, speed))
 
 	-- 2. Engine: how hard does it turn the wheels?
@@ -111,6 +126,7 @@ function Car.step(
 	local demands = {}
 	for _, wheel in car.wheels do
 		local axle, atFront = wheel.axle, isFront(wheel.name)
+		wheel.grip, wheel.sideGrip = settings.grip, if atFront then 1 else settings.tailGrip
 		-- Weight on this wheel when parked. The axle nearer the centre of mass carries more
 		wheel.restLoad = settings.mass * body.gravity / 2 * (if atFront then rear else front) / (front + rear)
 		demands[wheel.name] = {

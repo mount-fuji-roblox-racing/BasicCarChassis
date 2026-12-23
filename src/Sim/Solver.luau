@@ -20,7 +20,6 @@ local Solver = {}
 local LONGEST_FRAME = 0.1 -- s. After a freeze the car carries on as if only this much time had passed
 local SLICE = 1 / 240 -- s, at most
 local PASSES = 4
-local BRAKE_SLIP = 0.10 -- brakes aim for a wheel this much slower than the road. Formulas, 13
 local STOPPED = 0.5 -- m/s. Below this they aim for a wheel that stands still
 
 -- ===== THE WORDS =====
@@ -70,10 +69,11 @@ local function solveSpring(body: Body.Body, wheel: Wheel, grip: Grip)
 	wheel.load = load
 end
 
-local function solveBrake(body: Body.Body, wheel: Wheel, grip: Grip?, demand: Demand)
+-- slip: brakes aim for a wheel this share slower than the road. Formulas, 13
+local function solveBrake(body: Body.Body, wheel: Wheel, grip: Grip?, demand: Demand, slip: number)
 	local road = if grip then Body.speedAlong(body, grip.along) else 0
 	local rolling = demand.handbrake <= 0 and math.abs(road) > STOPPED
-	local target = if rolling then road * (1 - BRAKE_SLIP) / wheel.model.radius else 0
+	local target = if rolling then road * (1 - slip) / wheel.model.radius else 0
 	-- A brake can only slow a wheel down, never turn it faster
 	local most = demand.brake + demand.handbrake
 	local lowest, highest = if target < 0 then 0 else -most, if target > 0 then 0 else most
@@ -101,11 +101,11 @@ local function solveTyre(body: Body.Body, wheel: Wheel, grip: Grip)
 	wheel.side = side
 end
 
-local function solveWheel(body: Body.Body, wheel: Wheel, grip: Grip?, demand: Demand)
+local function solveWheel(body: Body.Body, wheel: Wheel, grip: Grip?, demand: Demand, brakeSlip: number)
 	if grip then
 		solveSpring(body, wheel, grip)
 	end
-	solveBrake(body, wheel, grip, demand)
+	solveBrake(body, wheel, grip, demand, brakeSlip)
 	if grip then
 		solveTyre(body, wheel, grip)
 	end
@@ -150,7 +150,7 @@ function Solver.solve(
 		end
 		for _ = 1, PASSES do
 			for _, wheel in car.wheels do
-				solveWheel(body, wheel, grips[wheel], demands[wheel.name])
+				solveWheel(body, wheel, grips[wheel], demands[wheel.name], car.settings.brakeSlip)
 			end
 		end
 		for _, wheel in car.wheels do
