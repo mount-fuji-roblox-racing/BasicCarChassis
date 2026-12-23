@@ -35,7 +35,11 @@ end
 function DebugMenu.start(car: any): () -> ()
 	local session = Tuning.new(car, index, changed)
 
-	local height = math.clamp(workspace.CurrentCamera.ViewportSize.Y - 60 - 2 * MARGIN, 260, TALLEST) -- 60: Roblox's own bar
+	local camera = workspace.CurrentCamera
+	local function tall(): number
+		return math.clamp(camera.ViewportSize.Y - 60 - 2 * MARGIN, 260, TALLEST) -- 60: Roblox's own bar
+	end
+	local height = tall()
 	local screen, panel = Gui.panel("RIJ debug menu", Vector2.new(1, 0), Vector2.new(-150, MARGIN), WIDE, height)
 	panel.BackgroundTransparency, panel.Active = 0.1, true
 	screen.Enabled, screen.DisplayOrder = open, 5
@@ -162,7 +166,7 @@ function DebugMenu.start(car: any): () -> ()
 	copy.MultiLine, copy.ClearTextOnFocus, copy.TextEditable, copy.TextWrapped = true, false, false, true
 	copy.TextColor3, copy.Font, copy.TextSize, copy.ZIndex, copy.Visible = Gui.WHITE, Enum.Font.Code, 12, 5, false
 	copy.TextXAlignment, copy.TextYAlignment = Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
-	button(panel, 10, height - 34, 178, 26, "UNDO MY CHANGES", 11, function()
+	local undo = button(panel, 10, height - 34, 178, 26, "UNDO MY CHANGES", 11, function()
 		Tuning.undo(session)
 		rebuild()
 	end)
@@ -178,6 +182,14 @@ function DebugMenu.start(car: any): () -> ()
 			copy.SelectionStart, copy.CursorPosition = 1, #copy.Text + 1
 		end
 	end)
+	-- The window can change its size, and right after joining it does not have one yet
+	local resized = camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+		height = tall()
+		panel.Size = UDim2.fromOffset(WIDE, height)
+		list.Size = UDim2.fromOffset(WIDE - 12, height - LIST_TOP - BOTTOM)
+		copy.Size = list.Size
+		undo.Position, copyButton.Position = UDim2.fromOffset(10, height - 34), UDim2.fromOffset(196, height - 34)
+	end)
 	rebuild()
 	announce()
 
@@ -191,6 +203,7 @@ function DebugMenu.start(car: any): () -> ()
 	return function()
 		ignoreOpen()
 		ignoreNext()
+		resized:Disconnect()
 		screen:Destroy()
 		toast:Destroy()
 	end

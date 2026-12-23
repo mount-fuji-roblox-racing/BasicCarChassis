@@ -282,9 +282,10 @@ function Tuning.set(session: Session, row: Row, value: number)
 	session.changed[name][row.id] = value
 end
 
--- One press of + or -. Lands on whole steps
+-- One press of + or -: to the next whole step. way: 1 or -1
 function Tuning.step(session: Session, row: Row, way: number)
-	Tuning.set(session, row, math.round(row.read(session.car) / row.step + way) * row.step)
+	local at = row.read(session.car) / row.step * way
+	Tuning.set(session, row, (math.floor(at + 0.001) + 1) * way * row.step)
 end
 
 -- Back to how the setup was written

@@ -76,6 +76,17 @@ return {
 			end
 		end
 	end,
+	["+ and - go to the next whole step, also from a number in between"] = function()
+		local s = session(3)
+		local torque = row(s, "peakTorque") -- 285, in steps of 10
+		Tuning.step(s, torque, 1)
+		near(torque.read(s.car), 290, 1e-6, "Nm after +")
+		Tuning.step(s, torque, 1)
+		near(torque.read(s.car), 300, 1e-6, "Nm after + again")
+		Tuning.set(s, torque, 285)
+		Tuning.step(s, torque, -1)
+		near(torque.read(s.car), 280, 1e-6, "Nm after -")
+	end,
 	["what follows: weight takes the inertia along, front power leaves the rest to the rear, lowering moves the wheels"] = function()
 		local s, w = session(3)
 		local before = w.settings.inertia.Y
