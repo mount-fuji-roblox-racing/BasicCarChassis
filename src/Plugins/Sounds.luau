@@ -4,6 +4,7 @@ local Types = require("../Types")
 
 local EngineSounds = require("../EngineSounds")
 local SoundIds = require("../SoundIds")
+local SoundTest = require("../SoundTest")
 
 local IDLE_UNTIL, IDLE_GONE = 1.3, 2.6 -- times the idle revs: all idle sound below, none above
 local LOUD, QUIET = 0.7, 0.4 -- FEEL: volume at the redline, and just above idle
@@ -35,16 +36,17 @@ local function sounds(root: BasePart)
 	return {
 		update = function(state: Types.State)
 			local now = os.clock()
-			foot += (state.inputs.throttle - foot) * math.min((now - before) / SMOOTH, 1)
+			local test = SoundTest.heard(state.settings.idle, state.redline)
+			foot += ((if test then test.throttle else state.inputs.throttle) - foot) * math.min((now - before) / SMOOTH, 1)
 			before = now
-			local rpm = math.max(state.rpm, 1)
+			local rpm = math.max(if test then test.rpm else state.rpm, 1)
 			local low = math.clamp((IDLE_GONE - rpm / state.settings.idle) / (IDLE_GONE - IDLE_UNTIL), 0, 1)
 			local loud = (1 - low) * (QUIET + (LOUD - QUIET) * math.min(rpm / state.redline, 1))
 			idle.PlaybackSpeed, rev.PlaybackSpeed, release.PlaybackSpeed = rpm / own.idle[2], rpm / own.rev[2], rpm / own.release[2]
 			idle.Volume = low * 0.5 * own.idle[3]
 			rev.Volume, release.Volume = loud * math.sqrt(foot) * own.rev[3], loud * 0.7 * math.sqrt(1 - foot) * own.release[3]
 			if limiter then
-				if state.engine.limiting then
+				if if test then test.limiting else state.engine.limiting then
 					limited = now
 				end
 				limiter.Volume = if now - limited < LIMITER_HOLDS and limited >= 0 then LIMITER_VOLUME * own.limiter[2] else 0
