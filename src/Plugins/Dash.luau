@@ -3,6 +3,7 @@
 -- The keys of whatever you hold are bottom right, small. A phone shows its own buttons, so no keys there.
 local Types = require("../Types")
 local Gui = require("../Gui")
+local Input = require("../Input")
 
 local SHIFT_LIGHT = 0.9 -- of the redline
 local KEYS = {
@@ -28,7 +29,7 @@ local function dash(_root: BasePart)
 	keys.TextTransparency, keys.TextStrokeTransparency = 0.2, 0.7
 	local scale = Instance.new("UIScale", panel)
 	local device = Gui.onDevice(function(device: Enum.PreferredInput)
-		keys.Text = KEYS[device] or ""
+		keys.Text = if Input.blocked["debug menu"] then "" else KEYS[device] or "" -- words are for testers
 		scale.Scale = if device == Enum.PreferredInput.Touch then 0.6 else 1 -- room for the thumbs
 	end)
 

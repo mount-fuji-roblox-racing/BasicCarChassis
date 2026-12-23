@@ -32,9 +32,15 @@ local function light(which: TextButton, on: boolean)
 	which.TextColor3 = if on then DARK else Gui.WHITE
 end
 
--- When someone gets in. car.settings must be this car's own copy. Returns how to stop
-function DebugMenu.start(car: any): () -> ()
-	local session = Tuning.new(car, index, changed)
+-- When someone gets in. car.settings must be this car's own copy. over: see Tuning.new.
+-- Returns how to stop, and how to put `over` on again after it has changed
+function DebugMenu.start(car: any, over: ((settings: any) -> ())?): (() -> (), () -> ())
+	local session = Tuning.new(car, index, changed, over)
+	if Input.blocked["debug menu"] then -- players do not see it, but the car has its setup
+		return function() end, function()
+			Tuning.use(session, session.index)
+		end
+	end
 
 	local camera = workspace.CurrentCamera
 	local function tall(): number
@@ -211,6 +217,9 @@ function DebugMenu.start(car: any): () -> ()
 		resized:Disconnect()
 		screen:Destroy()
 		toast:Destroy()
+	end, function()
+		Tuning.use(session, session.index)
+		rebuild()
 	end
 end
 

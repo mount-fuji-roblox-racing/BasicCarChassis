@@ -14,6 +14,7 @@ local Input = {}
 -- The Studio checks (tests/studio) drive the car by setting this. nil: the player drives
 Input.scripted = nil :: Types.Inputs?
 Input.mouse = false -- steering with the mouse. N switches it
+Input.blocked = {} :: { [string]: boolean } -- actions that do nothing. The game puts the test keys in here, in the place for players
 
 -- ===== PRESSED ONCE: which key does what =====
 local KEY = Enum.KeyCode
@@ -64,6 +65,9 @@ function Input.on(action: string, run: () -> ()): () -> ()
 end
 
 function Input.press(action: string)
+	if Input.blocked[action] then
+		return
+	end
 	if action == "gear up" or action == "gear down" then
 		shift += if action == "gear up" then 1 else -1
 		manual = true -- shifting yourself takes over from the automatic. "gearbox" gives it back

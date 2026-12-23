@@ -156,4 +156,16 @@ return {
 		w:run(2, { throttle = 0.3, steer = 0 })
 		near(w:slip(), 0, 3, "deg left")
 	end,
+	["what the game puts on top (upgrades) stays on in every setup, and changes at once"] = function()
+		local w = W.new({ kmh = 40 })
+		local more = 1.5
+		local s = Tuning.new(w.car, 1, {}, function(settings) settings.grip *= more; settings.power *= more end)
+		near(w.car.settings.grip, 0.8 * 1.5, 1e-6, "grip of Tarmac drift, with the upgrade")
+		for i = 2, #Setups + 1 do Tuning.use(s, i) end
+		near(w.car.settings.grip, 0.8 * 1.5, 1e-6, "grip after all setups: not added twice")
+		assert(not Tuning.isChanged(s, row(s, "power")), "an upgrade is not a change of the driver's")
+		more = 2
+		Tuning.use(s, s.index)
+		near(w.car.settings.power, 147000 * 2, 1, "power after one more upgrade")
+	end,
 }
