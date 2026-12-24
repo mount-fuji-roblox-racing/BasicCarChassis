@@ -120,7 +120,9 @@ export type WheelResult = {
 	steer: number, -- rad
 	camber: number, -- rad
 	spin: number, -- rad/s
-	slide: number, -- m/s
+	slide: number, -- m/s, the tread over the road: sideways, spinning and locked together
+	across: number, -- m/s, the sideways part of it
+	rolling: number, -- m/s, how fast the road goes by along the wheel
 	load: number, -- weight on it, 1 when parked, 0 in the air
 	grip: number, -- share in use, 0 to 1
 	weight: number, -- N on it
@@ -144,6 +146,7 @@ export type State = {
 	engine: { boost: number, torque: number, toWheels: number, turning: number, open: boolean, limiting: boolean, shifting: number, kicking: boolean }, -- Sim/Engine
 	settings: Settings,
 	wall: { touching: boolean, riding: boolean, corner: Vector3? }?, -- the barrier it leans on, if the game looks for one
+	tyres: { left: number, worn: boolean, boosted: boolean }?, -- how much tyre is left, 0 to 1, if the game wears them
 	inputs: Inputs,
 	wheels: { [WheelName]: WheelResult },
 }

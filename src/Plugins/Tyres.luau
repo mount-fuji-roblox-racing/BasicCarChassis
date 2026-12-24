@@ -3,12 +3,17 @@
 local Types = require("../Types")
 local Input = require("../Input")
 local SoundIds = require("../SoundIds")
+local Skid = require("../Skid")
 local Units = require("../Sim/Units")
 
 local SQUEAL_FROM, SQUEAL_FULL = 1.2, 7 -- m/s a tyre slides over the road
 local SMOKE_FROM, SMOKE_FULL, SMOKE_MOST = 3.5, 11, 45 -- m/s, m/s, puffs a second for each wheel
-local MARK_FROM = 2.8 -- m/s
-local MARK_WIDE, MARK_LASTS = 0.75, 14 -- studs, s
+-- The black lines. When they start and how dark they are: Skid. A trail has one darkness for its whole length, so a line gets
+-- darker by laying more thin ones over the first: { how dark it must be for this one (0 to 1), how see-through this one is }.
+-- You see through 88 % of a line that just started and 65 % of the darkest
+local MARKS = { { 0, 0.88 }, { 0.4, 0.85 }, { 0.8, 0.87 } }
+local MARK_COLOUR = Color3.fromRGB(22, 22, 22)
+local MARK_WIDE, MARK_LASTS = 0.68, 14 -- studs, s. The second half of that time it fades away
 local WIND_FULL = 50 -- m/s
 
 local function share(x: number, from: number, to: number): number
@@ -40,12 +45,15 @@ local function tyres(root: BasePart)
 		for _, each in { middle, left, right } do
 			keep(each, root)
 		end
-		local mark = Instance.new("Trail")
-		mark.Attachment0, mark.Attachment1 = left, right
-		mark.Color, mark.Transparency = ColorSequence.new(Color3.fromRGB(16, 16, 17)), NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(0.8, 0.55), NumberSequenceKeypoint.new(1, 1) })
-		mark.Lifetime, mark.MinLength, mark.FaceCamera, mark.LightInfluence = MARK_LASTS, 0.6, false, 1
-		mark.Enabled = false
-		keep(mark, root)
+		local marks = {}
+		for step, each in MARKS do
+			local mark = Instance.new("Trail")
+			mark.Attachment0, mark.Attachment1 = left, right
+			mark.Color, mark.Transparency = ColorSequence.new(MARK_COLOUR), NumberSequence.new({ NumberSequenceKeypoint.new(0, each[2]), NumberSequenceKeypoint.new(0.5, each[2]), NumberSequenceKeypoint.new(1, 1) })
+			mark.Lifetime, mark.MinLength, mark.FaceCamera, mark.LightInfluence = MARK_LASTS, 0.6, false, 1
+			mark.Enabled = false
+			marks[step] = keep(mark, root)
+		end
 		local smoke = Instance.new("ParticleEmitter")
 		smoke.Texture = "rbxasset://textures/particles/smoke_main.dds"
 		smoke.Rate, smoke.Lifetime, smoke.Speed = 0, NumberRange.new(0.7, 1.5), NumberRange.new(1, 4)
@@ -55,7 +63,7 @@ local function tyres(root: BasePart)
 		smoke.SpreadAngle, smoke.Rotation, smoke.RotSpeed = Vector2.new(40, 40), NumberRange.new(0, 360), NumberRange.new(-60, 60)
 		smoke.Acceleration, smoke.Drag = Vector3.new(0, 5, 0), 2
 		keep(smoke, middle)
-		wheels[name] = { middle = middle, left = left, right = right, mark = mark, smoke = smoke }
+		wheels[name] = { middle = middle, left = left, right = right, marks = marks, smoke = smoke, skid = Skid.new() }
 	end
 
 	-- Moved to somewhere else in the middle of a slide: no black line all the way there
@@ -63,22 +71,33 @@ local function tyres(root: BasePart)
 	for _, action in { "restart", "back on road", "practice pad" } do
 		table.insert(ignore, Input.on(action, function()
 			for _, parts in wheels do
-				parts.mark.Enabled = false
-				parts.mark:Clear()
+				parts.skid = Skid.new()
+				for _, mark in parts.marks do
+					mark.Enabled = false
+					mark:Clear()
+				end
 			end
 		end))
 	end
 
+	local before = os.clock()
 	return {
 		update = function(state: Types.State)
+			local now = os.clock()
+			local dt = math.min(now - before, 0.1)
+			before = now
 			local most = 0
 			for name, parts in wheels do
 				local wheel = state.wheels[name]
 				local sliding = if wheel.load > 0 then wheel.slide else 0
 				most = math.max(most, sliding)
-				parts.mark.Enabled = sliding > MARK_FROM
+				local skid = parts.skid
+				skid:step(wheel, dt)
+				for step, mark in parts.marks do
+					mark.Enabled = skid.on and skid.dark >= MARKS[step][1]
+				end
 				parts.smoke.Rate = SMOKE_MOST * share(sliding, SMOKE_FROM, SMOKE_FULL)
-				if sliding > MARK_FROM then
+				if skid.on or sliding > SMOKE_FROM then
 					-- Under the wheel, which has moved up or down by its travel
 					local weld = root:FindFirstChild(`{name} Still`) :: any
 					local radius = (weld.Part1.Parent.Parent.Spins:FindFirstChild("Wheel") :: BasePart).Size.Y / 2
@@ -87,7 +106,8 @@ local function tyres(root: BasePart)
 					parts.left.Position, parts.right.Position = at - Vector3.new(MARK_WIDE / 2, 0, 0), at + Vector3.new(MARK_WIDE / 2, 0, 0)
 				end
 			end
-			squeal.Volume = 0.55 * share(most, SQUEAL_FROM, SQUEAL_FULL)
+			local worn = state.tyres ~= nil and state.tyres.worn -- worn ones squeal sooner and louder
+			squeal.Volume = (if worn then 0.8 else 0.55) * share(most, SQUEAL_FROM * (if worn then 0.5 else 1), SQUEAL_FULL)
 			squeal.PlaybackSpeed = 0.9 + 0.12 * share(most, SQUEAL_FROM, SQUEAL_FULL * 2)
 			local speed = Units.toMetres(root.AssemblyLinearVelocity.Magnitude)
 			wind.Volume = 0.6 * math.min(speed / WIND_FULL, 1) ^ 2

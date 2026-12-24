@@ -11,6 +11,7 @@ local DIAL = 150 -- px
 local PLACE = UDim2.new(1, -18, 1, -18) -- of its lower right corner
 local PHONE, SMALLER = UDim2.new(0, 296, 1, -20), 0.55 -- on a phone: right of the steering, and how much of that size
 local STILL = 8 -- km/h: slower than this, the keys are shown
+local PIECES, ROUND = 36, 18 -- the ring of tyre around the dial: how many pieces, and px that it is wider than the dial
 local DIM = Color3.fromRGB(150, 157, 170)
 local KEYS = {
 	[Enum.PreferredInput.KeyboardAndMouse] = "W A S D drive | Space handbrake | V camera | N mouse steering\nM auto/manual | E Q gears | H lights | F6 numbers | G debug menu | B next setup | Backspace get out",
@@ -37,6 +38,34 @@ local function dash(_root: BasePart)
 	behind.Visible = false
 	for _, each in { speed, unit, gear, behind } :: { GuiObject } do
 		each.ZIndex = 3
+	end
+	-- How much tyre is left, around the dial: blue is good, red is worn, green while a power is on. Only when the game wears them
+	local ring = Gui.make("Frame", panel, -ROUND / 2, -ROUND / 2, DIAL + ROUND, DIAL + ROUND)
+	ring.Name, ring.BackgroundTransparency, ring.Visible = "Tyre", 1, false
+	local pieces: { Frame } = {}
+	for i = 1, PIECES do
+		local holder = Gui.make("Frame", ring, 0, 0, DIAL + ROUND, DIAL + ROUND)
+		holder.BackgroundTransparency, holder.Rotation = 1, (i - 0.5) * 360 / PIECES
+		local piece = Gui.make("Frame", holder, 0, 0, 11, 5, Gui.BLUE)
+		piece.AnchorPoint, piece.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0)
+		pieces[i] = piece
+	end
+	local ringShows = ""
+	local function showTyres(tyres: any)
+		ring.Visible = tyres ~= nil
+		if not tyres then
+			return
+		end
+		local full = math.ceil(tyres.left * PIECES - 0.01)
+		local colour = if tyres.boosted then Gui.GREEN elseif tyres.worn then Gui.RED else Gui.BLUE
+		local shows = `{full} {tyres.boosted} {tyres.worn}`
+		if shows ~= ringShows then
+			ringShows = shows
+			for i, piece in pieces do
+				piece.BackgroundColor3 = if i <= full then colour else Gui.INK
+				piece.BackgroundTransparency = if i <= full then 0 else 0.55
+			end
+		end
 	end
 	local keys = Gui.text(screen, 0, 0, 340, 28, 9)
 	keys.AnchorPoint, keys.Position, keys.TextXAlignment = Vector2.new(1, 1), UDim2.new(1, -18, 1, -26 - DIAL), Enum.TextXAlignment.Right
@@ -72,7 +101,8 @@ local function dash(_root: BasePart)
 			gear.Text = if state.gear == -1 then "R" elseif state.gear == 0 then "N" else tostring(state.gear)
 			gear.TextColor3 = if share > SHIFT_LIGHT then Gui.RED else Gui.WHITE
 			unit.Text, unit.TextColor3 = if inputs.handbrake then "BRAKE" else "KM/H", if inputs.handbrake then Gui.RED else DIM
-			keys.Visible = fast < STILL
+			keys.Visible = fast < STILL and state.tyres == nil
+			showTyres(state.tyres)
 		end,
 		stop = function()
 			device:Disconnect()

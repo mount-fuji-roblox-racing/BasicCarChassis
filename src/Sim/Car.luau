@@ -15,7 +15,8 @@ local FREE = 1 -- s after the handbrake before a gutter may take the car again
 -- swing: rad/s, the car's rotation as its front wheels have felt it so far
 -- sliding: rad between where it points and where it goes, right is positive, eased the same way
 -- leaving: s until a gutter may take it again
-export type Car = Solver.Car & { swing: number, sliding: number, engine: Engine.Engine, lowered: number, leaving: number }
+-- tread: times the grip of all four, for the game to change while driving: worn tyres, or a boost
+export type Car = Solver.Car & { swing: number, sliding: number, engine: Engine.Engine, lowered: number, leaving: number, tread: number }
 
 local function isFront(name: Types.WheelName): boolean
 	return name == "FL" or name == "FR"
@@ -59,7 +60,7 @@ function Car.new(settings: Types.Settings, model: Types.ModelData, tyre: Types.T
 	end
 	local fl, fr, rl, rr = wheel("FL", -1), wheel("FR", 1), wheel("RL", -1), wheel("RR", 1)
 	fl.other, fr.other, rl.other, rr.other = fr, fl, rr, rl
-	local car = { settings = settings, wheels = { fl, fr, rl, rr }, swing = 0, sliding = 0, engine = Engine.new(settings), lowered = 0, leaving = 0 }
+	local car = { settings = settings, wheels = { fl, fr, rl, rr }, swing = 0, sliding = 0, engine = Engine.new(settings), lowered = 0, leaving = 0, tread = 1 }
 	Car.lower(car)
 	return car
 end
@@ -145,7 +146,7 @@ function Car.step(
 	local demands = {}
 	for _, wheel in car.wheels do
 		local axle, atFront = wheel.axle, isFront(wheel.name)
-		wheel.grip, wheel.sideGrip = settings.grip, if atFront then 1 else settings.tailGrip
+		wheel.grip, wheel.sideGrip = settings.grip * car.tread, if atFront then 1 else settings.tailGrip
 		-- Weight on this wheel when parked. The axle nearer the centre of mass carries more
 		wheel.restLoad = settings.mass * body.gravity / 2 * (if atFront then rear else front) / (front + rear)
 		demands[wheel.name] = {
