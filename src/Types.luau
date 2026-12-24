@@ -144,6 +144,7 @@ export type State = {
 	engine: { boost: number, torque: number, toWheels: number, turning: number, open: boolean, limiting: boolean, shifting: number, kicking: boolean }, -- Sim/Engine
 	settings: Settings,
 	wall: { touching: boolean, riding: boolean, corner: Vector3? }?, -- the barrier it leans on, if the game looks for one
+	tyres: { left: number, worn: boolean, boosted: boolean }?, -- how much tyre is left, 0 to 1, if the game wears them
 	inputs: Inputs,
 	wheels: { [WheelName]: WheelResult },
 }

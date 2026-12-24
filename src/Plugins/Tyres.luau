@@ -87,7 +87,8 @@ local function tyres(root: BasePart)
 					parts.left.Position, parts.right.Position = at - Vector3.new(MARK_WIDE / 2, 0, 0), at + Vector3.new(MARK_WIDE / 2, 0, 0)
 				end
 			end
-			squeal.Volume = 0.55 * share(most, SQUEAL_FROM, SQUEAL_FULL)
+			local worn = state.tyres ~= nil and state.tyres.worn -- worn ones squeal sooner and louder
+			squeal.Volume = (if worn then 0.8 else 0.55) * share(most, SQUEAL_FROM * (if worn then 0.5 else 1), SQUEAL_FULL)
 			squeal.PlaybackSpeed = 0.9 + 0.12 * share(most, SQUEAL_FROM, SQUEAL_FULL * 2)
 			local speed = Units.toMetres(root.AssemblyLinearVelocity.Magnitude)
 			wind.Volume = 0.6 * math.min(speed / WIND_FULL, 1) ^ 2
