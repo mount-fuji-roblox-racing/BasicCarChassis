@@ -14,6 +14,9 @@ local Gui = {
 	FONT = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.Bold), -- all letters
 	FAST = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.Bold, Enum.FontStyle.Italic), -- numbers that run
 	mph = false, -- show speeds in mph instead of km/h
+	-- Where things stand on the screen. gauge: "CENTER" or "CORNER", low. look: "DIAL" or "BAR". size: of the gauge, 1 is usual.
+	-- side: the corner of the game's round map, "LEFT" or "RIGHT". The gauge takes the other one. Change it with Gui.lay
+	layout = { gauge = "CENTER", look = "DIAL", size = 1, side = "LEFT" },
 }
 
 -- A hairline around something. colour, thick: only when it says something
@@ -45,6 +48,24 @@ function Gui.onDevice(run: (device: Enum.PreferredInput) -> ()): RBXScriptConnec
 	return UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
 		run(UserInputService.PreferredInput)
 	end)
+end
+
+-- Runs now, and each time that things are to stand somewhere else. Returns a function that ends it
+local laid: { [() -> ()]: boolean } = {}
+function Gui.onLayout(run: () -> ()): () -> ()
+	laid[run] = true
+	run()
+	return function()
+		laid[run] = nil
+	end
+end
+function Gui.lay(new: { [string]: any })
+	for key, value in new do
+		(Gui.layout :: any)[key] = value
+	end
+	for run in table.clone(laid) do
+		run()
+	end
 end
 
 function Gui.make(class: string, parent: Instance, x: number, y: number, width: number, height: number, colour: Color3?): any
