@@ -1,5 +1,5 @@
--- HOW LOUD EACH KIND OF SOUND IS. A sound joins a group; the player sets the group. "engine" and "tyres" are the car's, a game can
--- have more of its own.
+-- HOW LOUD EACH KIND OF SOUND IS. A sound joins a group; the player sets the group. "engine", "tyres" and "wind" are the car's, a
+-- game can have more of its own.
 local SoundService = game:GetService("SoundService")
 
 local Loud = {}

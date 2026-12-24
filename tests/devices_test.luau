@@ -34,6 +34,15 @@ return {
 		near(Devices.deadzone(0.525, 0.05), 0.5, 1e-9, "half of what is left")
 		near(Devices.deadzone(1.4, 0.05), 1, 0, "never more than full")
 	end,
+	["a stick as the driver likes it: as it is, full early, soft in the middle"] = function()
+		for _, x in { -1, -0.3, 0, 0.04, 0.5, 1 } do
+			near(Devices.stick(x, 0.05, 1, 0), Devices.deadzone(x, 0.05), 0, "as it is")
+			near(Devices.stick(x, 0, 1, 0), x, 0, "a trigger, as it is")
+		end
+		near(Devices.stick(0.5, 0, 0.5, 0), 1, 1e-9, "full early")
+		near(Devices.stick(-0.5, 0, 1, 1), -0.125, 1e-9, "soft")
+		near(Devices.stick(-1, 0.1, 1, 1), -1, 1e-9, "and still full at the end")
+	end,
 	["what the pedals mean"] = function()
 		-- throttle pedal, brake pedal, m/s forwards, already reversing, sequential -> throttle, brake, reverse
 		local cases = {

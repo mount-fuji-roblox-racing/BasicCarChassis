@@ -31,6 +31,13 @@ function Devices.deadzone(x: number, zone: number): number
 	return math.sign(x) * math.clamp((math.abs(x) - zone) / (1 - zone), 0, 1)
 end
 
+-- How far a stick is out, as the driver likes it. zone: still near the middle. full: of its way, where it counts as all the way.
+-- soft: 0 is even, 1 is gentle near the middle and quick at the end. All 0 to 1
+function Devices.stick(x: number, zone: number, full: number, soft: number): number
+	local out = math.clamp(Devices.deadzone(x, zone) / full, -1, 1)
+	return out * (1 - soft) + out ^ 3 * soft
+end
+
 -- The brake pedal reverses once the car stands still. forwards: m/s. reversing: it did last frame
 function Devices.pedals(go: number, stop: number, forwards: number, reversing: boolean, manual: boolean): (number, number, boolean)
 	if manual or go > PRESSED then -- in sequential, reverse is a gear like the others

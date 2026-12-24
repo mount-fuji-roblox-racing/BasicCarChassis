@@ -43,11 +43,11 @@ function Controls.steer(settings: Types.Settings, steer: number, speed: number, 
 end
 
 -- Is the handbrake on? Each press switches it. Letting go takes it off too, unless the car is about to park.
--- on: it was on. was, held: the key, last frame and now
-function Controls.handbrake(on: boolean, was: boolean, held: boolean, speed: number): boolean
+-- on: it was on. was, held: the key, last frame and now. stays: only the next press takes it off
+function Controls.handbrake(on: boolean, was: boolean, held: boolean, speed: number, stays: boolean?): boolean
 	if held and not was then
 		return not on
-	elseif was and not held and math.abs(speed) > PARKING then
+	elseif was and not held and not stays and math.abs(speed) > PARKING then
 		return false
 	end
 	return on

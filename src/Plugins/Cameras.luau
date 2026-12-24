@@ -11,7 +11,7 @@ local Units = require("../Sim/Units")
 local Input = require("../Input")
 
 local VIEWS = { "Chase", "Close", "B cam", "Bonnet", "Bumper", "Inside", "Free" }
-local FOV, FOV_FAST, FAST = 68, 88, 45 -- deg standing still, deg when fast, and how fast that is, m/s. FEEL: more is a wilder rush
+local WIDER, FAST = 10, 45 -- deg more when fast, and how fast that is, m/s. FEEL: more is a wilder rush (it was 20 until 24 Dec 2026)
 local FOV_TIME = 0.35 -- s to follow
 local SHAKE_FROM, SHAKE = 28, 0.035 -- m/s; studs at FAST. FEEL
 local STICK_SPEED = 400 -- Free: as if a mouse moved this many px a second
@@ -19,7 +19,7 @@ local NAME = "RIJ camera"
 local CLOSE = 0.7 -- of the chase camera's distance
 local SHOWN = 1.2 -- s that the view's name is on screen
 
-local view = "Chase" -- kept for the next car
+local feel = CameraViews.feel -- what the player set. The view is in there too, and so kept for the next car
 
 local function setHeadHidden(hidden: boolean)
 	local character = Players.LocalPlayer.Character
@@ -53,14 +53,21 @@ local function cameras(root: BasePart)
 	local camera = workspace.CurrentCamera
 	local chase, free = CameraViews.chase(root), CameraViews.free(root)
 	local tag, showName = nameTag()
-	local look, fov = 0, FOV
+	local look, wider = 0, 0
+	local view = feel.view
 
-	local ignore = Input.on("camera", function()
-		view = VIEWS[(table.find(VIEWS, view) :: number) % #VIEWS + 1]
+	local function use(new: string)
+		view, feel.view = new, new
 		setHeadHidden(view == "Inside")
 		showName(view)
 		free = CameraViews.free(root) -- from behind the car again
 		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	end
+	local ignore = Input.on("camera", function()
+		use(VIEWS[(table.find(VIEWS, view) or 0) % #VIEWS + 1])
+		if CameraViews.changed then
+			CameraViews.changed(view)
+		end
 	end)
 	local changed = UserInputService.InputChanged:Connect(function(input: InputObject, taken: boolean)
 		if view ~= "Free" or taken then
@@ -95,9 +102,12 @@ local function cameras(root: BasePart)
 	-- Camera + 2: after the stage's own cameras
 	RunService:BindToRenderStep(NAME, Enum.RenderPriority.Camera.Value + 2, function(dt: number)
 		local speed = Units.toMetres(root.AssemblyLinearVelocity.Magnitude)
-		fov += (FOV + (FOV_FAST - FOV) * math.min(speed / FAST, 1) ^ 1.5 - fov) * CameraViews.follow(dt, FOV_TIME)
-		camera.CameraType, camera.FieldOfView = Enum.CameraType.Scriptable, if view == "Free" then FOV else fov
-		local now, shake = os.clock() * 14, SHAKE * math.clamp((speed - SHAKE_FROM) / (FAST - SHAKE_FROM), 0, 1)
+		if view ~= feel.view then -- the game chose another one
+			use(feel.view)
+		end
+		wider += (WIDER * feel.rush * math.min(speed / FAST, 1) ^ 1.5 - wider) * CameraViews.follow(dt, FOV_TIME)
+		camera.CameraType, camera.FieldOfView = Enum.CameraType.Scriptable, math.clamp(feel.angle + (if view == "Free" then 0 else wider), 20, 119)
+		local now, shake = os.clock() * 14, SHAKE * feel.shake * math.clamp((speed - SHAKE_FROM) / (FAST - SHAKE_FROM), 0, 1)
 		camera.CFrame = place(dt) * CFrame.new(math.noise(now, 1) * shake, math.noise(now, 9) * shake, 0)
 	end)
 

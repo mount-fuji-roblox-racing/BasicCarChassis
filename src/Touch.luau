@@ -12,9 +12,13 @@ export type Touch = { read: (speed: number, manual: boolean) -> Devices.Asked, s
 
 local BIG, SMALL, GAP = 80, 46, 10 -- px
 local TOP = 48 -- px from the top to the small buttons: the game has its money above them
-local TILT, TILT_ZONE = 40, 0.12 -- deg for full lock; of that, still
 local SLOW = 1.4 -- m/s. Get out and the steering mode only show when slower
 local FAINT, PUSHED = 0.72, 0.3 -- see-through
+-- How it feels to the hands. A game can change these at any time, as Input.feel
+Touch.feel = {
+	tiltFull = 40, tiltZone = 0.12, -- deg for full lock; of that, still
+	slideZone = 0.1, -- of the steering slider, from its middle, still
+}
 
 -- ===== THE THREE STEERING MODES =====
 local mode = "Buttons" -- kept for the next car
@@ -155,9 +159,9 @@ function Touch.start(press: (action: string) -> ()): Touch
 	local function steer(): number
 		if mode == "Tilt" then
 			local _, turned = UserInputService:GetDeviceRotation()
-			return Devices.deadzone(math.deg(math.asin(math.clamp(turned.LookVector.X, -1, 1))) / TILT, TILT_ZONE)
+			return Devices.deadzone(math.deg(math.asin(math.clamp(turned.LookVector.X, -1, 1))) / Touch.feel.tiltFull, Touch.feel.tiltZone)
 		elseif mode == "Sliders" then
-			return Devices.deadzone((slid(slider, false) or 0.5) * 2 - 1, 0.1)
+			return Devices.deadzone((slid(slider, false) or 0.5) * 2 - 1, Touch.feel.slideZone)
 		end
 		return 0
 	end

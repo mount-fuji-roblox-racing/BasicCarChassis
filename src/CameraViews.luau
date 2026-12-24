@@ -18,6 +18,20 @@ local DRAG, NEAR, FAR = 0.005, 8, 60 -- Free: rad a pixel; studs
 
 local CameraViews = {}
 
+-- WHAT THE PLAYER SET. 1: as it is made. A game changes it at any time; the camera follows at once
+CameraViews.feel = {
+	view = "Chase", -- one of VIEWS in Plugins/Cameras, also when the driver presses V
+	angle = 68, -- deg of view, standing still
+	rush = 1, -- how much wider it gets with speed
+	away = 1, above = 1, -- distance and height of the cameras behind the car
+	slide = 1, -- how much it looks where the car goes
+	swing = 1, -- how slowly it turns with the car
+	pull = 1, -- how much it backs away with speed
+	shake = 1,
+}
+CameraViews.changed = nil :: ((view: string) -> ())? -- hears that the driver took another view
+local feel = CameraViews.feel
+
 -- Share of the gap to close this frame, the same at any frame rate
 function CameraViews.follow(dt: number, time: number): number
 	return 1 - math.exp(-dt / time)
@@ -40,10 +54,10 @@ function CameraViews.chase(root: BasePart): (dt: number, scale: number, look: nu
 		local going = root.CFrame:VectorToObjectSpace(root.AssemblyLinearVelocity)
 		if going.Z < 0 then -- not in reverse
 			local sliding = math.clamp(math.atan2(going.X, -going.Z), -MOST_SLIDE, MOST_SLIDE)
-			heading -= sliding * INTO_SLIDE * math.min(root.AssemblyLinearVelocity.Magnitude / SLIDE_SPEED, 1)
+			heading -= sliding * INTO_SLIDE * feel.slide * math.min(root.AssemblyLinearVelocity.Magnitude / SLIDE_SPEED, 1)
 		end
 		local from = yaw or heading
-		local now = from + ((heading - from + math.pi) % (2 * math.pi) - math.pi) * follow(dt, TURN_TIME)
+		local now = from + ((heading - from + math.pi) % (2 * math.pi) - math.pi) * follow(dt, math.max(TURN_TIME * feel.swing, 0.001))
 		yaw = now
 		pitch += (slope - pitch) * follow(dt, PITCH_TIME)
 
@@ -51,10 +65,10 @@ function CameraViews.chase(root: BasePart): (dt: number, scale: number, look: nu
 		local g = math.clamp((speed - lastSpeed) / math.max(dt, 0.001) / G, -1.5, 1)
 		lastSpeed = speed
 		local wanted = math.clamp(1 + SPEED_PULL * speed / FAST + BRAKE_PULL * g, 1, 1 + MOST_PULL)
-		pull += (wanted - pull) * follow(dt, PULL_TIME)
+		pull += (1 + (wanted - 1) * feel.pull - pull) * follow(dt, PULL_TIME)
 
 		local direction = CFrame.Angles(0, now + look, 0) * CFrame.Angles(pitch, 0, 0)
-		local offset = Vector3.new(0, width * ABOVE * (0.5 + 0.5 * scale), tail + width * AWAY * scale * pull)
+		local offset = Vector3.new(0, width * ABOVE * feel.above * (0.5 + 0.5 * scale), tail + width * AWAY * feel.away * scale * pull)
 		local position = root.Position + direction * offset
 		-- Not under the ground behind a crest. Walls and trees do not count, or it would jump in and out
 		local above = root.Position + Vector3.new(0, 4, 0)
@@ -69,8 +83,8 @@ end
 -- ===== B CAM =====
 -- The classic locked camera: looks at the car from 17 studs back and 8 up
 function CameraViews.classic(root: BasePart, look: number): CFrame
-	local back = (root.CFrame * CFrame.Angles(0, look, 0)).LookVector * -17
-	return CFrame.lookAt(root.Position + back + Vector3.new(0, 8, 0), root.Position)
+	local back = (root.CFrame * CFrame.Angles(0, look, 0)).LookVector * -17 * feel.away
+	return CFrame.lookAt(root.Position + back + Vector3.new(0, 8 * feel.above, 0), root.Position)
 end
 
 -- ===== BONNET, BUMPER, INSIDE =====
