@@ -1,7 +1,8 @@
 -- WHERE EACH CAMERA STANDS. Change this to move a camera.
 -- Where each camera is: every function gives the camera's place for this frame. Plugins/Cameras picks which one to show.
--- Placed from the size of the car's box, so any car gets them all with nothing to set up.
+-- Placed from the size of the car's box, so any car gets them all with nothing to set up. The ones on the car itself: CameraSpots.
 local Players = game:GetService("Players")
+local CameraSpots = require("./CameraSpots")
 
 -- The chase camera. Level, backs away with speed, comes in on the brakes
 -- High enough to see the road in front of the car: what is painted there has to be read (it was 0.46 and -7 until 23 Dec 2026)
@@ -73,15 +74,23 @@ function CameraViews.classic(root: BasePart, look: number): CFrame
 end
 
 -- ===== BONNET, BUMPER, INSIDE =====
--- Fixed to the car. Studs from its middle
+-- Fixed to the car. Each car has its own places (CameraSpots): a fixed one was under the bonnet of most of them
 function CameraViews.mounted(root: BasePart, name: string, look: number): CFrame
-	local size = root.Size
-	local at = Vector3.new(0, 0.6, -size.Z * 0.2) -- Bonnet
-	if name == "Bumper" then
-		at = Vector3.new(0, -size.Y * 0.25, -size.Z / 2 - 0.3)
-	elseif name == "Inside" then
-		local head = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("Head") :: BasePart?
-		at = (if head then root.CFrame:PointToObjectSpace(head.Position) else Vector3.zero) + Vector3.new(0, 0.15, -0.9)
+	local car = root.Parent
+	local spots = CameraSpots[(car and car:GetAttribute("CarId") :: any) or ""]
+	local seat = car and car:FindFirstChild("DriveSeat") :: BasePart?
+	local at
+	if spots and seat then
+		at = root.CFrame:PointToObjectSpace(seat.Position) + spots[name]
+	else -- a car that was not measured: from the size of its box, rather too high than under the bonnet
+		local size = root.Size
+		at = Vector3.new(0, 1.2, -size.Z * 0.2)
+		if name == "Bumper" then
+			at = Vector3.new(0, -size.Y * 0.25, -size.Z / 2 - 1)
+		elseif name == "Inside" then
+			local head = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("Head") :: BasePart?
+			at = (if head then root.CFrame:PointToObjectSpace(head.Position) else Vector3.zero) + Vector3.new(0, 0.15, -0.9)
+		end
 	end
 	return root.CFrame * CFrame.new(at) * CFrame.Angles(0, look, 0)
 end

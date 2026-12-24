@@ -13,7 +13,7 @@ The driving part of Midnight Touge Racing (MTR), and of RIJ (Racing in Japan) la
 | keys and buttons | `src/Input`, the list ACTIONS |
 | phone buttons | `src/Touch` |
 | the look of every screen | `src/Gui`; the round dial is `src/Gauge`, where it stands is at the top of `src/Plugins/Dash` |
-| cameras and speed feel | `src/CameraViews`, `src/Plugins/Cameras` |
+| cameras and speed feel | `src/CameraViews`, `src/Plugins/Cameras`. Bonnet, bumper and inside, for each car: `src/CameraSpots` |
 | smoke, tyre marks, squeal | `src/Plugins/Tyres`. When a tyre leaves a mark: `src/Skid` |
 | engine sounds of each car | `src/EngineSounds` |
 | other sounds | `src/SoundIds` (stand-ins, replace before release) |
