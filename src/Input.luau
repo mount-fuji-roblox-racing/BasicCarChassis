@@ -21,7 +21,7 @@ local KEY = Enum.KeyCode
 local ACTIONS: { [Enum.KeyCode]: string } = {
 	[KEY.E] = "gear up", [KEY.ButtonY] = "gear up",
 	[KEY.Q] = "gear down", [KEY.ButtonX] = "gear down",
-	[KEY.M] = "gearbox", [KEY.DPadUp] = "gearbox",
+	[KEY.Y] = "gearbox", [KEY.DPadUp] = "gearbox",
 	[KEY.V] = "camera", [KEY.DPadLeft] = "camera",
 	[KEY.H] = "lights",
 	[KEY.F6] = "debug",
@@ -80,6 +80,15 @@ function Input.press(action: string)
 		run()
 	end
 end
+
+-- Is the gearbox manual? to: change it
+function Input.gearbox(to: boolean?): boolean
+	manual = if to == nil then manual else to
+	return manual
+end
+
+-- How a phone steers: "Buttons", "Tilt" or "Sliders"
+Input.steering = Touch.use
 
 -- ===== GETTING IN AND OUT =====
 -- From when the driver sits down. The E that got them in was before this, so it does not change gear

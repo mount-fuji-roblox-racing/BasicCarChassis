@@ -18,12 +18,26 @@ local FAINT, PUSHED = 0.72, 0.3 -- see-through
 
 -- ===== THE THREE STEERING MODES =====
 local mode = "Buttons" -- kept for the next car
+Touch.inMenu = false -- true: the game has its own place to choose it, so no button for it here
 
 local function nextMode(): string
 	if mode == "Buttons" then
 		return if UserInputService.GyroscopeEnabled then "Tilt" else "Sliders"
 	end
 	return if mode == "Tilt" then "Sliders" else "Buttons"
+end
+
+local set = nil :: ((new: string) -> ())? -- of the screen that is there now
+
+-- new: "Buttons", "Tilt" or "Sliders". A phone that does not know how it is held cannot steer by tilting. Returns the mode
+function Touch.use(new: string?): string
+	if new and (new ~= "Tilt" or UserInputService.GyroscopeEnabled) then
+		mode = new
+		if set then
+			set(new)
+		end
+	end
+	return mode
 end
 
 -- ===== HELPERS: make a button, and is a finger on it? =====
@@ -83,6 +97,7 @@ function Touch.start(press: (action: string) -> ()): Touch
 		small.STEER.TextSize = 9
 	end
 	setMode(mode)
+	set = setMode
 	taps[small.STEER] = function() setMode(nextMode()) end
 	for area, run in taps do
 		area.Activated:Connect(run)
@@ -151,7 +166,7 @@ function Touch.start(press: (action: string) -> ()): Touch
 	return {
 		touching = touching,
 		read = function(speed: number, manual: boolean): Devices.Asked
-			small.EXIT.Visible, small.STEER.Visible = speed < SLOW, speed < SLOW
+			small.EXIT.Visible, small.STEER.Visible = speed < SLOW, speed < SLOW and not Touch.inMenu
 			small.AUTO.Text = if manual then "SEQ" else "AUTO"
 			up.Visible, down.Visible = manual, manual
 			if not screen.Enabled then
@@ -171,6 +186,7 @@ function Touch.start(press: (action: string) -> ()): Touch
 			for _, each in connections do
 				each:Disconnect()
 			end
+			set = nil
 			screen:Destroy()
 			GuiService.TouchControlsEnabled = true
 		end,

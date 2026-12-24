@@ -13,7 +13,7 @@ local PHONE, SMALLER = UDim2.new(0, 296, 1, -20), 0.55 -- on a phone: right of t
 local STILL = 8 -- km/h: slower than this, the keys are shown
 local DIM = Color3.fromRGB(150, 157, 170)
 local KEYS = {
-	[Enum.PreferredInput.KeyboardAndMouse] = "W A S D drive | Space handbrake | V camera | N mouse steering\nM auto/manual | E Q gears | H lights | F6 numbers | G debug menu | B next setup | Backspace get out",
+	[Enum.PreferredInput.KeyboardAndMouse] = "W A S D drive | Space handbrake | V camera | N mouse steering\nY auto/manual | E Q gears | H lights | F6 numbers | G debug menu | B next setup | Backspace get out",
 	[Enum.PreferredInput.Gamepad] = "R2 go | L2 brake | L1 handbrake | Y X gears | B get out\nD-pad: up auto/manual, left camera, right back on road, down restart",
 	[Enum.PreferredInput.Touch] = "",
 }
@@ -68,10 +68,10 @@ local function dash(_root: BasePart)
 			revs.alarm(share > SHIFT_LIGHT)
 			behind.Visible = settings.aspiration ~= "None"
 			boost.Size = UDim2.fromScale(math.clamp(state.engine.boost / math.max(settings.boostBar, 0.01), 0, 1), 1)
-			speed.Text = tostring(math.round(fast))
+			speed.Text = tostring(math.round(if Gui.mph then fast / 1.609344 else fast))
 			gear.Text = if state.gear == -1 then "R" elseif state.gear == 0 then "N" else tostring(state.gear)
 			gear.TextColor3 = if share > SHIFT_LIGHT then Gui.RED else Gui.WHITE
-			unit.Text, unit.TextColor3 = if inputs.handbrake then "BRAKE" else "KM/H", if inputs.handbrake then Gui.RED else DIM
+			unit.Text, unit.TextColor3 = if inputs.handbrake then "BRAKE" elseif Gui.mph then "MPH" else "KM/H", if inputs.handbrake then Gui.RED else DIM
 			keys.Visible = fast < STILL
 		end,
 		stop = function()

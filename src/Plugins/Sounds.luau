@@ -3,6 +3,7 @@
 local Types = require("../Types")
 
 local EngineSounds = require("../EngineSounds")
+local Loud = require("../Loud")
 local SoundIds = require("../SoundIds")
 local SoundTest = require("../SoundTest")
 
@@ -19,6 +20,7 @@ local function sounds(root: BasePart)
 		new.Looped = looped
 		new.Volume = if looped then 0 else 0.5
 		new.RollOffMinDistance = 30
+		new.SoundGroup = Loud.group("engine")
 		new.Parent = root
 		if looped then
 			new:Play()

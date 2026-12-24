@@ -2,6 +2,7 @@
 -- purpose: it is the warning. Only the driver sees and hears it for now.
 local Types = require("../Types")
 local Input = require("../Input")
+local Loud = require("../Loud")
 local SoundIds = require("../SoundIds")
 local Skid = require("../Skid")
 local Units = require("../Sim/Units")
@@ -31,6 +32,7 @@ local function tyres(root: BasePart)
 		local sound = Instance.new("Sound")
 		sound.SoundId, sound.Looped, sound.Volume = `rbxassetid://{id}`, true, 0
 		sound.RollOffMinDistance = 30
+		sound.SoundGroup = Loud.group("tyres")
 		keep(sound, root)
 		sound:Play()
 		return sound

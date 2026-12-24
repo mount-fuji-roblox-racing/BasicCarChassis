@@ -13,6 +13,7 @@ local Gui = {
 	INK = Color3.fromRGB(11, 13, 17), -- what everything stands on
 	FONT = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.Bold), -- all letters
 	FAST = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.Bold, Enum.FontStyle.Italic), -- numbers that run
+	mph = false, -- show speeds in mph instead of km/h
 }
 
 -- A hairline around something. colour, thick: only when it says something
