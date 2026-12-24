@@ -21,7 +21,7 @@ local PIECES, ROUND = 36, 18 -- the ring of tyre around the dial: how many piece
 local DIM = Color3.fromRGB(150, 157, 170)
 local KEYS = {
 	[Enum.PreferredInput.KeyboardAndMouse] = "W A S D drive | Space handbrake | V camera | N mouse steering\nY auto/manual | E Q gears | H lights | F6 numbers | G debug menu | B next setup | Backspace get out",
-	[Enum.PreferredInput.Gamepad] = "R2 go | L2 brake | L1 handbrake | Y X gears | B get out\nD-pad: up auto/manual, left camera, right back on road, down restart",
+	[Enum.PreferredInput.Gamepad] = "R2 go | L2 brake | R1 handbrake | L1 clutch | Y X gears | B get out\nD-pad: up auto/manual, left camera, right back on road, down restart",
 	[Enum.PreferredInput.Touch] = "",
 }
 

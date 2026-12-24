@@ -201,13 +201,13 @@ end
 
 local function controller(pad: Enum.UserInputType): Devices.Asked
 	local at, feel = sticks(pad), Input.feel
-	return {
+	return { -- as in A-Chassis, but with the handbrake and the clutch the other way round (the owner's wish)
 		throttle = Devices.stick((at[KEY.ButtonR2] or Vector3.zero).Z, feel.pedalZone, feel.pedalFull, 0),
 		brake = Devices.stick((at[KEY.ButtonL2] or Vector3.zero).Z, feel.pedalZone, feel.pedalFull, 0),
 		steer = Devices.stick((at[KEY.Thumbstick1] or Vector3.zero).X, feel.stickZone, feel.stickFull, feel.stickSoft),
 		keys = 0,
-		handbrake = UserInputService:IsGamepadButtonDown(pad, KEY.ButtonL1),
-		clutch = UserInputService:IsGamepadButtonDown(pad, KEY.ButtonR1),
+		handbrake = UserInputService:IsGamepadButtonDown(pad, KEY.ButtonR1),
+		clutch = UserInputService:IsGamepadButtonDown(pad, KEY.ButtonL1),
 	}
 end
 
