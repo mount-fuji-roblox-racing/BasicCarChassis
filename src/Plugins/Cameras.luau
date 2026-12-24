@@ -21,10 +21,11 @@ local SHOWN = 1.2 -- s that the view's name is on screen
 
 local view = "Chase" -- kept for the next car
 
-local function setHeadHidden(hidden: boolean)
+-- From inside, the driver's own arms would be in front of the gauges
+local function setBodyHidden(hidden: boolean)
 	local character = Players.LocalPlayer.Character
 	for _, part in if character then character:GetDescendants() else {} do
-		if part:IsA("BasePart") and (part.Name == "Head" or part.Parent:IsA("Accessory")) then
+		if part:IsA("BasePart") then
 			part.LocalTransparencyModifier = if hidden then 1 else 0
 		end
 	end
@@ -57,7 +58,7 @@ local function cameras(root: BasePart)
 
 	local ignore = Input.on("camera", function()
 		view = VIEWS[(table.find(VIEWS, view) :: number) % #VIEWS + 1]
-		setHeadHidden(view == "Inside")
+		setBodyHidden(view == "Inside")
 		showName(view)
 		free = CameraViews.free(root) -- from behind the car again
 		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
@@ -91,7 +92,7 @@ local function cameras(root: BasePart)
 		return CameraViews.mounted(root, view, look)
 	end
 
-	setHeadHidden(view == "Inside")
+	setBodyHidden(view == "Inside")
 	-- Camera + 2: after the stage's own cameras
 	RunService:BindToRenderStep(NAME, Enum.RenderPriority.Camera.Value + 2, function(dt: number)
 		local speed = Units.toMetres(root.AssemblyLinearVelocity.Magnitude)
@@ -108,7 +109,7 @@ local function cameras(root: BasePart)
 			ignore()
 			changed:Disconnect()
 			tag:Destroy()
-			setHeadHidden(false)
+			setBodyHidden(false)
 			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 			camera.CameraType = Enum.CameraType.Custom
 			local character = Players.LocalPlayer.Character
