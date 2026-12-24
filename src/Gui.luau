@@ -81,11 +81,78 @@ function Gui.make(class: string, parent: Instance, x: number, y: number, width: 
 	return new
 end
 
+-- ===== OTHER LANGUAGES. Roblox translates what a label says by itself; label.Text stays English. In English nothing here does anything =====
+local SMALLEST = 0.6 -- so small can letters get, of their usual size
+
+-- What really stands there
+function Gui.shown(label: any): string
+	return label.LocalizedText or label.Text
+end
+
+-- How long that is, in English letters: Japanese, Chinese and Korean ones are wider
+function Gui.letters(label: any): number
+	local shown = Gui.shown(label)
+	if shown == label.Text then
+		return #shown
+	end
+	local sum = 0
+	for _, code in utf8.codes(shown) do
+		sum += if code >= 0x1100 then 1.7 else 1
+	end
+	return math.ceil(sum)
+end
+
+-- Longer words than ours still stay in their box: the letters get smaller
+local fitted: { [any]: () -> () } = setmetatable({}, { __mode = "k" }) :: any
+local listens = false
+local function listen() -- a player can change the language while playing
+	listens = true
+	Players.LocalPlayer:GetPropertyChangedSignal("LocaleId"):Connect(function()
+		task.wait(1) -- the new words have to come first
+		for _, again in table.clone(fitted) do
+			again()
+		end
+	end)
+end
+function Gui.fit(label: any)
+	if not listens then
+		listen()
+	end
+	local usual, given = nil :: number?, nil :: number? -- the size it was made with, and the one it got here
+	local function again()
+		if label.TextSize ~= given then
+			usual = label.TextSize
+		end
+		local size = usual :: number
+		if Gui.shown(label) ~= label.Text and label.AutomaticSize == Enum.AutomaticSize.None and label.AbsoluteSize.X > 0 then
+			local cut = label.TextTruncate
+			label.TextTruncate, label.TextSize = Enum.TextTruncate.None, size
+			if label.TextWrapped then
+				while not label.TextFits and size > (usual :: number) * SMALLEST do
+					size -= 1
+					label.TextSize = size
+				end
+			else
+				local over = label.TextBounds.X / label.AbsoluteSize.X
+				size = if over > 1 then math.max(math.floor(size / over), math.ceil(size * SMALLEST)) else size
+			end
+			label.TextTruncate = cut
+		end
+		if label.TextSize ~= size then
+			label.TextSize = size
+		end
+		given = size
+	end
+	fitted[label] = again
+	label:GetPropertyChangedSignal("Text"):Connect(again)
+	task.defer(again)
+end
 function Gui.text(parent: Instance, x: number, y: number, width: number, height: number, size: number, words: string?): TextLabel
 	local label = Gui.make("TextLabel", parent, x, y, width, height)
 	label.BackgroundTransparency = 1
 	label.FontFace = Gui.FONT
 	label.TextSize, label.TextColor3, label.Text = size, Gui.WHITE, words or ""
+	Gui.fit(label)
 	return label
 end
 

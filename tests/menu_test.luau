@@ -40,14 +40,14 @@ end
 local function menu(before: ((any) -> ())?): any
 	local gui, camera, later, clock = new("PlayerGui"), new("Camera"), {}, 0
 	camera.ViewportSize = roblox.Vector2.new(1280, 720)
-	local services: any = { Players = { LocalPlayer = { WaitForChild = function() return gui end } }, UserInputService = new("UserInputService") }
+	local services: any = { Players = { LocalPlayer = { WaitForChild = function() return gui end, GetPropertyChangedSignal = function() return signal() end } }, UserInputService = new("UserInputService") }
 	local DebugMenu, inside
 	-- The menu's own copies of Tuning and Input
 	local extra: any = {
 		game = { GetService = function(_, name) return services[name] or new(name) end }, workspace = { CurrentCamera = camera },
 		Instance = { new = new }, Enum = anything(), Font = { new = function() return {} end }, print = function() end,
 		Vector2 = roblox.Vector2, UDim = roblox.UDim, UDim2 = roblox.UDim2, Color3 = roblox.Color3,
-		task = { spawn = function(run, ...) run(...) end, delay = function(time, run) table.insert(later, { at = clock + time, run = run }) end },
+		task = { spawn = function(run, ...) run(...) end, defer = function(run, ...) run(...) end, delay = function(time, run) table.insert(later, { at = clock + time, run = run }) end },
 	}
 	local kept: any = {} -- each file once
 	local function get(path: string): any

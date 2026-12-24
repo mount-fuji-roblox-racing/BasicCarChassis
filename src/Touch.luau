@@ -54,6 +54,7 @@ local function button(screen: ScreenGui, words: string, right: boolean, top: boo
 	new.Text, new.TextColor3, new.FontFace, new.TextSize = words, Gui.WHITE, Gui.FONT, if height > SMALL then 18 else 12
 	Instance.new("UICorner", new).CornerRadius = UDim.new(0, 6)
 	Gui.edge(new).Transparency = 0.6
+	Gui.fit(new)
 	return new
 end
 
