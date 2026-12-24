@@ -1,5 +1,6 @@
 -- THE DASH, low on the screen: under the car, or in a corner. Two looks. DIAL: revs around it, the speed in the middle, the gear at
--- the bottom. BAR: revs from left to right, with the gear and the speed under them. It turns red when it is time to shift.
+-- the bottom. TWO DIALS: one for the revs with the gear in it, one for the speed. BAR: revs from left to right, with the gear and
+-- the speed under them. All turn red when it is time to shift.
 -- Where it stands, how big it is and which look it has: Gui.layout.
 -- The keys of whatever you hold are above it while you stand still. A phone shows its own buttons, so no keys there.
 local Types = require("../Types")
@@ -11,6 +12,8 @@ local SHIFT_LIGHT = 0.93 -- of the redline
 local DIAL = 150 -- px
 local WIDE, TALL, TRACK = 330, 74, 14 -- px: the bar, and its revs
 local EDGE = 18 -- px from the edges
+local BETWEEN = 22 -- px between two dials
+local FASTEST = { [false] = { 260, 40, 2 }, [true] = { 160, 20, 2 } } -- of the speed dial, in km/h and in mph: the end, between two numbers, ticks
 local SMALLER = 0.55 -- on a phone: how much of that size
 local PHONE = 214 -- px on a phone from the left to a gauge in the corner: right of the steering
 local STILL = 8 -- km/h: slower than this, the keys are shown
@@ -57,6 +60,13 @@ local function dash(_root: BasePart)
 	local boost2 = Gui.bar(strip, 62, 56, 70, 4, Gui.BLUE)
 	local behind2 = boost2.Parent :: Frame
 
+	-- The second dial: the speed with a needle of its own
+	local second = Gui.make("Frame", screen, 0, 0, DIAL, DIAL)
+	second.Name, second.BackgroundTransparency, second.Visible = "Speed dial", 1, false
+	local speed3, unit3 = Gui.text(second, 0, DIAL * 0.4, DIAL, 40, 40), Gui.text(second, 0, DIAL * 0.68, DIAL, 14, 13)
+	speed3.FontFace, speed3.ZIndex, unit3.ZIndex = Gui.FAST, 3, 3
+	local needle, inMph = nil :: any, nil :: boolean?
+
 	-- How much tyre is left, around the dial: blue is good, red is worn, green while a power is on. Only when the game wears them
 	local ring = Gui.make("Frame", panel, -ROUND / 2, -ROUND / 2, DIAL + ROUND, DIAL + ROUND)
 	ring.Name, ring.BackgroundTransparency, ring.Visible = "Tyre", 1, false
@@ -94,17 +104,33 @@ local function dash(_root: BasePart)
 	local keys = Gui.text(screen, 0, 0, 340, 28, 9)
 	keys.TextTransparency, keys.TextStrokeTransparency = 0.2, 0.7
 	local scale, scale2 = Instance.new("UIScale", panel), Instance.new("UIScale", strip)
-	local touch = false
+	local scale3 = Instance.new("UIScale", second)
+	local touch, two = false, false
 	local function place()
 		local layout = Gui.layout
 		local view = workspace.CurrentCamera.ViewportSize
 		local size = (if touch then SMALLER else math.clamp(math.min(view.X / 1150, view.Y / 640), 1, 1.3)) * layout.size -- bigger in a big window
 		local bar, center = layout.look == "BAR", layout.gauge == "CENTER"
-		panel.Visible, strip.Visible, scale.Scale, scale2.Scale = not bar, bar, size, size
+		two = layout.look == "TWO DIALS"
+		panel.Visible, strip.Visible, second.Visible = not bar, bar, two
+		scale.Scale, scale2.Scale, scale3.Scale = size, size, size
+		speed.Visible, unit.Visible = not two, not two -- the other dial has them
+		gear.Position, gear.TextSize = if two then UDim2.fromOffset(0, DIAL * 0.4) else UDim2.fromOffset(0, DIAL * 0.73), if two then 46 else 32
 		local right = touch or layout.side == "LEFT" -- the corner that the map leaves free
 		for _, each in { panel, strip } do
 			each.AnchorPoint = Vector2.new(if center then 0.5 elseif touch then 0 elseif right then 1 else 0, 1)
 			each.Position = if center then UDim2.new(0.5, 0, 1, -EDGE) elseif touch then UDim2.new(0, PHONE, 1, -EDGE) elseif right then UDim2.new(1, -EDGE, 1, -EDGE) else UDim2.new(0, EDGE, 1, -EDGE)
+		end
+		if two then -- side by side: the revs on the left
+			local step = (DIAL + BETWEEN) * size
+			second.AnchorPoint = panel.AnchorPoint
+			if center then
+				panel.Position, second.Position = UDim2.new(0.5, -step / 2, 1, -EDGE), UDim2.new(0.5, step / 2, 1, -EDGE)
+			elseif panel.AnchorPoint.X == 1 then
+				second.Position, panel.Position = panel.Position, panel.Position - UDim2.fromOffset(step, 0)
+			else
+				second.Position = panel.Position + UDim2.fromOffset(step, 0)
+			end
 		end
 		local high = if center then 0 else (if bar then TALL else DIAL) * size + 8
 		keys.AnchorPoint, keys.TextXAlignment = Vector2.new(if right then 1 else 0, 1), if right then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
@@ -150,6 +176,18 @@ local function dash(_root: BasePart)
 			rim.Color, rim.Transparency, rim.Thickness = if shift then Gui.RED else Gui.WHITE, if shift then 0 else 0.82, if shift then 2 else 1
 			gear2.Text, gear2.TextColor3, speed2.Text = gear.Text, gear.TextColor3, speed.Text
 			unit2.Text, unit2.TextColor3 = unit.Text, unit.TextColor3
+			if two then
+				if inMph ~= Gui.mph then
+					inMph = Gui.mph
+					if needle then
+						needle.face:Destroy()
+					end
+					local about = FASTEST[Gui.mph]
+					needle = Gauge.new(second, 0, 0, DIAL, about[1], about[2], about[3], nil, tostring)
+				end
+				needle.set(if Gui.mph then fast / 1.609344 else fast)
+				speed3.Text, unit3.Text, unit3.TextColor3 = speed.Text, unit.Text, unit.TextColor3
+			end
 			behind2.Visible, boost2.Size = behind.Visible, boost.Size
 			keys.Visible = fast < STILL and state.tyres == nil
 			showTyres(state.tyres)

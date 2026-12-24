@@ -14,7 +14,7 @@ local Gui = {
 	FONT = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.Bold), -- all letters
 	FAST = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.Bold, Enum.FontStyle.Italic), -- numbers that run
 	mph = false, -- show speeds in mph instead of km/h
-	-- Where things stand on the screen. gauge: "CENTER" or "CORNER", low. look: "DIAL" or "BAR". size: of the gauge, 1 is usual.
+	-- Where things stand on the screen. gauge: "CENTER" or "CORNER", low. look: "BAR", "DIAL" or "TWO DIALS". size: of the gauge, 1 is usual.
 	-- side: the corner of the game's round map, "LEFT" or "RIGHT". The gauge takes the other one. Change it with Gui.lay
 	layout = { gauge = "CENTER", look = "BAR", size = 1, side = "LEFT" },
 }
