@@ -167,6 +167,7 @@ function Touch.start(press: (action: string) -> ()): Touch
 		touching = touching,
 		read = function(speed: number, manual: boolean): Devices.Asked
 			small.EXIT.Visible, small.STEER.Visible = speed < SLOW, speed < SLOW and not Touch.inMenu
+			small.EXIT.Position = UDim2.fromOffset(20 + (if Touch.inMenu then 2 else 3) * (SMALL + 6), TOP)
 			small.AUTO.Text = if manual then "SEQ" else "AUTO"
 			up.Visible, down.Visible = manual, manual
 			if not screen.Enabled then
