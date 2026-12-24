@@ -16,7 +16,7 @@ local Gui = {
 	mph = false, -- show speeds in mph instead of km/h
 	-- Where things stand on the screen. gauge: "CENTER" or "CORNER", low. look: "DIAL" or "BAR". size: of the gauge, 1 is usual.
 	-- side: the corner of the game's round map, "LEFT" or "RIGHT". The gauge takes the other one. Change it with Gui.lay
-	layout = { gauge = "CENTER", look = "DIAL", size = 1, side = "LEFT" },
+	layout = { gauge = "CENTER", look = "BAR", size = 1, side = "LEFT" },
 }
 
 -- A hairline around something. colour, thick: only when it says something

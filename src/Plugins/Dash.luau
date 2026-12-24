@@ -53,6 +53,7 @@ local function dash(_root: BasePart)
 	local gear2, speed2, unit2 = Gui.text(strip, 14, 28, 60, 42, 40), Gui.text(strip, 120, 28, WIDE - 190, 42, 42), Gui.text(strip, WIDE - 62, 42, 50, 22, 15)
 	gear2.FontFace, speed2.FontFace = Gui.FAST, Gui.FAST
 	gear2.TextXAlignment, speed2.TextXAlignment, unit2.TextXAlignment = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right, Enum.TextXAlignment.Right
+	local ticks: { Frame } = {} -- one for each 1000
 	local boost2 = Gui.bar(strip, 62, 56, 70, 4, Gui.BLUE)
 	local behind2 = boost2.Parent :: Frame
 
@@ -127,6 +128,12 @@ local function dash(_root: BasePart)
 					revs.face:Destroy()
 				end
 				redPart.Size, redPart.Position = UDim2.new(1 - state.redline / 1000 / top, 0, 0, 3), UDim2.new(state.redline / 1000 / top, 0, 1, 0)
+				for _, tick in ticks do
+					tick:Destroy()
+				end
+				for i = 1, top - 1 do
+					ticks[i] = Gui.make("Frame", strip, 10 + (WIDE - 20) * i / top, 10 + TRACK, 1, 4, DIM)
+				end
 				revs = Gauge.new(panel, 0, 0, DIAL, top, 1, if top > 9 then 2 else 4, state.redline / 1000, tostring)
 			end
 			local fast = math.abs(state.speed) * 3.6
