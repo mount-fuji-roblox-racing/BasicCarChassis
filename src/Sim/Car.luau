@@ -7,10 +7,17 @@ local Controls = require("./Controls")
 local Engine = require("./Engine")
 local Geometry = require("./Geometry")
 local Solver = require("./Solver")
+local Wheel = require("./Wheel")
 
 local Car = {}
 
 local FREE = 1 -- s after the handbrake before a gutter may take the car again
+local GO = 0.1 -- s that a gutter takes to let go of a driver who steers away from it, so that there is no jerk
+local MEANT = 0.25 -- s that he must do so once he rides in it. Shorter is a correction, not a goodbye
+local RIDES = 0.3 -- s in the gutter, and he rides in it. Before that he only touched it
+local SLIDES = math.rad(10) -- more sideways than this, and he is saving a slide: then it lets go at once
+local STAY = 0.5 -- s that it leaves him alone after that, unless he steers towards it
+local TOWARDS = 0.1 -- of full steering
 
 -- swing: rad/s, the car's rotation as its front wheels have felt it so far
 -- sliding: rad between where it points and where it goes, right is positive, eased the same way
@@ -56,6 +63,10 @@ function Car.new(settings: Types.Settings, model: Types.ModelData, tyre: Types.T
 			side = 0,
 			braking = 0,
 			hooks = {},
+			ignores = 0,
+			alone = 0,
+			rode = 0,
+			away = 0,
 		}
 	end
 	local fl, fr, rl, rr = wheel("FL", -1), wheel("FR", 1), wheel("RL", -1), wheel("RR", 1)
@@ -86,6 +97,7 @@ function Car.reset(car: Car)
 	for _, wheel in car.wheels do
 		wheel.travel, wheel.spin, wheel.load, wheel.forward, wheel.side, wheel.braking = 0, 0, 0, 0, 0, 0
 		table.clear(wheel.hooks)
+		wheel.ignores, wheel.alone, wheel.rode, wheel.away = 0, 0, 0, 0
 	end
 	car.swing, car.sliding, car.engine = 0, 0, Engine.new(car.settings)
 	car.leaving = 0
@@ -111,6 +123,25 @@ function Car.hillRelief(car: Car, gravity: number, contacts: Types.Contacts): Ve
 	local normal = normals.Unit
 	local alongRoad = Vector3.new(0, -1, 0) + normal * normal.Y -- downhill, as long as the hill is steep
 	return -alongRoad * math.max(gravity - car.settings.hillGravity, 0) * onRoad / 4
+end
+
+-- ===== GETTING OUT OF A GUTTER =====
+-- Steer away from it and it lets go. Not in yet, as in a slide with the wheels turned against it: it does not take the wheel at all
+function Car.leave(car: Car, wheel: Wheel.Wheel, steer: number, dt: number)
+	local away = -steer * wheel.outward -- 1: fully away from the side this wheel is on
+	local inside = next(wheel.hooks) ~= nil
+	wheel.rode = if inside then wheel.rode + dt else 0
+	wheel.away = if away > car.settings.gutterLeave then wheel.away + dt else 0
+	local patient = wheel.rode > RIDES and wheel.ignores == 0 and math.abs(car.sliding) < SLIDES
+	if wheel.away > (if patient then MEANT else 0) then
+		wheel.ignores = if inside then math.min(wheel.ignores + dt / GO, 1) else 1
+		wheel.alone = STAY
+	else
+		wheel.alone = if away < -TOWARDS then 0 else math.max(wheel.alone - dt, 0)
+		if wheel.alone == 0 or wheel.ignores < 1 then
+			wheel.ignores = 0
+		end
+	end
 end
 
 -- ===== ONE FRAME OF DRIVING =====
@@ -158,10 +189,11 @@ function Car.step(
 		}
 	end
 
-	-- A gutter takes the wheels that come near and keeps them, however you steer. The handbrake lets go
+	-- A gutter takes the wheels that come near and keeps them, until you steer away from it. The handbrake lets go too
 	car.leaving = if inputs.handbrake then FREE else math.max(car.leaving - dt, 0)
 	for _, wheel in car.wheels do
 		wheel.wanted = forwards > 3 and car.leaving == 0
+		Car.leave(car, wheel, inputs.steer, dt)
 	end
 
 	-- 4. The solver works out what the road does about it. Then the air slows the car down

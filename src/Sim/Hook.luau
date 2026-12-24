@@ -30,7 +30,7 @@ export type Hook = { push: Body.Push, along: Body.Push?, deep: number, most: num
 function Hook.find(body: Body.Body, wheel: Wheel.Wheel, grip: Wheel.Grip?, contact: Types.Contact?, settings: Types.Settings): { Hook }
 	local found = {}
 	local hold = if wheel.wanted then settings.gutterHold else math.min(settings.gutterHold, LEAVING)
-	if contact and contact.beside and wheel.wanted then
+	if contact and contact.beside and wheel.wanted and wheel.ignores == 0 then
 		return Hook.catch(body, wheel, grip, contact.beside, settings)
 	end
 	local walls = if contact then contact.walls else nil
@@ -45,11 +45,13 @@ function Hook.find(body: Body.Body, wheel: Wheel.Wheel, grip: Wheel.Grip?, conta
 	local bottom = math.min(floor, radius + wheel.axle.droopTravel)
 	for index, wall in walls do
 		local below = wall.height - (floor - bottom)
-		if below <= 0 then
+		local away = body.cframe:VectorToObjectSpace(wall.away)
+		-- The wall on the road's side is the one that keeps you in. The other one, at the barrier, always works
+		local keeps = if away.X * wheel.outward > 0 then 1 - wheel.ignores else 1
+		if below <= 0 or keeps == 0 then
 			wheel.hooks[index] = nil
 			continue
 		end
-		local away = body.cframe:VectorToObjectSpace(wall.away)
 		local at = Vector3.new(centre.X, centre.Y - bottom + math.min(TOUCHES, below), centre.Z)
 		local gap = (body.cframe * at - wall.point):Dot(wall.away)
 		local memory = wheel.hooks[index]
@@ -62,7 +64,7 @@ function Hook.find(body: Body.Body, wheel: Wheel.Wheel, grip: Wheel.Grip?, conta
 			push = Body.push(body, Vector3.new(at.X, at.Y * (1 - LEVEL), at.Z), away),
 			along = if grip then grip.along else nil,
 			deep = memory.room - gap,
-			most = hold * wheel.restLoad * math.min(below / ENOUGH, 1),
+			most = hold * wheel.restLoad * math.min(below / ENOUGH, 1) * keeps,
 			memory = memory,
 		} :: any)
 	end

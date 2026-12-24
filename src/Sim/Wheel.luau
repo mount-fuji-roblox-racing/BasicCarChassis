@@ -30,6 +30,10 @@ export type Wheel = {
 	braking: number,
 	wanted: boolean?, -- a gutter on this side may take it
 	hooks: { [string]: { force: number, room: number } }, -- the gutter walls it leans on: see Hook
+	ignores: number, -- 0 to 1, how far the gutter has let go, because the driver steers away from it
+	alone: number, -- s that it stays so
+	rode: number, -- s in the gutter
+	away: number, -- s that the driver has steered away from it
 }
 
 -- A wheel on the road, for one slice
