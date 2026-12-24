@@ -14,6 +14,7 @@ local EDGE = 18 -- px from the edges
 local SMALLER = 0.55 -- on a phone: how much of that size
 local PHONE = 214 -- px on a phone from the left to a gauge in the corner: right of the steering
 local STILL = 8 -- km/h: slower than this, the keys are shown
+local PIECES, ROUND = 36, 18 -- the ring of tyre around the dial: how many pieces, and px that it is wider than the dial
 local DIM = Color3.fromRGB(150, 157, 170)
 local KEYS = {
 	[Enum.PreferredInput.KeyboardAndMouse] = "W A S D drive | Space handbrake | V camera | N mouse steering\nY auto/manual | E Q gears | H lights | F6 numbers | G debug menu | B next setup | Backspace get out",
@@ -54,6 +55,40 @@ local function dash(_root: BasePart)
 	gear2.TextXAlignment, speed2.TextXAlignment, unit2.TextXAlignment = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right, Enum.TextXAlignment.Right
 	local boost2 = Gui.bar(strip, 62, 56, 70, 4, Gui.BLUE)
 	local behind2 = boost2.Parent :: Frame
+
+	-- How much tyre is left, around the dial: blue is good, red is worn, green while a power is on. Only when the game wears them
+	local ring = Gui.make("Frame", panel, -ROUND / 2, -ROUND / 2, DIAL + ROUND, DIAL + ROUND)
+	ring.Name, ring.BackgroundTransparency, ring.Visible = "Tyre", 1, false
+	local pieces: { Frame } = {}
+	for i = 1, PIECES do
+		local holder = Gui.make("Frame", ring, 0, 0, DIAL + ROUND, DIAL + ROUND)
+		holder.BackgroundTransparency, holder.Rotation = 1, (i - 0.5) * 360 / PIECES
+		local piece = Gui.make("Frame", holder, 0, 0, 11, 5, Gui.BLUE)
+		piece.AnchorPoint, piece.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0)
+		pieces[i] = piece
+	end
+	local ringShows = ""
+	local rest, restBack
+	local function showTyres(tyres: any)
+		ring.Visible, restBack.Visible = tyres ~= nil, tyres ~= nil
+		if not tyres then
+			return
+		end
+		local full = math.ceil(tyres.left * PIECES - 0.01)
+		local colour = if tyres.boosted then Gui.GREEN elseif tyres.worn then Gui.RED else Gui.BLUE
+		local shows = `{full} {tyres.boosted} {tyres.worn}`
+		if shows ~= ringShows then
+			ringShows = shows
+			rest.Size, rest.BackgroundColor3 = UDim2.fromScale(tyres.left, 1), colour
+			for i, piece in pieces do
+				piece.BackgroundColor3 = if i <= full then colour else Gui.INK
+				piece.BackgroundTransparency = if i <= full then 0 else 0.55
+			end
+		end
+	end
+	rest = Gui.bar(strip, 10, TALL - 8, WIDE - 20, 4, Gui.BLUE) -- the tyre, in the other look
+	restBack = rest.Parent :: Frame
+	restBack.Visible = false
 
 	local keys = Gui.text(screen, 0, 0, 340, 28, 9)
 	keys.TextTransparency, keys.TextStrokeTransparency = 0.2, 0.7
@@ -109,7 +144,8 @@ local function dash(_root: BasePart)
 			gear2.Text, gear2.TextColor3, speed2.Text = gear.Text, gear.TextColor3, speed.Text
 			unit2.Text, unit2.TextColor3 = unit.Text, unit.TextColor3
 			behind2.Visible, boost2.Size = behind.Visible, boost.Size
-			keys.Visible = fast < STILL
+			keys.Visible = fast < STILL and state.tyres == nil
+			showTyres(state.tyres)
 		end,
 		stop = function()
 			device:Disconnect()
