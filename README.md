@@ -18,7 +18,7 @@ The driving part of Midnight Touge Racing (MTR), and of RIJ (Racing in Japan) la
 | smoke, tyre marks, squeal | `src/Plugins/Tyres`. When a tyre leaves a mark: `src/Skid` |
 | engine sounds of each car | `src/EngineSounds` |
 | other sounds | `src/SoundIds` (stand-ins, replace before release) |
-| the setups (B). **"Tarmac drift" is the one the game uses**, the others are only there to compare | `src/Setups` |
+| the setup of the game, **"Tarmac drift"** | `src/Setups`. Developers save their own in the debug menu: `DebugMenu.saver` and `DebugMenu.setSaved`, the game keeps them. B switches |
 | the debug menu (G): what is in it | `src/Tuning` |
 | the debug menu: how it looks | `src/DebugMenu`. The game can add pages of buttons: `DebugMenu.pages` |
 | the engine sounds of each car | `src/EngineSounds`. Listen to each one alone: page SOUNDS in the debug menu, `src/SoundTest` |
@@ -36,7 +36,7 @@ A new car is a new file in `src/Cars` and a model, never a copied script. The mo
 From this folder, with [lune](https://github.com/lune-org/lune) 0.11:
 
 - `lune run tests/run`: all tests, a few seconds
-- `lune run tests/explore`: prints how the coupe handles, for tuning. `lune run tests/explore 1` does it for the first setup
+- `lune run tests/explore`: prints how the coupe handles, for tuning. `lune run tests/explore 1` does it with "Tarmac drift"
 
 ## Where it comes from
 

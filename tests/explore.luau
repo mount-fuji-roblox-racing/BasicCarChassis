@@ -1,4 +1,4 @@
--- Prints how the coupe handles. Not a test: for tuning. lune run tests/explore, or lune run tests/explore 1 for the first of Setups
+-- Prints how the coupe handles. Not a test: for tuning. lune run tests/explore, or lune run tests/explore 1 with "Tarmac drift"
 local roblox=require("@lune/roblox") local CFrame,Vector3=roblox.CFrame,roblox.Vector3
 local load = require("./load")
 local W = load("tests/world")

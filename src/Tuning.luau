@@ -262,6 +262,26 @@ local function put(into: any, from: any)
 	end
 end
 
+-- What developers saved in the debug menu. The game fills it, with DebugMenu.setSaved
+Tuning.saved = {} :: { Setups.Setup }
+
+-- All setups: the written ones, then the saved ones
+function Tuning.list(): { Setups.Setup }
+	local all = table.clone(Setups)
+	table.move(Tuning.saved, 1, #Tuning.saved, #all + 1, all)
+	return all
+end
+
+-- Where a setup is in the list
+function Tuning.find(name: string): number?
+	for i, setup in Tuning.list() do
+		if setup.name == name then
+			return i
+		end
+	end
+	return nil
+end
+
 -- What the driver has changed, for each setup by its name: row id -> value as shown. Kept for the next car
 export type Changed = { [string]: { [string]: number } }
 export type Session = { car: any, base: any, index: number, setup: Setups.Setup, rows: { Row }, normal: { [string]: number }, changed: Changed, over: ((settings: any) -> ())? }
@@ -273,13 +293,23 @@ function Tuning.new(car: any, index: number, changed: Changed, over: ((settings:
 	return session
 end
 
--- Switch to a setup, with what the driver changed in it
+-- What can be put into this row. nil: nothing. Saved values can be old, and come from outside
+local function fitting(row: Row, value: any): number?
+	return if type(value) == "number" and value == value then math.clamp(value, row.least, row.most) else nil
+end
+
+-- Switch to a setup, with what the driver changed in it. After the last comes the first
 function Tuning.use(session: Session, index: number)
 	local car = session.car
-	session.index = (index - 1) % #Setups + 1
-	session.setup = Setups[session.index]
+	local all = Tuning.list()
+	session.index = (index - 1) % #all + 1
+	session.setup = all[session.index]
+	local values = session.setup.values
 	put(car.settings, session.base)
 	car.settings.tyreNumbers = nil -- of the last setup
+	if values then -- a saved one stands on the first
+		put(car.settings, Setups[1].changes)
+	end
 	put(car.settings, session.setup.changes)
 	if session.over then
 		session.over(car.settings)
@@ -287,6 +317,12 @@ function Tuning.use(session: Session, index: number)
 	Car.lower(car)
 	Car.fit(car, assert(TYRES[car.settings.tyre], `no tyre called {car.settings.tyre}`))
 	session.rows, session.normal = Tuning.rows(car), {}
+	for _, row in session.rows do
+		local value = values and fitting(row, values[row.id])
+		if value then
+			row.write(car, value)
+		end
+	end
 	for _, row in session.rows do
 		session.normal[row.id] = row.read(car)
 	end
@@ -306,13 +342,23 @@ function Tuning.set(session: Session, row: Row, value: number)
 	session.changed[name][row.id] = value
 end
 
+-- What to save, to get this car back: the values of its setup, with the driver's changes over them
+function Tuning.values(session: Session): { [string]: number }
+	local own, mine = session.setup.values or {}, session.changed[session.setup.name] or {}
+	local values = {}
+	for _, row in session.rows do
+		values[row.id] = fitting(row, mine[row.id]) or fitting(row, own[row.id])
+	end
+	return values
+end
+
 -- One press of + or -: to the next whole step. way: 1 or -1
 function Tuning.step(session: Session, row: Row, way: number)
 	local at = row.read(session.car) / row.step * way
 	Tuning.set(session, row, (math.floor(at + 0.001) + 1) * way * row.step)
 end
 
--- Back to how the setup was written
+-- Back to how the setup was written or saved
 function Tuning.undo(session: Session)
 	session.changed[session.setup.name] = nil
 	Tuning.use(session, session.index)

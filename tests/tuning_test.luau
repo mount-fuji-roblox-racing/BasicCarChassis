@@ -4,9 +4,14 @@ local Tuning = require("../src/Tuning")
 local Setups = require("../src/Setups")
 local near = W.near
 
-local function session(index: number?, changed: any?): any
+local function session(index: number?, changed: any?, over: any?): any
 	local w = W.new({ kmh = 40 })
-	return Tuning.new(w.car, index or 1, changed or {}), w
+	return Tuning.new(w.car, index or 1, changed or {}, over), w
+end
+-- Setups that a developer saved: a name, then its values
+local function saved(all: { [number]: any })
+	Tuning.saved = {}
+	for i = 1, #all, 2 do table.insert(Tuning.saved, { name = all[i], hint = "saved", changes = {}, values = all[i + 1] }) end
 end
 local function row(s: any, id: string): any
 	for _, each in s.rows do
@@ -16,9 +21,9 @@ local function row(s: any, id: string): any
 end
 
 return {
-	["every number of the car and of its tyres is in the menu, in every setup"] = function()
-		for index in Setups do
-			local s = session(index)
+	["every number of the car and of its tyres is in the menu, with every tyre"] = function()
+		for _, tyre in { "TarmacTyre", "GravelTyre", "GravelTyreRwd" } do
+			local s = session(1, nil, function(settings) settings.tyre = tyre; if tyre ~= "TarmacTyre" then settings.tyreNumbers = nil end end)
 			local listed, groups = {}, {}
 			for _, each in s.rows do
 				assert(not listed[each.id], `{each.id} is there twice`)
@@ -81,7 +86,7 @@ return {
 		end
 	end,
 	["+ and - go to the next whole step, also from a number in between"] = function()
-		local s = session(4)
+		local s = session()
 		local torque = row(s, "peakTorque") -- in steps of 10
 		Tuning.set(s, torque, 285)
 		Tuning.step(s, torque, 1)
@@ -93,7 +98,7 @@ return {
 		near(torque.read(s.car), 280, 1e-6, "Nm after -")
 	end,
 	["what follows: weight takes the inertia along, front power leaves the rest to the rear, lowering moves the wheels"] = function()
-		local s, w = session(4)
+		local s, w = session()
 		local before = w.settings.inertia.Y
 		Tuning.set(s, row(s, "mass"), 2490)
 		near(w.settings.inertia.Y, before * 2, 0.01, "kg m2")
@@ -104,20 +109,82 @@ return {
 		near(w.body.cframe.Position.Y, W.MIDDLE - 0.05, 0.005, "m up")
 	end,
 	["each setup keeps your changes, also for the next car, and they do not leak into another"] = function()
+		saved({ "wet", { grip = 60 }, "dry", { grip = 90 } })
 		local changed = {}
 		local s = session(2, changed)
 		Tuning.set(s, row(s, "power"), 400)
 		Tuning.set(s, row(s, "tyre.rear.side"), 1)
 		Tuning.use(s, 3)
 		near(row(s, "power").read(s.car), 147000 / 745.7, 0.01, "hp in the other")
-		near(row(s, "tyre.rear.side").read(s.car), 0.82, 1e-9)
+		near(row(s, "tyre.rear.side").read(s.car), 0.88, 1e-9)
 		Tuning.use(s, 2)
 		near(row(s, "power").read(s.car), 400, 1e-6, "hp back")
 		local text = Tuning.text(s)
-		assert(string.find(text, "power = 400 hp %(was 197.1%)") and string.find(text, "tyre.rear.side = 1.00 %(was 0.82%)"), text)
-		near(row(session(2, changed), "power").read(session(2, changed).car), 400, 1e-6, "hp in the next car")
-		Tuning.use(s, #Setups + 1) -- after the last comes the first
-		assert(s.index == 1)
+		assert(string.find(text, 'from "wet"', 1, true), text)
+		assert(string.find(text, "power = 400 hp %(was 197.1%)") and string.find(text, "tyre.rear.side = 1.00 %(was 0.88%)"), text)
+		local after = session(2, changed)
+		near(row(after, "power").read(after.car), 400, 1e-6, "hp in the next car")
+		Tuning.use(s, 4) -- after the last comes the first
+		assert(s.index == 1 and s.setup.name == "Tarmac drift")
+		near(row(s, "grip").read(s.car), 80, 1e-9, "% grip: nothing of a saved one stays behind")
+		Tuning.use(s, 0) -- and before the first the last
+		assert(s.setup.name == "dry")
+		saved({})
+	end,
+	["the list: the written setups, then the saved ones"] = function()
+		assert(#Setups == 1, "the presets are gone")
+		saved({ "wet", {} })
+		assert(#Tuning.list() == 2 and Tuning.list()[2].name == "wet" and #Setups == 1)
+		assert(Tuning.find("Tarmac drift") == 1 and Tuning.find("wet") == 2 and Tuning.find("no such") == nil)
+		saved({})
+	end,
+	["a saved setup is Tarmac drift with its own values over it, and yellow is what changed since it was saved"] = function()
+		saved({ "mine", { power = 300, mass = 2490, lowered = 50, aspiration = 2 } })
+		local s, w = session(2)
+		for id, value in { power = 300, mass = 2490, lowered = 50, aspiration = 2, grip = 80, ["tyre.rear.side"] = 0.88 } do
+			near(row(s, id).read(s.car), value, 1e-6, id)
+			assert(not Tuning.isChanged(s, row(s, id)), `{id} is not a change`)
+		end
+		near(w.settings.inertia.Y, W.new({}).settings.inertia.Y * 2, 0.01, "kg m2: it follows the weight")
+		Tuning.set(s, row(s, "power"), 320)
+		assert(Tuning.isChanged(s, row(s, "power")))
+		Tuning.undo(s)
+		near(row(s, "power").read(s.car), 300, 1e-6, "hp after undo")
+		saved({})
+	end,
+	["saved values win over upgrades, and the driver's over both"] = function()
+		saved({ "mine", { power = 300 } })
+		local s = session(2, { mine = { grip = 90 } }, function(settings) settings.power *= 2; settings.grip *= 2; settings.mass *= 2 end)
+		near(row(s, "power").read(s.car), 300, 1e-6, "hp: as saved")
+		near(row(s, "mass").read(s.car), 2490, 1e-6, "kg: not saved, so with the upgrade")
+		near(row(s, "grip").read(s.car), 90, 1e-6, "%: the driver's")
+		saved({})
+	end,
+	["a saved setup with nonsense in it does no harm"] = function()
+		saved({ "bad", { power = 1e9, mass = -5, grip = 0 / 0, tailGrip = "much", noSuchThing = 3, ["tyre.front.gone"] = 1, aspiration = 99, redline = math.huge } })
+		local s = session(2)
+		for id, value in { power = 2000, mass = 300, grip = 80, tailGrip = 100, aspiration = 3, redline = 15000 } do
+			near(row(s, id).read(s.car), value, 1e-6, id)
+		end
+		local values = Tuning.values(s)
+		assert(values.noSuchThing == nil and values["tyre.front.gone"] == nil and values.grip == nil and values.tailGrip == nil, "not saved again")
+		near(values.power, 2000, 0, "hp to save")
+		saved({})
+	end,
+	["what to save: the values of the setup with the driver's over them, and the same car comes out"] = function()
+		saved({ "mine", { power = 300, grip = 90 } })
+		local s = session(2)
+		Tuning.set(s, row(s, "power"), 350)
+		Tuning.set(s, row(s, "tyre.rear.side"), 0.7)
+		local values = Tuning.values(s)
+		near(values.power, 350, 0); near(values.grip, 90, 0); near(values["tyre.rear.side"], 0.7, 0)
+		assert(values.mass == nil, "only what is not as in Tarmac drift")
+		assert(Tuning.saved[1].values.power == 300, "the setup itself stays as it was")
+		saved({ "mine", { power = 300, grip = 90 }, "new", values })
+		local new = session(3)
+		for _, each in s.rows do near(row(new, each.id).read(new.car), each.read(s.car), 1e-6, each.id) end
+		assert(not next(Tuning.values(session(1))), "nothing changed: nothing to save")
+		saved({})
 	end,
 	["Tarmac drift is what the owner copied from the menu, and the start"] = function()
 		local s, w = session(1)
@@ -125,20 +192,10 @@ return {
 		for id, value in { grip = 80, ["tyre.rear.side"] = 0.88, ["tyre.rear.sideFast"] = 1, ["tyre.rear.powerLoss"] = 1, ["tyre.front.side"] = 1 } do
 			near(row(s, id).read(s.car), value, 1e-9, id)
 		end
-		-- Nothing of it stays behind in the next setups
-		Tuning.use(s, 4)
-		near(row(s, "tyre.rear.side").read(s.car), 0.97, 1e-9, "in Tarmac tyres")
-		near(row(s, "grip").read(s.car), 100, 1e-9, "% in Tarmac tyres")
 		-- And a car that is made with it has it at once
 		local made = W.new({ kmh = 40, setup = Setups[1].changes })
 		near((made.car.wheels[3].tyre :: any).axle.side, 0.88, 1e-9, "in a new car")
 		assert(w)
-	end,
-	["the setup Tarmac tyres drives as the car without any setup"] = function()
-		local plain, s, w = W.new({ kmh = 40 }), session(4)
-		for _, world in { plain, w } do world:run(2, { throttle = 1, steer = 0.4 }) end
-		near((plain.body.cframe.Position - w.body.cframe.Position).Magnitude, 0, 1e-9, "m apart")
-		assert(s.setup.name == "Tarmac tyres")
 	end,
 	["Gravel tyres are BCC's: the grip of its box car's rear tyre, and rear wheel drive rears grip as the fronts"] = function()
 		local GravelTyre, Rwd = require("../src/Tyre/GravelTyre") :: any, require("../src/Tyre/GravelTyreRwd") :: any
@@ -148,24 +205,18 @@ return {
 		near(grip(GravelTyre, false), 2555, 5, "N")
 		near(grip(Rwd, false), grip(GravelTyre, true), 1e-6, "N")
 	end,
-	["Gravel + help: slides far, and comes back by itself"] = function()
-		local s, w = session(3)
-		assert(s.setup.name == "Gravel + help")
-		w:run(0.3, { throttle = 0.3, steer = 0 })
-		w:run(1.5, { throttle = 1, steer = 1 })
-		w:run(2, { throttle = 0.3, steer = 0 })
-		near(w:slip(), 0, 3, "deg left")
-	end,
 	["what the game puts on top (upgrades) stays on in every setup, and changes at once"] = function()
+		saved({ "one", {}, "two", { mass = 1500 } })
 		local w = W.new({ kmh = 40 })
 		local more = 1.5
 		local s = Tuning.new(w.car, 1, {}, function(settings) settings.grip *= more; settings.power *= more end)
 		near(w.car.settings.grip, 0.8 * 1.5, 1e-6, "grip of Tarmac drift, with the upgrade")
-		for i = 2, #Setups + 1 do Tuning.use(s, i) end
+		for i = 2, #Tuning.list() + 1 do Tuning.use(s, i) end
 		near(w.car.settings.grip, 0.8 * 1.5, 1e-6, "grip after all setups: not added twice")
 		assert(not Tuning.isChanged(s, row(s, "power")), "an upgrade is not a change of the driver's")
 		more = 2
 		Tuning.use(s, s.index)
 		near(w.car.settings.power, 147000 * 2, 1, "power after one more upgrade")
+		saved({})
 	end,
 }
