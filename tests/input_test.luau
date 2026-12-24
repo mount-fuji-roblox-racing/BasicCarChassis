@@ -15,13 +15,13 @@ end
 
 -- keys: what is held down. pad: where its sticks and triggers are, by name
 local function hands(): any
-	local Enum, h = anything(), { keys = {}, pad = {} } :: any
+	local Enum, h = anything(), { keys = {}, pad = {}, buttons = {} } :: any
 	local service: any = {
 		TouchEnabled = false, MouseEnabled = true, InputBegan = signal(), WindowFocusReleased = signal(), WindowFocused = signal(),
 		GetFocusedTextBox = function() return nil end,
 		IsKeyDown = function(_, key) for name in h.keys do if Enum.KeyCode[name] == key then return true end end return false end,
 		GetConnectedGamepads = function() return { "pad" } end,
-		IsGamepadButtonDown = function() return false end,
+		IsGamepadButtonDown = function(_, _, key) for name in h.buttons do if Enum.KeyCode[name] == key then return true end end return false end,
 		GetGamepadState = function()
 			local all = {}
 			for name, at in h.pad do table.insert(all, { KeyCode = Enum.KeyCode[name], Position = at }) end
@@ -49,6 +49,30 @@ return {
 		h = hands()
 		h.pad = { Thumbstick1 = Vector3.new(-0.525, 0, 0), ButtonR2 = Vector3.new(0, 0, 0.4) }
 		near(h.read().steer, -0.5, 1e-6, "stick"); near(h.read().throttle, 0.4, 1e-6, "trigger")
+	end,
+	["buttons of the player's own: clutch and handbrake swapped, gas on a button, nothing while the menu waits"] = function()
+		local h = hands()
+		h.pad = { ButtonR2 = Vector3.new(0, 0, 1) }
+		h.read() -- no longer parked, which holds the handbrake by itself
+		h.buttons.ButtonR1 = true
+		assert(h.read().handbrake and not h.read().clutch, "as we made it")
+		local keys = { throttle = "I", hand = "Space" }
+		h.Input.bind(keys, { hand = "ButtonL1", clutch = "ButtonR1", throttle = "ButtonA", brake = "ButtonL2", ["gear up"] = "ButtonR2" }, true)
+		assert(h.read().clutch and not h.read().handbrake, "swapped")
+		h.buttons = { ButtonL1 = true, ButtonA = true }
+		near(h.read().throttle, 1, 0, "the gas is a button")
+		assert(h.read().handbrake)
+		h.pad = { ButtonR2 = Vector3.new(0, 0, 1) }
+		h.buttons = {}
+		near(h.read().throttle, 0, 0, "the old trigger is no gas")
+		local up = 0
+		h.Input.on("gear up", function() up += 1 end)
+		h.press("ButtonR2"); h.press("ButtonY"); h.press("E")
+		assert(up == 1, "only the new one")
+		h.keys.I = true
+		near(h.read().throttle, 1, 0, "a key")
+		h.Input.catching = true
+		near(h.read().throttle, 0, 0, "that one is for the menu")
 	end,
 	["keys: faster, slower, not all the way"] = function()
 		local h = hands()

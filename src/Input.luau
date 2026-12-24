@@ -1,4 +1,4 @@
--- WHAT THE DRIVER PRESSES. To change a key or a button, change the list ACTIONS below, or keyboard(), mouse() and controller().
+-- WHAT THE DRIVER PRESSES. To change a key or a button, change the lists below. A game can let its players change them: Input.bind.
 --
 -- Every key and button of the car, for keyboard, mouse, controller and phone. All work at the same time.
 -- Held things (pedals, steering) go into read(). Presses (gears, lights) become a named action that anyone can listen to.
@@ -32,21 +32,42 @@ Input.feel = {
 
 -- ===== PRESSED ONCE: which key does what =====
 local KEY = Enum.KeyCode
-local ACTIONS: { [Enum.KeyCode]: string } = {
-	[KEY.E] = "gear up", [KEY.ButtonY] = "gear up",
-	[KEY.Q] = "gear down", [KEY.ButtonX] = "gear down",
-	[KEY.Y] = "gearbox", [KEY.DPadUp] = "gearbox",
-	[KEY.V] = "camera", [KEY.DPadLeft] = "camera",
-	[KEY.H] = "lights",
-	[KEY.F6] = "debug",
-	[KEY.N] = "mouse",
-	[KEY.T] = "restart", [KEY.DPadDown] = "restart",
-	[KEY.R] = "back on road", [KEY.DPadRight] = "back on road",
-	[KEY.P] = "practice pad",
-	[KEY.G] = "debug menu",
-	[KEY.B] = "next setup",
-	[KEY.Backspace] = "get out", [KEY.ButtonB] = "get out",
+local KEYBOARD: { [string]: string } = {
+	throttle = "W", brake = "S", left = "A", right = "D", hand = "Space", clutch = "LeftShift", ["look left"] = "Z", ["look right"] = "C",
+	["gear up"] = "E", ["gear down"] = "Q", gearbox = "Y", camera = "V", lights = "H", mouse = "N", restart = "T", ["back on road"] = "R", ["get out"] = "Backspace",
 }
+-- As in A-Chassis, but with the handbrake and the clutch the other way round (the owner's wish)
+local PAD: { [string]: string } = {
+	throttle = "ButtonR2", brake = "ButtonL2", hand = "ButtonR1", clutch = "ButtonL1",
+	["gear up"] = "ButtonY", ["gear down"] = "ButtonX", gearbox = "DPadUp", camera = "DPadLeft", restart = "DPadDown", ["back on road"] = "DPadRight", ["get out"] = "ButtonB",
+}
+local ALWAYS = { F6 = "debug", P = "practice pad", G = "debug menu", B = "next setup" } -- for testers
+local HELD = { throttle = true, brake = true, left = true, right = true, hand = true, clutch = true, ["look left"] = true, ["look right"] = true } -- the others are pressed once
+local actions: { [Enum.KeyCode]: string } = {}
+local keys: { [string]: Enum.KeyCode }, buttons: { [string]: Enum.KeyCode } = {}, {}
+Input.changed = false -- the player has keys of their own
+Input.catching = false -- the menu waits for a key to give it something to do: the car hears nothing
+
+-- keyboard, pad: the key for each thing, by name. "None", or not in it: there is none
+function Input.bind(keyboard: { [string]: string }, pad: { [string]: string }, changed: boolean?)
+	actions, keys, buttons, Input.changed = {}, {}, {}, changed == true
+	for name, action in ALWAYS do
+		actions[(KEY :: any)[name]] = action
+	end
+	for _, each in { { KEYBOARD, keyboard, keys }, { PAD, pad, buttons } } :: { any } do
+		for id in if each[1] == PAD then each[2] else each[1] do
+			local name = each[2][id]
+			if KEYBOARD[id] and name and name ~= "None" then
+				local code = (KEY :: any)[name]
+				each[3][id] = code
+				if not HELD[id] then
+					actions[code] = id
+				end
+			end
+		end
+	end
+end
+Input.bind(KEYBOARD, PAD)
 local LOOK_ZONE = 0.1 -- of the look stick's way, in the free camera
 local TWICE, TWICE_WITHIN = { ["back on road"] = true, restart = true }, 1 -- s, see Input.feel.twice
 local STILL = 0.3 -- m/s. Slower than this with no pedal down, it parks
@@ -115,8 +136,8 @@ function Input.start()
 	keySteer, away, parked = 0, false, true
 	touch = if UserInputService.TouchEnabled then Touch.start(Input.press) else nil
 	local function onPress(input: InputObject, taken: boolean)
-		local action = ACTIONS[input.KeyCode]
-		if action and not taken and not (action == "get out" and input.KeyCode ~= KEY.Backspace and pace > SLOW) then
+		local action = actions[input.KeyCode]
+		if action and not taken and not Input.catching and not (action == "get out" and input.KeyCode == buttons["get out"] and pace > SLOW) then
 			if Input.feel.twice and TWICE[action] and (askedFor ~= action or os.clock() - askedAt > TWICE_WITHIN) then
 				askedFor, askedAt = action, os.clock()
 				return
@@ -166,14 +187,19 @@ local function amount(on: boolean): number
 	return if on then 1 else 0
 end
 
+-- The key that does this now. On a controller: is that button down?
+local function down(id: string): boolean
+	return keys[id] ~= nil and held(keys[id])
+end
+
 local function keyboard(): Devices.Asked
 	return {
-		throttle = amount(held(KEY.W, KEY.Up)),
-		brake = amount(held(KEY.S, KEY.Down)),
+		throttle = amount(down("throttle") or held(KEY.Up)),
+		brake = amount(down("brake") or held(KEY.Down)),
 		steer = 0,
-		keys = amount(held(KEY.D, KEY.Right)) - amount(held(KEY.A, KEY.Left)),
-		handbrake = held(KEY.Space),
-		clutch = held(KEY.LeftShift),
+		keys = amount(down("right") or held(KEY.Right)) - amount(down("left") or held(KEY.Left)),
+		handbrake = down("hand"),
+		clutch = down("clutch"),
 	}
 end
 
@@ -186,8 +212,8 @@ local function mouse(): Devices.Asked
 		brake = amount(UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)),
 		steer = Devices.deadzone(across, Input.feel.mouseZone),
 		keys = 0,
-		handbrake = held(KEY.LeftShift, KEY.Space),
-		clutch = held(KEY.W),
+		handbrake = down("clutch") or down("hand"),
+		clutch = down("throttle"),
 	}
 end
 
@@ -201,19 +227,32 @@ end
 
 local function controller(pad: Enum.UserInputType): Devices.Asked
 	local at, feel = sticks(pad), Input.feel
-	return { -- as in A-Chassis, but with the handbrake and the clutch the other way round (the owner's wish)
-		throttle = Devices.stick((at[KEY.ButtonR2] or Vector3.zero).Z, feel.pedalZone, feel.pedalFull, 0),
-		brake = Devices.stick((at[KEY.ButtonL2] or Vector3.zero).Z, feel.pedalZone, feel.pedalFull, 0),
+	local function pressed(id: string): boolean
+		return buttons[id] ~= nil and UserInputService:IsGamepadButtonDown(pad, buttons[id])
+	end
+	local function pedal(id: string): number -- a trigger can be pressed halfway, a button can not
+		local code = buttons[id]
+		if code == KEY.ButtonR2 or code == KEY.ButtonL2 then
+			return Devices.stick((at[code] or Vector3.zero).Z, feel.pedalZone, feel.pedalFull, 0)
+		end
+		return amount(pressed(id))
+	end
+	return {
+		throttle = pedal("throttle"),
+		brake = pedal("brake"),
 		steer = Devices.stick((at[KEY.Thumbstick1] or Vector3.zero).X, feel.stickZone, feel.stickFull, feel.stickSoft),
 		keys = 0,
-		handbrake = UserInputService:IsGamepadButtonDown(pad, KEY.ButtonR1),
-		clutch = UserInputService:IsGamepadButtonDown(pad, KEY.ButtonL1),
+		handbrake = pressed("hand"),
+		clutch = pressed("clutch"),
 	}
 end
 
 -- ===== EVERY FRAME: all devices together =====
 local function devices(speed: number): { Devices.Asked }
 	local all = {}
+	if Input.catching then
+		return all
+	end
 	if not UserInputService:GetFocusedTextBox() then -- not typing in the chat
 		table.insert(all, if Input.mouse and UserInputService.MouseEnabled then mouse() else keyboard())
 	end
@@ -260,11 +299,11 @@ function Input.read(settings: Types.Settings, forwards: number, speed: number, d
 end
 
 -- ===== LOOKING AROUND =====
--- Where the driver looks: rad to the left. Z and C, or the right stick. Pressing that stick looks back
+-- Where the driver looks: rad to the left. Two keys (Z and C), or the right stick. Pressing that stick looks back
 function Input.look(): number
 	local look = 0
 	if not UserInputService:GetFocusedTextBox() then
-		look = Input.feel.lookKeys * (amount(held(KEY.Z)) - amount(held(KEY.C)))
+		look = Input.feel.lookKeys * (amount(down("look left")) - amount(down("look right")))
 	end
 	for _, pad in UserInputService:GetConnectedGamepads() do
 		local stick = sticks(pad)[KEY.Thumbstick2] or Vector3.zero

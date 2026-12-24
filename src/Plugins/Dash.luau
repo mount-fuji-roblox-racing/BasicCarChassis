@@ -138,7 +138,7 @@ local function dash(_root: BasePart)
 	end
 	local device = Gui.onDevice(function(device: Enum.PreferredInput)
 		touch = device == Enum.PreferredInput.Touch
-		keys.Text = if Input.blocked["debug menu"] then "" else KEYS[device] or "" -- words are for testers
+		keys.Text = if Input.blocked["debug menu"] then "" elseif Input.changed then "Your own keys: menu, SETTINGS, KEYS" else KEYS[device] or "" -- words are for testers
 		place()
 	end)
 	local unlay = Gui.onLayout(place)
