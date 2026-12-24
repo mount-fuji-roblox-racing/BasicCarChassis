@@ -120,7 +120,9 @@ export type WheelResult = {
 	steer: number, -- rad
 	camber: number, -- rad
 	spin: number, -- rad/s
-	slide: number, -- m/s
+	slide: number, -- m/s, the tread over the road: sideways, spinning and locked together
+	across: number, -- m/s, the sideways part of it
+	rolling: number, -- m/s, how fast the road goes by along the wheel
 	load: number, -- weight on it, 1 when parked, 0 in the air
 	grip: number, -- share in use, 0 to 1
 	weight: number, -- N on it
