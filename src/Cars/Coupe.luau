@@ -13,6 +13,7 @@ return {
 	tyre = "TarmacTyre",
 	grip = 1, -- times what the tyres give, all four
 	tailGrip = 1, -- times what the rear tyres give sideways. Lower: the tail slides sooner
+	rollGuard = 0.6, -- FEEL: keeps a car that slides fully sideways on its wheels. Only works when one side gets light. 0: it can roll over
 
 	front = {
 		springRate = 69000, -- higher: leans and dives less, jumps about more on bumps

@@ -1,0 +1,61 @@
+-- A car that slides fully sideways stays on its wheels, also the narrow ones and with all tyre upgrades (GameBrain's Upgrades:
+-- grip x 1.27, weight x 0.91). Before the roll guard they rolled over from 60 to 90 km/h.
+local W = require("./world")
+local Setups = require("../src/Setups") :: any
+local near = W.near
+
+local place: any = { Name = "CarSpecs" }
+function place.GetService() return place end
+function place.WaitForChild() return place end
+local extra = { game = place, modules = { CarSpecs = require("../src/CarSpecs") } }
+
+-- Measured on the models in Studio, 23 Dec 2026: track front and rear, wheelbase, radius, height of the middle. The three that tip most easily, and the start car
+local SIZES = { AE86 = { 1.418, 1.413, 2.4, 0.292, 0.7 }, EK9 = { 1.451, 1.448, 2.608, 0.286, 0.7 }, C718 = { 1.516, 1.509, 2.474, 0.336, 0.695 }, GT86 = { 1.507, 1.507, 2.572, 0.313, 0.7 } }
+
+local function sideways(id: string, kmh: number, angle: number, yaw: number, upgraded: boolean, guard: number?): (number, any)
+	local before = { W.TRACK, W.REAR_TRACK, W.WHEELBASE, W.RADIUS, W.MIDDLE }
+	W.TRACK, W.REAR_TRACK, W.WHEELBASE, W.RADIUS, W.MIDDLE = table.unpack(SIZES[id])
+	local w = W.new({ kmh = kmh, settings = load(`src/Cars/{id}`, extra), setup = Setups[1].changes, change = function(s)
+		s.rollGuard = guard or s.rollGuard
+		if upgraded then
+			s.grip *= 1.27
+			s.mass *= 0.91
+			s.inertia *= 0.91
+		end
+	end })
+	W.TRACK, W.REAR_TRACK, W.WHEELBASE, W.RADIUS, W.MIDDLE = table.unpack(before)
+	w:run(0.3, { throttle = 0.2, steer = 0 })
+	w.body.cframe *= CFrame.Angles(0, math.rad(angle), 0)
+	w.body.spin = Vector3.new(0, math.rad(yaw), 0)
+	local lean = 0
+	for _ = 1, 120 do
+		w:step({ throttle = 0, steer = 0 }, 60)
+		lean = math.max(lean, math.deg(math.acos(math.clamp(w.body.cframe.UpVector.Y, -1, 1))))
+	end
+	return lean, w
+end
+
+return {
+	["sideways at 60 to 150 km/h with every upgrade, no car leans more than 12 deg"] = function()
+		for id in SIZES do
+			for _, kmh in { 60, 90, 120, 150 } do
+				for _, at in { { 45, 120 }, { 90, 60 }, { -90, -60 } } do
+					local lean = sideways(id, kmh, at[1], at[2], true)
+					assert(lean < 12, `{id} leans {lean} deg from {kmh} km/h, at {at[1]} deg`)
+				end
+			end
+		end
+	end,
+	["without the guard it does roll over: that is what this is for"] = function()
+		assert(sideways("AE86", 120, 90, 60, true, 0) > 60)
+	end,
+	["in a hard bend on the start car the guard changes nothing"] = function()
+		local ends = {}
+		for i, guard in { 0, 0.6 } do
+			local w = W.new({ kmh = 80, setup = Setups[1].changes, change = function(s) s.rollGuard = guard end })
+			w:run(1.5, { throttle = 0.4, steer = 0.7 })
+			ends[i] = w.body.cframe.Position
+		end
+		near((ends[1] - ends[2]).Magnitude, 0, 0.05, "m apart")
+	end,
+}

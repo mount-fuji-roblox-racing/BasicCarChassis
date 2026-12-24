@@ -108,6 +108,7 @@ local SETTINGS: { { any } } = {
 
 	{ "mass", "BODY", "Weight", "", "kg", 1, 20, 300, 5000 },
 	{ "dragArea", "BODY", "Air drag", "more: lower top speed", "m2", 1, 0.05, 0, 5 },
+	{ "rollGuard", "BODY", "Roll guard", "keeps it on its wheels in a big slide. 0: it can roll over", "%", PERCENT, 10, 0, 100 },
 	{ "gravityShare", "BODY", "Gravity", "of Roblox's. Less: floats, and grips less", "%", PERCENT, 5, 10, 150 },
 	{ "wallGrace", "BODY", "Wall: free time", "leaning on a barrier costs nothing so long", "s", 1, 0.1, 0, 5 },
 	{ "wallDrag", "BODY", "Wall: slows by", "each second after that", "km/h", 3.6, 5, 0, 300 },

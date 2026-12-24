@@ -85,6 +85,7 @@ export type Settings = {
 	hillGravity: number, -- m/s2, along the road
 	grip: number, -- times what the tyres give, all four
 	tailGrip: number, -- times what the rear tyres give sideways
+	rollGuard: number, -- 0 to 1: how far up the tyres push sideways when the car is about to fall over
 	brakeSlip: number, -- the brakes aim for a wheel this share slower than the road
 }
 

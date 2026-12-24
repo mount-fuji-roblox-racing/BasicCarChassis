@@ -112,6 +112,30 @@ local function solveWheel(body: Body.Body, wheel: Wheel, grip: Grip?, demand: De
 	end
 end
 
+-- ===== NOT TIPPING OVER =====
+-- Tyres push at the road, and the car's middle is 0.7 m above it. So from about 1.1 g sideways a car falls over, and with
+-- better tyres a full slide goes well past that. A real tyre would let go; ours grips more the further sideways it is.
+-- So when the wheels on one side get light, the sideways push moves up from the road towards the car's middle: the car slides
+-- on and keeps its wheels down. The grip stays the same. In normal driving both sides carry enough, and this does nothing.
+-- Returns 0 to rollGuard
+local LIGHT = 0.15 -- of what a side carries when parked. Below this it starts. In ordinary hard driving it stays above
+
+function Solver.tipping(car: Car): number
+	local left, right, parked = 0, 0, 0
+	for _, wheel in car.wheels do
+		if wheel.outward < 0 then
+			left += wheel.load
+		else
+			right += wheel.load
+		end
+		parked += wheel.restLoad / 2
+	end
+	if left + right == 0 then
+		return 0 -- in the air, or not down yet: nothing to fall over
+	end
+	return car.settings.rollGuard * math.clamp(1 - math.min(left, right) / math.max(parked * LIGHT, 1), 0, 1)
+end
+
 -- ===== THE WHOLE CAR, ONE FRAME =====
 -- Force and torque of one wheel on the car, N and Nm, in the world's directions
 local function pushOnCar(body: Body.Body, wheel: Wheel, grip: Grip?): (Vector3, Vector3)
@@ -145,8 +169,9 @@ function Solver.solve(
 	-- Each slice: gravity, find the road, then improve the guess PASSES times, then add it all up
 	for _ = 1, slices do
 		body.velocity += body.cframe:VectorToObjectSpace(pull * body.slice)
+		local raised = Solver.tipping(car)
 		for _, wheel in car.wheels do
-			grips[wheel] = Wheel.findRoad(body, wheel, demands[wheel.name].steer, contacts[wheel.name])
+			grips[wheel] = Wheel.findRoad(body, wheel, demands[wheel.name].steer, contacts[wheel.name], raised)
 			hooks[wheel] = Hook.find(body, wheel, grips[wheel], contacts[wheel.name], car.settings)
 		end
 		for _, wheel in car.wheels do

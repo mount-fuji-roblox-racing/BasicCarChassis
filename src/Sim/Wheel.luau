@@ -59,7 +59,8 @@ end
 
 -- ===== TOUCHING THE ROAD =====
 -- Find the road under a wheel, and the three ways it can push the car there. nil in the air
-function Wheel.findRoad(body: Body.Body, wheel: Wheel, steer: number, contact: Types.Contact?): Grip?
+-- raised: 0 to 1, how far up from the road to the car's middle its sideways push works (Solver.tipping)
+function Wheel.findRoad(body: Body.Body, wheel: Wheel, steer: number, contact: Types.Contact?, raised: number?): Grip?
 	wheel.travel = -wheel.axle.droopTravel
 	local normal = if contact then body.cframe:VectorToObjectSpace(contact.normal) else Vector3.zero
 	if not contact or normal.Y < LEAST_UPRIGHT then
@@ -79,7 +80,8 @@ function Wheel.findRoad(body: Body.Body, wheel: Wheel, steer: number, contact: T
 	local arms = Geometry.at(wheel.arms, wheel.travel)
 	local position = centre + Vector3.new(wheel.outward * arms.sideShift, -distance, 0)
 	local right = Vector3.new(math.sin(steer), 0, -math.cos(steer)):Cross(normal).Unit
-	local along, across = Body.push(body, position, normal:Cross(right)), Body.push(body, position, right)
+	local pushedAt = position * Vector3.new(1, 1 - (raised or 0), 1)
+	local along, across = Body.push(body, position, normal:Cross(right)), Body.push(body, pushedAt, right)
 	local forwardLimit, sideLimit = askTyre(body, wheel, along, across, arms.camber, contact.material)
 	return {
 		up = Body.push(body, position, normal),
