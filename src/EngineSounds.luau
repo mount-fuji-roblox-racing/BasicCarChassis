@@ -28,6 +28,7 @@ local cars: { [string]: any } = {
 	AE86T = { idle = { 124824098861401, 947, 1.26 }, rev = { 83152142213401, 7742, 0.65 }, release = { 112467589761536, 6134, 0.5 } },
 }
 cars.A110 = cars.A4C -- the same recordings in its mod too
+cars.AE86K = cars.AE86 -- the same engine, a little tuned
 cars.FD3SK = cars.FD3S -- the same rotary engine
 
 return cars

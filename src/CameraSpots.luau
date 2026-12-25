@@ -26,5 +26,6 @@ return {
 	R35 = { Bonnet = Vector3.new(-1.39, 3.74, -4.71), Bumper = Vector3.new(-1.39, 1.12, -10.01), Inside = Vector3.new(0.00, 4.12, -0.50) },
 	GC8 = { Bonnet = Vector3.new(-1.29, 3.42, -4.47), Bumper = Vector3.new(-1.29, 1.04, -8.77), Inside = Vector3.new(0.00, 3.70, -0.51) },
 	AE86T = { Bonnet = Vector3.new(-1.26, 3.49, -3.41), Bumper = Vector3.new(-1.26, 1.34, -8.51), Inside = Vector3.new(0.00, 3.69, -0.35) },
+	AE86K = { Bonnet = Vector3.new(-1.26, 3.49, -3.41), Bumper = Vector3.new(-1.26, 1.34, -8.51), Inside = Vector3.new(0.00, 3.69, -0.35) },
 	FD3SK = { Bonnet = Vector3.new(-1.50, 3.52, -3.99), Bumper = Vector3.new(-1.50, 1.63, -9.29), Inside = Vector3.new(0.00, 3.80, -0.50) },
 } :: { [string]: { [string]: Vector3 } }

@@ -23,5 +23,6 @@ return {
 	R35 = { seat = Vector3.new(1.39, 0.43, 0.79), nose = -8.87, screen = -3.57, bonnet = 3.72, roof = 5.07, wheel = 4.14, wheelZ = -0.76 },
 	GC8 = { seat = Vector3.new(1.29, 0.51, 0.29), nose = -8.13, screen = -3.83, bonnet = 3.48, roof = 4.86, wheel = 3.87, wheelZ = -1.27 },
 	AE86T = { seat = Vector3.new(1.26, 0.21, 0.37), nose = -7.79, screen = -2.69, bonnet = 3.25, roof = 4.55, wheel = 3.58, wheelZ = -1.03 },
+	AE86K = { seat = Vector3.new(1.26, 0.21, 0.37), nose = -7.79, screen = -2.69, bonnet = 3.25, roof = 4.55, wheel = 3.58, wheelZ = -1.03 },
 	FD3SK = { seat = Vector3.new(1.50, -0.08, 1.08), nose = -7.86, screen = -2.56, bonnet = 2.99, roof = 4.24, wheel = 3.34, wheelZ = -0.47 },
 }
