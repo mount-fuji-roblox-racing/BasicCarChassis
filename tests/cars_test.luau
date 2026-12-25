@@ -81,7 +81,7 @@ return {
 				assert(not car.own or car.own.gutterHold == nil, `{name}: own would hide it`)
 			end
 		end
-		for _, name in { "AE86", "AE86T", "GT86", "GR86", "GC8" } do near(cars[name].gutterHold, 6, 0, name) end
+		for _, name in { "AE86", "AE86T", "AE86K", "GT86", "GR86", "GC8" } do near(cars[name].gutterHold, 6, 0, name) end
 		near(cars.GTR.gutterHold, 0.5, 0, "GTR")
 	end,
 }

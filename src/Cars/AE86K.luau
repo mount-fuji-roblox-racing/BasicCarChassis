@@ -10,6 +10,7 @@ return CarSpecs.make({
 	peakTorque = 153, -- Nm
 	fullTorqueRpm = 4800, idle = 950, redline = 7800,
 	gears = { 2.341, 1.607, 1.195, 1, 0.886 }, finalDrive = 4.778, shiftTime = 0.1,
+	gutter = "MASTER", -- the boss drives it, and he fights like Takumi
 	frontDrive = 0, -- share of the power that goes to the front wheels
 	dragArea = 0.83,
 })
