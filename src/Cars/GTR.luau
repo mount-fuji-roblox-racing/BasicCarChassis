@@ -12,4 +12,13 @@ return CarSpecs.make({
 	gears = { 3.08, 2.19, 1.63, 1.29, 1.03, 0.84, 0.69 }, finalDrive = 3.88, shiftTime = 0.05,
 	frontDrive = 0, -- share of the power that goes to the front wheels
 	dragArea = 0.87, -- so that it tops out near the real 318 km/h
+	-- FEEL: for a very powerful car. Tuned by the owner while driving, 24 Dec 2026. Goes over "Tarmac drift"
+	own = {
+		gutterHold = 0.5,
+		tyreNumbers = {
+			front = { grip = 0.76, side = 0.9, sideFast = 0.94, peak = 8, deep = 0.85, brakeLoss = 0.45 },
+			rear = { side = 1, peak = 4, deep = 1.9 },
+			shared = { lockedSide = 0.3 },
+		},
+	},
 })

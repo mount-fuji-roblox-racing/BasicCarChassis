@@ -10,12 +10,20 @@ function place.WaitForChild() return place end
 local extra = { game = place, modules = { CarSpecs = require("../src/CarSpecs") } }
 
 -- Measured on the models in Studio, 23 Dec 2026: track front and rear, wheelbase, radius, height of the middle. The three that tip most easily, and the start car
-local SIZES = { AE86 = { 1.418, 1.413, 2.4, 0.292, 0.7 }, EK9 = { 1.451, 1.448, 2.608, 0.286, 0.7 }, C718 = { 1.516, 1.509, 2.474, 0.336, 0.695 }, GT86 = { 1.507, 1.507, 2.572, 0.313, 0.7 } }
+local SIZES = { AE86 = { 1.418, 1.413, 2.4, 0.292, 0.7 }, EK9 = { 1.451, 1.448, 2.608, 0.286, 0.7 }, C718 = { 1.516, 1.509, 2.474, 0.336, 0.695 }, GT86 = { 1.507, 1.507, 2.572, 0.313, 0.7 },
+	GTR = { 1.693, 1.649, 2.677, 0.344, 0.7 } } -- has a setup of its own, with much more grip far sideways
 
 local function sideways(id: string, kmh: number, angle: number, yaw: number, upgraded: boolean, guard: number?): (number, any)
 	local before = { W.TRACK, W.REAR_TRACK, W.WHEELBASE, W.RADIUS, W.MIDDLE }
 	W.TRACK, W.REAR_TRACK, W.WHEELBASE, W.RADIUS, W.MIDDLE = table.unpack(SIZES[id])
-	local w = W.new({ kmh = kmh, settings = load(`src/Cars/{id}`, extra), setup = Setups[1].changes, change = function(s)
+	local settings = load(`src/Cars/{id}`, extra)
+	local w = W.new({ kmh = kmh, settings = settings, setup = Setups[1].changes, change = function(s)
+		for key, value in settings.own or {} do s[key] = value end
+		if settings.own then -- as Tuning does it: over the setup of all cars
+			s.tyreNumbers = table.clone(s.tyreNumbers)
+			s.tyreNumbers.rear = table.clone(s.tyreNumbers.rear)
+			s.tyreNumbers.rear.sideFast, s.tyreNumbers.rear.powerLoss = 1, 1
+		end
 		s.rollGuard = guard or s.rollGuard
 		if upgraded then
 			s.grip *= 1.27

@@ -15,6 +15,7 @@ export type Specs = {
 	power: number, peakTorque: number, fullTorqueRpm: number, idle: number, redline: number,
 	aspiration: string?, boostBar: number?, spoolRpm: number?,
 	gears: { number }, finalDrive: number, shiftTime: number, frontDrive: number, dragArea: number,
+	own: any?, -- what this car has different from "Tarmac drift", written like `changes` in Setups
 }
 
 -- load: how much heavier this axle is than the coupe's
@@ -39,6 +40,7 @@ function CarSpecs.make(specs: Specs): any
 	for _, key in { "power", "peakTorque", "fullTorqueRpm", "idle", "redline", "gears", "finalDrive", "shiftTime", "dragArea" } do
 		new[key] = (specs :: any)[key]
 	end
+	new.own = specs.own
 	new.aspiration = specs.aspiration or "None"
 	new.boostBar, new.spoolRpm = specs.boostBar or Coupe.boostBar, specs.spoolRpm or Coupe.spoolRpm
 	local bigger = specs.peakTorque / FLYWHEEL_LIKE

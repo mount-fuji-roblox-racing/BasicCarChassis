@@ -120,7 +120,7 @@ local SETTINGS: { { any } } = {
 	{ "hillGravity", "BODY", "Hill pull", "how hard hills pull. 9.81 is real", "m/s2", 1, 0.5, 0, 30 },
 }
 -- Not in the menu: inertia follows the weight, frontWeight only counts when the car is made, rear.driveShare is what the front leaves, and the tyre comes with the setup
-Tuning.WITHOUT_ROW = { inertia = true, frontWeight = true, tyre = true, tyreNumbers = true, ["rear.driveShare"] = true }
+Tuning.WITHOUT_ROW = { inertia = true, frontWeight = true, tyre = true, tyreNumbers = true, own = true, ["rear.driveShare"] = true }
 
 -- ===== THE TYRES' NUMBERS =====
 -- name, hint, step, least, most. `axle`: a front and a rear one. `shared`: all four
@@ -307,10 +307,14 @@ function Tuning.use(session: Session, index: number)
 	local values = session.setup.values
 	put(car.settings, session.base)
 	car.settings.tyreNumbers = nil -- of the last setup
+	-- Copies, or a car's own numbers would end up in the setup of all cars
 	if values then -- a saved one stands on the first
-		put(car.settings, Setups[1].changes)
+		put(car.settings, deepCopy(Setups[1].changes))
 	end
-	put(car.settings, session.setup.changes)
+	put(car.settings, deepCopy(session.setup.changes))
+	if session.base.own then -- this car's own numbers (Cars/GTR has them)
+		put(car.settings, deepCopy(session.base.own))
+	end
 	if session.over then
 		session.over(car.settings)
 	end

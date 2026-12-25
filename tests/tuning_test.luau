@@ -197,6 +197,33 @@ return {
 		near((made.car.wheels[3].tyre :: any).axle.side, 0.88, 1e-9, "in a new car")
 		assert(w)
 	end,
+	["a car's own setup is what the owner copied from the menu in it, in every setup, and no other car gets it"] = function()
+		local place: any = { Name = "CarSpecs" }
+		function place.GetService() return place end
+		function place.WaitForChild() return place end
+		local own = require("./load")("src/Cars/GTR", { game = place, modules = { CarSpecs = require("../src/CarSpecs") } }).own
+		saved({ "mine", { ["tyre.rear.peak"] = 5 } })
+		local s = session(1, nil, function() end)
+		local w = W.new({ kmh = 40, change = function(settings) settings.own = own end })
+		local amg = Tuning.new(w.car, 1, {})
+		local wanted = {
+			gutterHold = 50, grip = 80, ["tyre.front.grip"] = 0.76, ["tyre.rear.grip"] = 0.86, ["tyre.front.side"] = 0.9, ["tyre.rear.side"] = 1,
+			["tyre.front.sideFast"] = 0.94, ["tyre.rear.sideFast"] = 1, ["tyre.front.peak"] = 8, ["tyre.rear.peak"] = 4, ["tyre.front.deep"] = 0.85,
+			["tyre.rear.deep"] = 1.9, ["tyre.rear.powerLoss"] = 1, ["tyre.front.brakeLoss"] = 0.45, ["tyre.shared.lockedSide"] = 0.3,
+		}
+		for id, value in wanted do near(row(amg, id).read(amg.car), value, 1e-9, id) end
+		for _, each in amg.rows do assert(not Tuning.isChanged(amg, each), `{each.id}: its own setup is not a change of the driver's`) end
+		Tuning.use(amg, 2)
+		near(row(amg, "tyre.rear.peak").read(amg.car), 5, 1e-9, "a saved setup goes over it")
+		near(row(amg, "tyre.rear.deep").read(amg.car), 1.9, 1e-9, "and the rest stays")
+		for i = 1, 2 do
+			Tuning.use(s, i)
+			near(row(s, "tyre.rear.side").read(s.car), 0.88, 1e-9, "another car")
+			near(row(s, "tyre.front.grip").read(s.car), 0.86, 1e-9, "another car")
+			near(row(s, "gutterHold").read(s.car), 500, 1e-9, "another car")
+		end
+		saved({})
+	end,
 	["Gravel tyres are BCC's: the grip of its box car's rear tyre, and rear wheel drive rears grip as the fronts"] = function()
 		local GravelTyre, Rwd = require("../src/Tyre/GravelTyre") :: any, require("../src/Tyre/GravelTyreRwd") :: any
 		local function grip(tyre: any, isFront: boolean): number
