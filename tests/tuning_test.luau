@@ -207,7 +207,7 @@ return {
 		local w = W.new({ kmh = 40, change = function(settings) settings.own = own end })
 		local amg = Tuning.new(w.car, 1, {})
 		local wanted = {
-			gutterHold = 50, grip = 80, ["tyre.front.grip"] = 0.76, ["tyre.rear.grip"] = 0.86, ["tyre.front.side"] = 0.9, ["tyre.rear.side"] = 1,
+			grip = 80, ["tyre.front.grip"] = 0.76, ["tyre.rear.grip"] = 0.86, ["tyre.front.side"] = 0.9, ["tyre.rear.side"] = 1,
 			["tyre.front.sideFast"] = 0.94, ["tyre.rear.sideFast"] = 1, ["tyre.front.peak"] = 8, ["tyre.rear.peak"] = 4, ["tyre.front.deep"] = 0.85,
 			["tyre.rear.deep"] = 1.9, ["tyre.rear.powerLoss"] = 1, ["tyre.front.brakeLoss"] = 0.45, ["tyre.shared.lockedSide"] = 0.3,
 		}

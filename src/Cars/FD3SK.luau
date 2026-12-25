@@ -11,6 +11,7 @@ return CarSpecs.make({
 	fullTorqueRpm = 4500, idle = 900, redline = 8500,
 	aspiration = "Turbo", boostBar = 1, spoolRpm = 3600,
 	gears = { 3.483, 2.015, 1.391, 1, 0.719 }, finalDrive = 4.3, shiftTime = 0.1,
+	gutter = "SOME", -- Keisuke's car, the late one
 	frontDrive = 0, -- share of the power that goes to the front wheels
 	dragArea = 0.99, -- so that it tops out near 280 km/h
 })

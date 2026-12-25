@@ -11,6 +11,7 @@ return CarSpecs.make({
 	fullTorqueRpm = 3000, idle = 850, redline = 7000,
 	aspiration = "Turbo", boostBar = 1, spoolRpm = 2800,
 	gears = { 2.785, 1.95, 1.407, 1.031, 0.761 }, finalDrive = 5.358, shiftTime = 0.1,
+	gutter = "SOME", -- Kyoichi's car: a mountain racer, no gutter
 	frontDrive = 0.5, -- share of the power that goes to the front wheels
 	dragArea = 0.93, -- so that it tops out near the real 240 km/h
 })

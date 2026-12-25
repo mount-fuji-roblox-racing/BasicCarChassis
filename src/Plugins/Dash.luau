@@ -2,7 +2,7 @@
 -- the bottom. TWO DIALS: one for the revs with the gear in it, one for the speed. BAR: revs from left to right, with the gear and
 -- the speed under them. All turn red when it is time to shift.
 -- Where it stands, how big it is and which look it has: Gui.layout.
--- The keys of whatever you hold are above it while you stand still. A phone shows its own buttons, so no keys there.
+-- The testers' keys are in the corner while you stand still.
 local Types = require("../Types")
 local Gauge = require("../Gauge")
 local Gui = require("../Gui")
@@ -19,11 +19,7 @@ local PHONE = 214 -- px on a phone from the left to a gauge in the corner: right
 local STILL = 8 -- km/h: slower than this, the keys are shown
 local PIECES, ROUND = 36, 18 -- the ring of tyre around the dial: how many pieces, and px that it is wider than the dial
 local DIM = Color3.fromRGB(150, 157, 170)
-local KEYS = {
-	[Enum.PreferredInput.KeyboardAndMouse] = "W A S D drive | Space handbrake | V camera | N mouse steering\nY auto/manual | E Q gears | H lights | F6 numbers | G debug menu | B next setup | Backspace get out",
-	[Enum.PreferredInput.Gamepad] = "R2 go | L2 brake | R1 handbrake | L1 clutch | Y X gears | B get out\nD-pad: up auto/manual, left camera, right back on road, down restart",
-	[Enum.PreferredInput.Touch] = "",
-}
+local TESTS = "F6 numbers | G debug menu | B next setup" -- the testers' keys. What a player can press is in the game's own list
 
 local function dash(_root: BasePart)
 	local screen = Instance.new("ScreenGui")
@@ -138,7 +134,7 @@ local function dash(_root: BasePart)
 	end
 	local device = Gui.onDevice(function(device: Enum.PreferredInput)
 		touch = device == Enum.PreferredInput.Touch
-		keys.Text = if Input.blocked["debug menu"] then "" elseif Input.changed then "Your own keys: menu, SETTINGS, KEYS" else KEYS[device] or "" -- words are for testers
+		keys.Text = if Input.blocked["debug menu"] or device ~= Enum.PreferredInput.KeyboardAndMouse then "" else TESTS
 		place()
 	end)
 	local unlay = Gui.onLayout(place)

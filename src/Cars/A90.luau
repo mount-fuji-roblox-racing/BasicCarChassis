@@ -10,6 +10,7 @@ return CarSpecs.make({
 	fullTorqueRpm = 1800, idle = 700, redline = 7000,
 	aspiration = "Turbo", boostBar = 0.9, spoolRpm = 1900,
 	gears = { 5.25, 3.36, 2.172, 1.72, 1.316, 1, 0.822, 0.64 }, finalDrive = 3.154, shiftTime = 0.06,
+	gutter = "LITTLE", -- a machine of the MFG kind
 	frontDrive = 0, -- share of the power that goes to the front wheels
 	dragArea = 0.84, -- so that it tops out near the real 280 km/h
 })

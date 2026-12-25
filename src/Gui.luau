@@ -16,7 +16,7 @@ local Gui = {
 	mph = false, -- show speeds in mph instead of km/h
 	-- Where things stand on the screen. gauge: "CENTER" or "CORNER", low. look: "BAR", "DIAL" or "TWO DIALS". size: of the gauge, 1 is usual.
 	-- side: the corner of the game's round map, "LEFT" or "RIGHT". The gauge takes the other one. map: its size, 1 is usual. Change it with Gui.lay
-	layout = { gauge = "CENTER", look = "BAR", size = 1, side = "LEFT", map = 1 },
+	layout = { gauge = "CENTER", look = "TWO DIALS", size = 1, side = "LEFT", map = 1 },
 	-- What the car shows. smoke: of the tyres, 1 is usual. marks: the black lines; lasts: s that they stay. sparks: at a barrier
 	effects = { smoke = 1, marks = true, lasts = 14, sparks = true },
 }

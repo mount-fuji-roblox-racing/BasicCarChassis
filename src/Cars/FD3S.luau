@@ -10,6 +10,7 @@ return CarSpecs.make({
 	fullTorqueRpm = 3500, idle = 850, redline = 8000,
 	aspiration = "Turbo", boostBar = 0.75, spoolRpm = 3200,
 	gears = { 3.483, 2.015, 1.391, 1, 0.719 }, finalDrive = 4.3, shiftTime = 0.1,
+	gutter = "SOME", -- Keisuke's car: he saw the gutter in his first race, and never used it
 	frontDrive = 0, -- share of the power that goes to the front wheels
 	dragArea = 0.80, -- so that it tops out near the real 255 km/h
 })

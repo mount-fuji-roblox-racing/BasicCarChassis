@@ -9,6 +9,7 @@ return CarSpecs.make({
 	peakTorque = 216, -- 216 Nm
 	fullTorqueRpm = 4500, idle = 850, redline = 9000,
 	gears = { 3.815, 2.26, 1.64, 1.187, 1, 0.787 }, finalDrive = 4.777, shiftTime = 0.1,
+	gutter = "SOME", -- a mountain racer's car
 	frontDrive = 0, -- share of the power that goes to the front wheels
 	dragArea = 0.86, -- so that it tops out near the real 235 km/h
 })

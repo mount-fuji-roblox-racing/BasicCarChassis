@@ -47,6 +47,7 @@ return {
 		local CarSpecs = require("../src/CarSpecs") :: any
 		local function make(mass: number): any
 			return CarSpecs.make({
+				gutter = "SOME",
 				mass = mass, frontWeight = Coupe.frontWeight, length = 4.24, width = 1.775, tyreRadius = 0.3128, power = 147000, peakTorque = 205,
 				fullTorqueRpm = 6000, idle = 800, redline = 7400, gears = { 3, 2, 1 }, finalDrive = 4, shiftTime = 0.1, frontDrive = 0, dragArea = 0.6,
 			})
@@ -63,7 +64,7 @@ return {
 		local amg = cars.GTR.own
 		for _, name in { "C718", "EXS", "A4C", "A110" } do
 			local own = cars[name].own
-			local share = (own.gutterHold - 5) / (amg.gutterHold - 5)
+			local share = (own.tyreNumbers.rear.deep - 1.5) / (amg.tyreNumbers.rear.deep - 1.5)
 			assert(share > 0.1 and share < 0.4, `{name}: {share}`)
 			for part, numbers in usual do
 				for key, from in numbers do
@@ -72,5 +73,15 @@ return {
 				end
 			end
 		end
+	end,
+	["a gutter holds a car 600, 100 or 50 %, and the 86s best"] = function()
+		for name, car in cars do
+			if name ~= "Coupe" then
+				assert(car.gutterHold == 6 or car.gutterHold == 1 or car.gutterHold == 0.5, `{name}: {car.gutterHold}`)
+				assert(not car.own or car.own.gutterHold == nil, `{name}: own would hide it`)
+			end
+		end
+		for _, name in { "AE86", "AE86T", "GT86", "GR86", "GC8" } do near(cars[name].gutterHold, 6, 0, name) end
+		near(cars.GTR.gutterHold, 0.5, 0, "GTR")
 	end,
 }

@@ -10,11 +10,17 @@ local COUPE_RADIUS = 0.3128 -- m, its tyres
 local HEIGHT = 1.06 -- m, of the solid box that stands for the car. The same for all: it keeps the centre of mass 0.7 m up
 local FLYWHEEL_LIKE = 205 -- Nm, the torque that the coupe's flywheel belongs to
 
+-- How hard a gutter's wall holds this car, times a wheel's parked weight. Three steps and nothing between (owner's rule), after who drives
+-- the car in Initial D and MF Ghost. MASTER: the 86s, and the Impreza of the man who taught Takumi. SOME: the other mountain racers of
+-- Initial D. LITTLE: the modern machines, which live on grip and power
+CarSpecs.GUTTER = { MASTER = 6, SOME = 1, LITTLE = 0.5 }
+
 export type Specs = {
 	mass: number, frontWeight: number, length: number, width: number, tyreRadius: number,
 	power: number, peakTorque: number, fullTorqueRpm: number, idle: number, redline: number,
 	aspiration: string?, boostBar: number?, spoolRpm: number?,
 	gears: { number }, finalDrive: number, shiftTime: number, frontDrive: number, dragArea: number,
+	gutter: string, -- a key of GUTTER
 	own: any?, -- what this car has different from "Tarmac drift", written like `changes` in Setups
 }
 
@@ -40,6 +46,7 @@ function CarSpecs.make(specs: Specs): any
 	for _, key in { "power", "peakTorque", "fullTorqueRpm", "idle", "redline", "gears", "finalDrive", "shiftTime", "dragArea" } do
 		new[key] = (specs :: any)[key]
 	end
+	new.gutterHold = assert(CarSpecs.GUTTER[specs.gutter], "how well does it take a gutter? MASTER, SOME or LITTLE")
 	new.own = specs.own
 	new.aspiration = specs.aspiration or "None"
 	new.boostBar, new.spoolRpm = specs.boostBar or Coupe.boostBar, specs.spoolRpm or Coupe.spoolRpm

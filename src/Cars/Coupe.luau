@@ -67,7 +67,7 @@ return {
 	clutchBite = 1.5, -- times the engine's torque that the clutch can carry while it slips
 	flywheel = 0.12, -- kg m2. Higher: a stronger kick when you let go of the clutch
 	dragArea = 0.72, -- m2. More than the real car's air drag, because nothing else here slows a rolling car: it tops out at the real 226 km/h
-	gutterHold = 5, -- FEEL: of a wheel's parked weight, how hard a gutter's wall can hold it. More: faster in gutters
+	gutterHold = 5, -- each real car has its own instead: `gutter` in its file, see CarSpecs. FEEL: of a wheel's parked weight, how hard a gutter's wall can hold it. More: faster in gutters
 	gutterCatch = 0, -- FEEL: how hard a gutter pulls the inside wheels in when they are near. 0: you hit it yourself
 	gutterLeave = 0.2, -- FEEL: steer this far away from a gutter (of full steering) and it lets go, or does not take you. 1: never
 	gutterReach = 0, -- m between tyre and gutter where the pull starts. 0: the tyre has to touch it. More could be a power-up

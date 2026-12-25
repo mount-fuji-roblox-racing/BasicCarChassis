@@ -8,6 +8,8 @@ The driving part of Midnight Touge Racing (MTR), and of RIJ (Racing in Japan) la
 |---|---|
 | how all cars drive: springs, brakes, steering | `src/Cars/Coupe` (based on the Toyota GT86). The other cars are scaled from it |
 | one car: weight, size, power, gears, driven wheels | its file in `src/Cars` |
+| how well a car takes a gutter: 600, 100 or 50 % | `gutter` in its file; what the three mean: `GUTTER` in `src/CarSpecs` |
+| traction control | `tame` in `src/Sim/Car`. The game sets `car.traction`, 0 to 1 |
 | how a car is scaled from the coupe | `src/CarSpecs` |
 | how it slides | `src/Tyre/TarmacTyre`, with the numbers of "Tarmac drift" in `src/Setups` over it |
 | keys and buttons | `src/Input`, the list ACTIONS |

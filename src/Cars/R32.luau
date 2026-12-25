@@ -11,6 +11,7 @@ return CarSpecs.make({
 	fullTorqueRpm = 3600, idle = 900, redline = 8000,
 	aspiration = "Turbo", boostBar = 0.7, spoolRpm = 3400,
 	gears = { 3.214, 1.925, 1.302, 1, 0.752 }, finalDrive = 4.111, shiftTime = 0.1,
+	gutter = "SOME", -- Nakazato's car: he knew the gutter when he saw it
 	frontDrive = 0.2, -- share of the power that goes to the front wheels
 	dragArea = 0.85, -- so that it tops out near the real 250 km/h
 })

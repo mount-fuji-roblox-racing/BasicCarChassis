@@ -10,6 +10,7 @@ return CarSpecs.make({
 	fullTorqueRpm = 2600, idle = 800, redline = 7000,
 	aspiration = "Turbo", boostBar = 1.6, spoolRpm = 2600,
 	gears = { 3.625, 2.115, 1.529, 1.125, 0.911, 0.734 }, finalDrive = 3.842, shiftTime = 0.1,
+	gutter = "SOME", -- stands for Sakai's Integra in Initial D
 	frontDrive = 1, -- share of the power that goes to the front wheels
 	dragArea = 0.78, -- so that it tops out near the real 270 km/h
 })

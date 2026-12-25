@@ -11,6 +11,7 @@ return CarSpecs.make({
 	fullTorqueRpm = 4000, idle = 850, redline = 8000,
 	aspiration = "Turbo", boostBar = 1.1, spoolRpm = 3300,
 	gears = { 3.166, 1.882, 1.296, 0.972, 0.738 }, finalDrive = 4.444, shiftTime = 0.1,
+	gutter = "MASTER", -- Bunta's car: he showed Takumi the gutter
 	frontDrive = 0.35, -- share of the power that goes to the front wheels
 	dragArea = 0.96, -- so that it tops out near the real 240 km/h
 })

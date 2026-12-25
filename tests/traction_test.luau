@@ -1,0 +1,91 @@
+-- Traction control: somebody who holds the gas and the steering down does not spin, in any car. A pull on the handbrake still drifts.
+local fs = require("@lune/fs")
+local W = require("./world")
+local Setups = require("../src/Setups") :: any
+local near = W.near
+
+local place: any = { Name = "CarSpecs" }
+function place.GetService() return place end
+function place.WaitForChild() return place end
+local extra = { game = place, modules = { CarSpecs = require("../src/CarSpecs") } }
+local cars: { [string]: any } = {}
+for _, file in fs.readDir("src/Cars") do
+	local name = string.gsub(file, "%.luau$", "")
+	cars[name] = load(`src/Cars/{name}`, extra)
+end
+
+local function make(id: string, kmh: number, traction: number): any
+	local own = cars[id].own
+	local w = W.new({ kmh = kmh, settings = cars[id], setup = Setups[1].changes, change = function(s)
+		local all: any = { front = {}, rear = {}, shared = {} } -- as Tuning puts them over each other
+		for _, from in { Setups[1].changes.tyreNumbers, if own then own.tyreNumbers else {} } do
+			for part, list in from do
+				for key, value in list do all[part][key] = value end
+			end
+		end
+		s.tyreNumbers = all
+	end })
+	w.car.traction = traction
+	return w
+end
+-- Gas and steering flat for 3 s. Most slide, deg
+local function flat(id: string, kmh: number, traction: number): number
+	local w, most = make(id, kmh, traction), 0
+	w:run(0.3, { throttle = 0.3, steer = 0 })
+	for i = 1, 180 do
+		w:step({ throttle = 1, brake = 0, steer = math.min(i / 12, 1), handbrake = false }, 60)
+		most = math.max(most, math.abs(w:slip()))
+	end
+	return most
+end
+local function launch(id: string, traction: number): number
+	local w, time = make(id, 0, traction), 0
+	while w.body.velocity.Magnitude < 100 / 3.6 and time < 20 do
+		w:step({ throttle = 1, brake = 0, steer = 0, handbrake = false }, 60)
+		time += 1 / 60
+	end
+	return time
+end
+
+return {
+	["gas and steering held down at 40 to 100 km/h: no car spins"] = function()
+		for id in cars do
+			for _, kmh in { 40, 60, 80, 100 } do
+				local most = flat(id, kmh, 1)
+				assert(most < 30, `{id} slides {most} deg from {kmh} km/h`)
+			end
+		end
+		assert(flat("GTR", 40, 0) > 60 and flat("A90", 80, 0) > 60, "without it they do: that is what this is for")
+	end,
+	["on a straight it costs nothing"] = function()
+		for id in cars do
+			local with, without = launch(id, 1), launch(id, 0)
+			assert(with < without + 0.1, `{id}: {with} s to 100 km/h, {without} s without`)
+		end
+	end,
+	["front wheel drive turns as before"] = function()
+		near(flat("DE5", 60, 1), flat("DE5", 60, 0), 1, "deg")
+	end,
+	["the handbrake still starts a drift, and the gas holds it"] = function()
+		for _, id in { "GT86", "AE86", "FD3S" } do
+			local ends = {}
+			for i, traction in { 0, 1 } do
+				local w = make(id, 70, traction)
+				w:run(0.25, { throttle = 0.5, steer = 1, handbrake = true }) -- a short tap
+				for _ = 1, 30 do
+					w:step({ throttle = 1, brake = 0, steer = 0.6, handbrake = false }, 60)
+				end
+				assert(math.abs(w:slip()) > 10, `{id}: {w:slip()} deg`)
+				ends[i] = w:slip()
+			end
+			near(ends[1], ends[2], 0.5, `{id}: deg, with and without`)
+		end
+	end,
+	["and once the car is straight, it is there again"] = function()
+		local w = make("GT86", 70, 1)
+		w:run(0.25, { throttle = 0.5, steer = 0.2, handbrake = true })
+		assert(w.car.playing > 0)
+		w:run(2, { throttle = 0.3, steer = 0 })
+		near(w.car.playing, 0, 0, "s")
+	end,
+}

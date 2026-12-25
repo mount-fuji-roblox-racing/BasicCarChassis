@@ -22,8 +22,9 @@ local TOWARDS = 0.1 -- of full steering
 -- swing: rad/s, the car's rotation as its front wheels have felt it so far
 -- sliding: rad between where it points and where it goes, right is positive, eased the same way
 -- leaving: s until a gutter may take it again
+-- traction: 0 to 1, how much the traction control helps. For the game to set, the player chooses it. playing: s that it still lets the driver slide
 -- tread: times the grip of all four, for the game to change while driving: worn tyres, or a boost
-export type Car = Solver.Car & { swing: number, sliding: number, engine: Engine.Engine, lowered: number, leaving: number, tread: number }
+export type Car = Solver.Car & { swing: number, sliding: number, engine: Engine.Engine, lowered: number, leaving: number, tread: number, traction: number, playing: number }
 
 local function isFront(name: Types.WheelName): boolean
 	return name == "FL" or name == "FR"
@@ -71,7 +72,7 @@ function Car.new(settings: Types.Settings, model: Types.ModelData, tyre: Types.T
 	end
 	local fl, fr, rl, rr = wheel("FL", -1), wheel("FR", 1), wheel("RL", -1), wheel("RR", 1)
 	fl.other, fr.other, rl.other, rr.other = fr, fl, rr, rl
-	local car = { settings = settings, wheels = { fl, fr, rl, rr }, swing = 0, sliding = 0, engine = Engine.new(settings), lowered = 0, leaving = 0, tread = 1 }
+	local car = { settings = settings, wheels = { fl, fr, rl, rr }, swing = 0, sliding = 0, engine = Engine.new(settings), lowered = 0, leaving = 0, tread = 1, traction = 0, playing = 0 }
 	Car.lower(car)
 	return car
 end
@@ -100,7 +101,7 @@ function Car.reset(car: Car)
 		wheel.ignores, wheel.alone, wheel.rode, wheel.away = 0, 0, 0, 0
 	end
 	car.swing, car.sliding, car.engine = 0, 0, Engine.new(car.settings)
-	car.leaving = 0
+	car.leaving, car.playing = 0, 0
 end
 
 -- ===== HILLS =====
@@ -123,6 +124,49 @@ function Car.hillRelief(car: Car, gravity: number, contacts: Types.Contacts): Ve
 	local normal = normals.Unit
 	local alongRoad = Vector3.new(0, -1, 0) + normal * normal.Y -- downhill, as long as the hill is steep
 	return -alongRoad * math.max(gravity - car.settings.hillGravity, 0) * onRoad / 4
+end
+
+-- ===== TRACTION CONTROL =====
+-- A driven tyre that pulls with all it has, has nothing left to hold the car sideways (TarmacTyre, powerLoss). With a strong engine
+-- and a foot that is flat on the gas, that is a spin in every bend. This takes engine away until the tyres can do both: the more
+-- the driver steers or the car slides, the more is kept for sideways. On a straight it only stops wheelspin, and that is quicker.
+-- A pull on the handbrake says "I want to slide": then it keeps out of it until the car is straight again.
+local STRAIGHT = 0.95 -- of the grip that may go forwards with the wheels straight
+local BEND = 0.65 -- of that is kept back at full steering
+local CAUGHT = math.rad(4) -- a slide from here takes more away
+local LOST = math.rad(14) -- from here on there is almost nothing left
+local LEAST = 0.12
+local DONE = math.rad(5) -- a slide on purpose is over below this,
+local BUILDS = 0.7 -- s after the handbrake at the earliest: a short tap needs a moment to become a slide
+-- Returns the share of the engine that is let through. drive: Nm, of all driven wheels
+function Car.tame(car: Car, drive: number, inputs: Types.Inputs, forwards: number, dt: number): number
+	local slide = math.abs(car.sliding)
+	if inputs.handbrake then
+		car.playing = BUILDS
+	elseif slide < DONE or car.playing == 0 then
+		car.playing = math.max(car.playing - dt, 0)
+	end
+	if car.traction == 0 or car.playing > 0 or drive * car.engine.gear <= 0 or forwards < -1 then
+		return 1
+	end
+	local most = { front = 0, rear = 0 }
+	for _, wheel in car.wheels do
+		if wheel.axle.driveShare > 0 then
+			local rubber = (wheel.tyre :: any).axle.grip or 1
+			local can = rubber * wheel.grip * math.max(wheel.load, wheel.restLoad * 0.3) * wheel.model.radius
+			local keep = if isFront(wheel.name) then 0 else 1 -- only the rear loses the car. Pulling front wheels lose nothing sideways
+			local share = STRAIGHT * (1 - BEND * math.abs(inputs.steer) * keep)
+			share *= 1 - math.clamp((slide - CAUGHT) / (LOST - CAUGHT), 0, 1) * keep
+			local axle = if isFront(wheel.name) then "front" else "rear"
+			most[axle] += can * math.max(share, LEAST) / wheel.axle.driveShare
+		end
+	end
+	-- With four driven wheels the axle that can take less decides, because the split between them is fixed
+	local least = math.huge
+	for _, torque in most do
+		least = if torque > 0 then math.min(least, torque) else least
+	end
+	return 1 - car.traction * (1 - math.min(least / math.abs(drive), 1))
 end
 
 -- ===== GETTING OUT OF A GUTTER =====
@@ -172,12 +216,17 @@ function Car.step(
 	end
 	local drive = Engine.step(car.engine, settings, inputs, forwards, spin, car.wheels[1].model.radius, dt)
 
+	for _, wheel in car.wheels do
+		wheel.grip = settings.grip * car.tread
+	end
+	drive *= Car.tame(car, drive, inputs, forwards, dt)
+
 	-- 3. Tell each wheel what is asked of it: steer this far, drive this hard, brake this hard
 	local front, rear = math.abs(car.wheels[1].model.centre.Z), math.abs(car.wheels[3].model.centre.Z)
 	local demands = {}
 	for _, wheel in car.wheels do
 		local axle, atFront = wheel.axle, isFront(wheel.name)
-		wheel.grip, wheel.sideGrip = settings.grip * car.tread, if atFront then 1 else settings.tailGrip
+		wheel.sideGrip = if atFront then 1 else settings.tailGrip
 		-- Weight on this wheel when parked. The axle nearer the centre of mass carries more
 		wheel.restLoad = settings.mass * body.gravity / 2 * (if atFront then rear else front) / (front + rear)
 		demands[wheel.name] = {

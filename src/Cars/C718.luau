@@ -10,12 +10,12 @@ return CarSpecs.make({
 	fullTorqueRpm = 1900, idle = 800, redline = 7500,
 	aspiration = "Turbo", boostBar = 1.3, spoolRpm = 2100,
 	gears = { 3.31, 1.95, 1.41, 1.13, 0.95, 0.81 }, finalDrive = 3.89, shiftTime = 0.1,
+	gutter = "LITTLE", -- Beckenbauer's car: racing school, not gutters
 	frontDrive = 0, -- share of the power that goes to the front wheels
 	dragArea = 0.71, -- so that it tops out near the real 290 km/h
 	-- FEEL: 29 % of the way from "Tarmac drift" to the AMG's own setup (Cars/GTR). That is half of how much harder than the GT86 it
 	-- pulls, against the AMG (GameBrain's Config.PULL): the owner wanted it far weaker here. Change the AMG's, and these need it too
 	own = {
-		gutterHold = 3.7,
 		tyreNumbers = {
 			front = { grip = 0.831, side = 0.971, sideFast = 0.983, peak = 7.29, deep = 0.921, brakeLoss = 0.4 },
 			rear = { side = 0.915, peak = 5.42, deep = 1.616 },

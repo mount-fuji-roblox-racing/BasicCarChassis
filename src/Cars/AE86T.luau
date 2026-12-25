@@ -10,6 +10,7 @@ return CarSpecs.make({
 	peakTorque = 171, -- 171 Nm
 	fullTorqueRpm = 7000, idle = 1000, redline = 11000,
 	gears = { 3.587, 2.022, 1.384, 1, 0.861 }, finalDrive = 5.1, shiftTime = 0.08,
+	gutter = "MASTER", -- Takumi's car, with the racing engine
 	frontDrive = 0, -- share of the power that goes to the front wheels
 	dragArea = 0.85, -- so that it tops out near 230 km/h
 })

@@ -11,6 +11,7 @@ return CarSpecs.make({
 	fullTorqueRpm = 3000, idle = 850, redline = 7500,
 	aspiration = "Turbo", boostBar = 1.2, spoolRpm = 3000,
 	gears = { 2.785, 1.95, 1.407, 1.031, 0.761 }, finalDrive = 4.529, shiftTime = 0.1,
+	gutter = "SOME", -- Seiji's car: a mountain racer, no gutter
 	frontDrive = 0.5, -- share of the power that goes to the front wheels
 	dragArea = 0.91, -- so that it tops out near the real 245 km/h
 })
