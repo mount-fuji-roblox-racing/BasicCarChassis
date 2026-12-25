@@ -2,6 +2,7 @@
 -- Measured from the surface of the models, because no two bonnets and roofs are as high:
 -- Bonnet: 0.45 above the highest point of the bonnet, just before the windscreen. Bumper: 0.35 before the foremost point, 1.55 above
 -- the road. Inside: the driver's eyes, 0.65 under the roof, 1.05 behind the steering wheel: any higher or further back and the roof fills the picture.
+-- In the R35 they are 0.52 under the roof: its steering wheel is high.
 -- A new or changed model needs a new line. Its shape is in tests/shapes too, and the tests say when the two do not fit.
 return {
 	A110 = { Bonnet = Vector3.new(1.24, 3.77, -4.82), Bumper = Vector3.new(1.24, 1.68, -9.32), Inside = Vector3.new(0.00, 3.99, -0.53) },
@@ -20,4 +21,9 @@ return {
 	R32 = { Bonnet = Vector3.new(-1.44, 3.52, -4.15), Bumper = Vector3.new(-1.44, 1.14, -9.55), Inside = Vector3.new(0.00, 3.82, -0.50) },
 	RX8 = { Bonnet = Vector3.new(-1.37, 3.29, -4.01), Bumper = Vector3.new(-1.37, 1.18, -8.81), Inside = Vector3.new(0.00, 3.58, -0.51) },
 	VB = { Bonnet = Vector3.new(-1.39, 3.32, -4.41), Bumper = Vector3.new(-1.39, 0.74, -9.01), Inside = Vector3.new(0.00, 3.58, -0.52) },
+	EVO3 = { Bonnet = Vector3.new(-1.19, 3.27, -4.18), Bumper = Vector3.new(-1.19, 1.04, -8.38), Inside = Vector3.new(0.00, 3.74, -0.51) },
+	EVO4 = { Bonnet = Vector3.new(-1.27, 3.34, -4.19), Bumper = Vector3.new(-1.27, 0.97, -8.69), Inside = Vector3.new(0.00, 3.83, -0.51) },
+	R35 = { Bonnet = Vector3.new(-1.39, 3.74, -4.71), Bumper = Vector3.new(-1.39, 1.12, -10.01), Inside = Vector3.new(0.00, 4.12, -0.50) },
+	GC8 = { Bonnet = Vector3.new(-1.29, 3.42, -4.47), Bumper = Vector3.new(-1.29, 1.04, -8.77), Inside = Vector3.new(0.00, 3.70, -0.51) },
+	AE86T = { Bonnet = Vector3.new(-1.26, 3.49, -3.41), Bumper = Vector3.new(-1.26, 1.34, -8.51), Inside = Vector3.new(0.00, 3.69, -0.35) },
 } :: { [string]: { [string]: Vector3 } }

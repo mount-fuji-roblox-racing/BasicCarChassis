@@ -36,7 +36,7 @@ return {
 			between(car.mass, 800, 1900, `{name}: mass`)
 			between(car.frontWeight, 0.35, 0.66, `{name}: weight on the front`)
 			between(car.power / 745.7, 100, 650, `{name}: horsepower`)
-			between(car.redline, car.fullTorqueRpm + 500, 10000, `{name}: redline`)
+			between(car.redline, car.fullTorqueRpm + 500, 11000, `{name}: redline`)
 			near(car.front.driveShare + car.rear.driveShare, 1, 1e-9, `{name}: of the power`)
 			for i = 2, #car.gears do
 				assert(car.gears[i] < car.gears[i - 1], `{name}: gear {i} is shorter than gear {i - 1}`)

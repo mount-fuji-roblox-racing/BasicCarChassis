@@ -1,4 +1,4 @@
--- THE SHAPE OF EACH CAR, as measured in Studio from the surfaces of its model on 23 December 2026. Studs; the road is y = 0, forwards is -z.
+-- THE SHAPE OF EACH CAR, as measured in Studio from the surfaces of its model on 23 December 2026 (the last five from their files, 25 December). Studs; the road is y = 0, forwards is -z.
 -- seat: the middle of DriveSeat. nose: the foremost point. screen: where the windscreen begins. bonnet: its highest point.
 -- roof: how high the roof is inside, over the driver. wheel: the top of the steering wheel. wheelZ: its middle
 return {
@@ -18,4 +18,9 @@ return {
 	R32 = { seat = Vector3.new(1.44, 0.41, 0.61), nose = -8.59, screen = -3.19, bonnet = 3.48, roof = 4.80, wheel = 3.91, wheelZ = -0.94 },
 	RX8 = { seat = Vector3.new(1.37, 0.37, 0.35), nose = -8.11, screen = -3.31, bonnet = 3.21, roof = 4.60, wheel = 3.54, wheelZ = -1.21 },
 	VB = { seat = Vector3.new(1.39, 0.81, -0.18), nose = -8.84, screen = -4.24, bonnet = 3.68, roof = 5.04, wheel = 3.96, wheelZ = -1.75 },
+	EVO3 = { seat = Vector3.new(1.19, 0.51, 0.21), nose = -7.82, screen = -3.62, bonnet = 3.33, roof = 4.90, wheel = 3.68, wheelZ = -1.35 },
+	EVO4 = { seat = Vector3.new(1.27, 0.58, 0.33), nose = -8.01, screen = -3.51, bonnet = 3.47, roof = 5.06, wheel = 3.91, wheelZ = -1.23 },
+	R35 = { seat = Vector3.new(1.39, 0.43, 0.79), nose = -8.87, screen = -3.57, bonnet = 3.72, roof = 5.07, wheel = 4.14, wheelZ = -0.76 },
+	GC8 = { seat = Vector3.new(1.29, 0.51, 0.29), nose = -8.13, screen = -3.83, bonnet = 3.48, roof = 4.86, wheel = 3.87, wheelZ = -1.27 },
+	AE86T = { seat = Vector3.new(1.26, 0.21, 0.37), nose = -7.79, screen = -2.69, bonnet = 3.25, roof = 4.55, wheel = 3.58, wheelZ = -1.03 },
 }
