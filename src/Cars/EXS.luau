@@ -13,4 +13,14 @@ return CarSpecs.make({
 	gears = { 3.538, 1.913, 1.407, 1.091, 0.831, 0.738 }, finalDrive = 3.777, shiftTime = 0.1,
 	frontDrive = 0, -- share of the power that goes to the front wheels
 	dragArea = 0.81, -- so that it tops out near the real 274 km/h
+	-- FEEL: 35 % of the way from "Tarmac drift" to the AMG's own setup (Cars/GTR). That is half of how much harder than the GT86 it
+	-- pulls, against the AMG (GameBrain's Config.PULL): the owner wanted it far weaker here. Change the AMG's, and these need it too
+	own = {
+		gutterHold = 3.42,
+		tyreNumbers = {
+			front = { grip = 0.825, side = 0.965, sideFast = 0.979, peak = 7.35, deep = 0.915, brakeLoss = 0.405 },
+			rear = { side = 0.922, peak = 5.3, deep = 1.64 },
+			shared = { lockedSide = 0.463 },
+		},
+	},
 })

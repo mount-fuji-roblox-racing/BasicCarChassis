@@ -55,4 +55,22 @@ return {
 		near(make(Coupe.mass * 1.5).rear.springRate, Coupe.rear.springRate * 1.5, 1e-6, "N/m")
 		near(make(Coupe.mass * 1.5).front.brakeTorque, Coupe.front.brakeTorque * 1.5, 1e-6, "Nm")
 	end,
+	["the other European cars have the AMG's setup, each number the same share of the way from the usual one, and at most 40 %"] = function()
+		local usual = {
+			front = { grip = 0.86, side = 1, sideFast = 1, peak = 7, deep = 0.95, brakeLoss = 0.38 },
+			rear = { side = 0.88, peak = 6, deep = 1.5 }, shared = { lockedSide = 0.55 },
+		}
+		local amg = cars.GTR.own
+		for _, name in { "C718", "EXS", "A4C", "A110" } do
+			local own = cars[name].own
+			local share = (own.gutterHold - 5) / (amg.gutterHold - 5)
+			assert(share > 0.1 and share < 0.4, `{name}: {share}`)
+			for part, numbers in usual do
+				for key, from in numbers do
+					local to = amg.tyreNumbers[part][key]
+					near(own.tyreNumbers[part][key], from + (to - from) * share, 0.006, `{name}: {part}.{key}`)
+				end
+			end
+		end
+	end,
 }
