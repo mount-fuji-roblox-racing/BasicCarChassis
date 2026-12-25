@@ -2,7 +2,7 @@
 -- Measured from the surface of the models, because no two bonnets and roofs are as high:
 -- Bonnet: 0.45 above the highest point of the bonnet, just before the windscreen. Bumper: 0.35 before the foremost point, 1.55 above
 -- the road. Inside: the driver's eyes, 0.65 under the roof, 1.05 behind the steering wheel: any higher or further back and the roof fills the picture.
--- In the R35 they are 0.52 under the roof: its steering wheel is high.
+-- In the R35 and the FD3SK they are 0.52 under the roof: the steering wheel is high.
 -- A new or changed model needs a new line. Its shape is in tests/shapes too, and the tests say when the two do not fit.
 return {
 	A110 = { Bonnet = Vector3.new(1.24, 3.77, -4.82), Bumper = Vector3.new(1.24, 1.68, -9.32), Inside = Vector3.new(0.00, 3.99, -0.53) },
@@ -26,4 +26,5 @@ return {
 	R35 = { Bonnet = Vector3.new(-1.39, 3.74, -4.71), Bumper = Vector3.new(-1.39, 1.12, -10.01), Inside = Vector3.new(0.00, 4.12, -0.50) },
 	GC8 = { Bonnet = Vector3.new(-1.29, 3.42, -4.47), Bumper = Vector3.new(-1.29, 1.04, -8.77), Inside = Vector3.new(0.00, 3.70, -0.51) },
 	AE86T = { Bonnet = Vector3.new(-1.26, 3.49, -3.41), Bumper = Vector3.new(-1.26, 1.34, -8.51), Inside = Vector3.new(0.00, 3.69, -0.35) },
+	FD3SK = { Bonnet = Vector3.new(-1.50, 3.52, -3.99), Bumper = Vector3.new(-1.50, 1.63, -9.29), Inside = Vector3.new(0.00, 3.80, -0.50) },
 } :: { [string]: { [string]: Vector3 } }

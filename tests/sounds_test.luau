@@ -15,7 +15,7 @@ return {
 			assert(set.idle[2] >= 700 and set.idle[2] < 2000, `{car}: idle at {set.idle[2]} rpm`)
 			assert(set.rev[2] >= 3500 and set.release[2] >= 3500, `{car}: rev {set.rev[2]}, release {set.release[2]}`)
 		end
-		assert(count == 21, `{count} cars`)
+		assert(count == 22, `{count} cars`)
 	end,
 	["listening: only the idle at idle, no idle in rev and release, and the limiter at the redline"] = function()
 		for time = 0, 20, 0.1 do
