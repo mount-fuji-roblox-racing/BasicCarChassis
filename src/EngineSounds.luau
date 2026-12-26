@@ -48,5 +48,6 @@ cars.AE86T = { idle = cars.AE86.idle, rev = blend(high), release = cars.AE86.rel
 cars.A110 = cars.A4C -- the same recordings in its mod too
 cars.AE86K = cars.AE86 -- boss 1
 cars.FD3SK = cars.FD3S -- the same rotary engine
+cars.GC8B, cars.FD3SB = cars.GC8, cars.FD3S -- kept for bosses
 
 return cars
