@@ -84,4 +84,29 @@ return {
 		for _, name in { "AE86", "AE86T", "AE86K", "GT86", "GR86", "GC8" } do near(cars[name].gutterHold, 6, 0, name) end
 		near(cars.GTR.gutterHold, 0.5, 0, "GTR")
 	end,
+	["the Integra and the FK8 with 12 upgrades and 6.3 % grip from a co-driver are the cars that the owner tuned"] = function()
+		local Tuning = require("../src/Tuning") :: any
+		local tuned: { [string]: { [string]: number } } = {
+			DE5 = {
+				power = 180, peakTorque = 190, efficiency = 80, boostBar = 1.2, grip = 90, tailGrip = 90, gutterHold = 50, mass = 1340,
+				["tyre.front.grip"] = 0.8, ["tyre.rear.grip"] = 0.8, ["tyre.front.side"] = 0.8, ["tyre.rear.side"] = 0.8,
+				["tyre.front.sideFast"] = 0.9, ["tyre.rear.sideFast"] = 0.9, ["tyre.front.peak"] = 6,
+			},
+			FK8 = {
+				power = 170, peakTorque = 190, efficiency = 85, boostBar = 1.2, grip = 90, tailGrip = 88, gutterHold = 50,
+				["tyre.front.grip"] = 0.8, ["tyre.rear.grip"] = 0.8, ["tyre.front.side"] = 1, ["tyre.rear.side"] = 0.88,
+			},
+		}
+		for id, want in tuned do
+			local w = W.new({ settings = cars[id] })
+			local session = Tuning.new(w.car, 1, {}, function(s) -- as Upgrades and Training in GameBrain
+				s.power *= 1.36; s.peakTorque *= 1.36; s.grip *= 1.27 * 1.063; s.mass *= 0.91
+			end)
+			local rows: { [string]: any } = {}
+			for _, row in session.rows do rows[row.id] = row end
+			for key, value in want do
+				near(rows[key].read(w.car), value, value * 0.0005, `{id}: {key}`)
+			end
+		end
+	end,
 }

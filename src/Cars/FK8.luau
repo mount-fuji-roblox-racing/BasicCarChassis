@@ -13,4 +13,11 @@ return CarSpecs.make({
 	gutter = "LITTLE", -- a new car: grip
 	frontDrive = 1, -- share of the power that goes to the front wheels
 	dragArea = 0.76, -- so that it tops out near the real 272 km/h
+	-- FEEL: weaker than the real one. Tuned by the owner while driving, 26 Dec 2026, in a car with all 12 upgrades and a co-driver who gives
+	-- 6.3 % grip: 170 hp, 190 Nm, 90 % grip. Here is that car without them, as in DE5. Goes over "Tarmac drift"
+	own = {
+		power = 93213, peakTorque = 139.7, boostBar = 1.2,
+		grip = 0.6667, tailGrip = 0.88,
+		tyreNumbers = { front = { grip = 0.8 }, rear = { grip = 0.8 } },
+	},
 })
