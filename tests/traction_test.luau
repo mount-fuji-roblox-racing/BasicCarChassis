@@ -88,4 +88,16 @@ return {
 		w:run(2, { throttle = 0.3, steer = 0 })
 		near(w.car.playing, 0, 0, "s")
 	end,
+	["without it: a pull on the handbrake and then full gas is a slide, not a spin, in the four wheel drive cars and the RX-7s"] = function()
+		for id, limit in { EVO3 = 35, EVO4 = 35, GC8 = 35, R35 = 35, FD3S = 60, FD3SK = 60 } do
+			local w, most = make(id, 70, 0), 0
+			w:run(0.3, { throttle = 0.3, steer = 0 })
+			for i = 1, 150 do
+				local pull = i < 24
+				w:step({ throttle = if pull then 0 else 1, brake = 0, steer = if pull then 1 elseif i < 84 then 0.4 else 0, handbrake = pull }, 60)
+				most = math.max(most, math.abs(w:slip()))
+			end
+			assert(most > 12 and most < limit, `{id}: {most} deg`)
+		end
+	end,
 }

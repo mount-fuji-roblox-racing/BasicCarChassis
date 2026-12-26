@@ -14,4 +14,13 @@ return CarSpecs.make({
 	gutter = "MASTER", -- Bunta's car: he showed Takumi the gutter
 	frontDrive = 0.35, -- share of the power that goes to the front wheels
 	dragArea = 0.96, -- so that it tops out near the real 240 km/h
+	-- FEEL: 20 % of the way from "Tarmac drift" to the AMG's setup (Cars/GTR), and full gas takes less side grip from the rear
+	-- (powerLoss, usually 1). Without this it spun or slid too far on the gas. Worked out with a robot, 25 Dec 2026
+	own = {
+		tyreNumbers = {
+			front = { grip = 0.84, side = 0.98, sideFast = 0.988, peak = 7.2, deep = 0.93, brakeLoss = 0.394 },
+			rear = { side = 0.904, peak = 5.6, deep = 1.58, powerLoss = 0.85 },
+			shared = { lockedSide = 0.5 },
+		},
+	},
 })

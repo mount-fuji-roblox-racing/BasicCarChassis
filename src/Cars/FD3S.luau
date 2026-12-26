@@ -13,4 +13,13 @@ return CarSpecs.make({
 	gutter = "SOME", -- Keisuke's car: he saw the gutter in his first race, and never used it
 	frontDrive = 0, -- share of the power that goes to the front wheels
 	dragArea = 0.80, -- so that it tops out near the real 255 km/h
+	-- FEEL: 25 % of the way from "Tarmac drift" to the AMG's setup (Cars/GTR), and full gas takes less side grip from the rear
+	-- (powerLoss, usually 1). Without this it spun or slid too far on the gas. Worked out with a robot, 25 Dec 2026
+	own = {
+		tyreNumbers = {
+			front = { grip = 0.835, side = 0.975, sideFast = 0.985, peak = 7.25, deep = 0.925, brakeLoss = 0.398 },
+			rear = { side = 0.91, peak = 5.5, deep = 1.6, powerLoss = 0.9 },
+			shared = { lockedSide = 0.488 },
+		},
+	},
 })

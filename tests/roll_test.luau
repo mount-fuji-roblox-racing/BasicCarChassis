@@ -12,7 +12,9 @@ local extra = { game = place, modules = { CarSpecs = require("../src/CarSpecs") 
 -- Measured on the models in Studio, 23 Dec 2026: track front and rear, wheelbase, radius, height of the middle. The three that tip most easily, and the start car
 local SIZES = { AE86 = { 1.418, 1.413, 2.4, 0.292, 0.7 }, EK9 = { 1.451, 1.448, 2.608, 0.286, 0.7 }, C718 = { 1.516, 1.509, 2.474, 0.336, 0.695 }, GT86 = { 1.507, 1.507, 2.572, 0.313, 0.7 },
 	-- These have a setup of their own, with more grip far sideways, and so has the C718
-	GTR = { 1.693, 1.649, 2.677, 0.344, 0.7 }, EXS = { 1.524, 1.534, 2.373, 0.307, 0.7 }, A4C = { 1.623, 1.584, 2.38, 0.321, 0.7 }, A110 = { 1.555, 1.555, 2.42, 0.316, 0.7 } }
+	GTR = { 1.693, 1.649, 2.677, 0.344, 0.7 }, EXS = { 1.524, 1.534, 2.373, 0.307, 0.7 }, A4C = { 1.623, 1.584, 2.38, 0.321, 0.7 }, A110 = { 1.555, 1.555, 2.42, 0.316, 0.7 },
+	EVO3 = { 1.481, 1.481, 2.518, 0.31, 0.7 }, EVO4 = { 1.509, 1.509, 2.515, 0.31, 0.7 }, GC8 = { 1.461, 1.456, 2.521, 0.305, 0.7 },
+	R35 = { 1.588, 1.586, 2.769, 0.356, 0.7 }, FD3SK = { 1.558, 1.53, 2.429, 0.32, 0.7 }, FD3S = { 1.462, 1.462, 2.429, 0.317, 0.7 } }
 
 local function sideways(id: string, kmh: number, angle: number, yaw: number, upgraded: boolean, guard: number?): (number, any)
 	local before = { W.TRACK, W.REAR_TRACK, W.WHEELBASE, W.RADIUS, W.MIDDLE }
