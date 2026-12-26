@@ -24,7 +24,7 @@ The driving part of Midnight Touge Racing (MTR), and of RIJ (Racing in Japan) la
 | a setup for one car only | `own` in its file, as in `src/Cars/GTR`. It goes over "Tarmac drift" |
 | the debug menu (G): what is in it | `src/Tuning` |
 | the debug menu: how it looks | `src/DebugMenu`. The game can add pages of buttons: `DebugMenu.pages` |
-| the engine sounds of each car | `src/EngineSounds`. Listen to each one alone: page SOUNDS in the debug menu, `src/SoundTest` |
+| the engine sounds of each car | `src/EngineSounds`: several recordings at different revs, blended by `src/Blend`. Listen to each one alone: page SOUNDS in the debug menu, `src/SoundTest` |
 
 A new car is a new file in `src/Cars` and a model, never a copied script. The model is in GameAssets.
 

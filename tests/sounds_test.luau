@@ -1,5 +1,6 @@
 -- The engine sounds: every car has them, and the page SOUNDS plays each one alone.
 local EngineSounds = require("../src/EngineSounds")
+local Blend = require("../src/Blend")
 local SoundTest = require("../src/SoundTest")
 
 return {
@@ -13,9 +14,31 @@ return {
 				assert(each[3] > 0.2 and each[3] < 5, `{car} {kind}: volume {each[3]}`)
 			end
 			assert(set.idle[2] >= 700 and set.idle[2] < 2000, `{car}: idle at {set.idle[2]} rpm`)
-			assert(set.rev[2] >= 3500 and set.release[2] >= 3500, `{car}: rev {set.rev[2]}, release {set.release[2]}`)
+			for _, kind in { "rev", "release" } do
+				local before = 0
+				for _, each in set[kind].all or {} do
+					assert(#each == 3 and each[1] > 1e9 and each[2] > before * 1.08, `{car} {kind}: not from low to high, or too close at {each[2]}`)
+					assert(before == 0 or each[2] / before < 1.9, `{car} {kind}: a hole below {each[2]}`)
+					assert(each[3] > 0.2 and each[3] < 5, `{car} {kind}: volume {each[3]}`)
+					before = each[2]
+				end
+			end
+			assert(set.rev[2] >= 3000 and set.release[2] >= 3000, `{car}: rev {set.rev[2]}, release {set.release[2]}`)
 		end
 		assert(count == 23, `{count} cars`)
+	end,
+	["several recordings: always equally loud together, never more than two at once, and near its own revs only that one"] = function()
+		local set = { { rpm = 2600 }, { rpm = 3600 }, { rpm = 5000 } }
+		for rpm = 600, 9000, 7 do
+			local power, heard = 0, 0
+			for i in set do
+				local share = Blend.share(set, i, rpm, 0.06)
+				power += share * share
+				heard += if share > 1e-6 then 1 else 0
+			end
+			assert(math.abs(power - 1) < 1e-6 and heard <= 2, `{power} from {heard} at {rpm}`)
+		end
+		assert(Blend.share(set, 2, 3600, 0.06) == 1 and Blend.share({ { rpm = 5000 } }, 1, 900, 0.06) == 1)
 	end,
 	["listening: only the idle at idle, no idle in rev and release, and the limiter at the redline"] = function()
 		for time = 0, 20, 0.1 do

@@ -1,7 +1,10 @@
 -- THE ENGINE'S SOUND, and the handbrake lever. Every car has its own loops (EngineSounds): idle, rev with the foot down, release with
 -- the foot off, and the limiter. Each plays as fast as the engine turns. Only the driver hears them.
+-- Rev and release are several recordings each, made at different revs (EngineSounds): the nearest one plays, blended into the next.
+-- One alone, stretched over all revs, is mush at low revs and a whine at high ones.
 local Types = require("../Types")
 
+local Blend = require("../Blend")
 local EngineSounds = require("../EngineSounds")
 local Loud = require("../Loud")
 local SoundIds = require("../SoundIds")
@@ -10,6 +13,7 @@ local SoundTest = require("../SoundTest")
 local IDLE_UNTIL, IDLE_GONE = 1.3, 2.6 -- times the idle revs: all idle sound below, none above
 local LOUD, QUIET = 0.7, 0.4 -- FEEL: volume at the redline, and just above idle
 local LIMITER_VOLUME, LIMITER_HOLDS = 0.35, 0.12 -- s: the limiter flickers, its sound should not
+local BLEND = 0.06 -- share of the revs, to each side of the middle between two recordings. Wider: two engines at once
 local SMOOTH = 0.06 -- s, from foot down to foot off
 
 local function sounds(root: BasePart)
@@ -30,7 +34,28 @@ local function sounds(root: BasePart)
 	end
 	-- The game writes on the car which one it is
 	local own = EngineSounds[((root.Parent :: Instance):GetAttribute("CarId") :: any) or "GT86"] or EngineSounds.GT86
-	local idle, rev, release = sound(own.idle[1], true), sound(own.rev[1], true), sound(own.release[1], true)
+	local idle = sound(own.idle[1], true)
+	local function loops(set: any): { any }
+		local all = {}
+		for i, each in set.all or { set } do
+			all[i] = { sound = sound(each[1], true), rpm = each[2], volume = each[3] }
+		end
+		return all
+	end
+	local rev, release = loops(own.rev), loops(own.release)
+	if own.release == own.rev then -- the same recordings: with the foot off they are duller
+		for _, each in release do
+			local dull = Instance.new("EqualizerSoundEffect")
+			dull.LowGain, dull.MidGain, dull.HighGain = 0, -5, -14
+			dull.Parent = each.sound
+		end
+	end
+	local function play(set: { any }, rpm: number, volume: number)
+		for i, each in set do
+			each.sound.PlaybackSpeed = rpm / each.rpm
+			each.sound.Volume = volume * each.volume * Blend.share(set, i, rpm, BLEND)
+		end
+	end
 	local limiter = if own.limiter then sound(own.limiter[1], true) else nil
 	local lever = sound(SoundIds.lever, false)
 	local pulled, foot, before, limited = false, 0, os.clock(), -1
@@ -44,9 +69,10 @@ local function sounds(root: BasePart)
 			local rpm = math.max(if test then test.rpm else state.rpm, 1)
 			local low = math.clamp((IDLE_GONE - rpm / state.settings.idle) / (IDLE_GONE - IDLE_UNTIL), 0, 1)
 			local loud = (1 - low) * (QUIET + (LOUD - QUIET) * math.min(rpm / state.redline, 1))
-			idle.PlaybackSpeed, rev.PlaybackSpeed, release.PlaybackSpeed = rpm / own.idle[2], rpm / own.rev[2], rpm / own.release[2]
+			idle.PlaybackSpeed = rpm / own.idle[2]
 			idle.Volume = low * 0.5 * own.idle[3]
-			rev.Volume, release.Volume = loud * math.sqrt(foot) * own.rev[3], loud * 0.7 * math.sqrt(1 - foot) * own.release[3]
+			play(rev, rpm, loud * math.sqrt(math.max(foot, 0)))
+			play(release, rpm, loud * 0.7 * math.sqrt(math.max(1 - foot, 0)))
 			if limiter then
 				if if test then test.limiting else state.engine.limiting then
 					limited = now
