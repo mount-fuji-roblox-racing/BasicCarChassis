@@ -14,12 +14,12 @@ return CarSpecs.make({
 	gutter = "LITTLE", -- a machine of the MFG kind
 	frontDrive = 0.25, -- share of the power that goes to the front wheels
 	dragArea = 0.91, -- so that it tops out near the real 315 km/h
-	-- FEEL: the AMG's own setup (Cars/GTR), as the owner expects of a car this heavy and strong. The front wheels that pull keep it calmer
+	-- FEEL: 75 % of the way from "Tarmac drift" to the AMG's setup (Cars/GTR). With all of it the owner found it slightly too heavy
 	own = {
 		tyreNumbers = {
-			front = { grip = 0.76, side = 0.9, sideFast = 0.94, peak = 8, deep = 0.85, brakeLoss = 0.45 },
-			rear = { side = 1, peak = 4, deep = 1.9 },
-			shared = { lockedSide = 0.3 },
+			front = { grip = 0.785, side = 0.925, sideFast = 0.955, peak = 7.75, deep = 0.875, brakeLoss = 0.433 },
+			rear = { side = 0.97, peak = 4.5, deep = 1.8 },
+			shared = { lockedSide = 0.363 },
 		},
 	},
 })
