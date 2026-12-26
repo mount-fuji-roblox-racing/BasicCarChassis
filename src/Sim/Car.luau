@@ -18,13 +18,14 @@ local RIDES = 0.3 -- s in the gutter, and he rides in it. Before that he only to
 local SLIDES = math.rad(10) -- more sideways than this, and he is saving a slide: then it lets go at once
 local STAY = 0.5 -- s that it leaves him alone after that, unless he steers towards it
 local TOWARDS = 0.1 -- of full steering
+local CALM = 5 / 3.6 -- m/s under the fastest speed for a gutter, before one may take the car again. Or it would come and go at that speed
 
 -- swing: rad/s, the car's rotation as its front wheels have felt it so far
 -- sliding: rad between where it points and where it goes, right is positive, eased the same way
--- leaving: s until a gutter may take it again
+-- leaving: s until a gutter may take it again. rushing: too fast for one
 -- traction: 0 to 1, how much the traction control helps. For the game to set, the player chooses it. playing: s that it still lets the driver slide
 -- tread: times the grip of all four, for the game to change while driving: worn tyres, or a boost
-export type Car = Solver.Car & { swing: number, sliding: number, engine: Engine.Engine, lowered: number, leaving: number, tread: number, traction: number, playing: number }
+export type Car = Solver.Car & { swing: number, sliding: number, engine: Engine.Engine, lowered: number, leaving: number, rushing: boolean, tread: number, traction: number, playing: number }
 
 local function isFront(name: Types.WheelName): boolean
 	return name == "FL" or name == "FR"
@@ -72,7 +73,7 @@ function Car.new(settings: Types.Settings, model: Types.ModelData, tyre: Types.T
 	end
 	local fl, fr, rl, rr = wheel("FL", -1), wheel("FR", 1), wheel("RL", -1), wheel("RR", 1)
 	fl.other, fr.other, rl.other, rr.other = fr, fl, rr, rl
-	local car = { settings = settings, wheels = { fl, fr, rl, rr }, swing = 0, sliding = 0, engine = Engine.new(settings), lowered = 0, leaving = 0, tread = 1, traction = 0, playing = 0 }
+	local car = { settings = settings, wheels = { fl, fr, rl, rr }, swing = 0, sliding = 0, engine = Engine.new(settings), lowered = 0, leaving = 0, rushing = false, tread = 1, traction = 0, playing = 0 }
 	Car.lower(car)
 	return car
 end
@@ -170,14 +171,16 @@ function Car.tame(car: Car, drive: number, inputs: Types.Inputs, forwards: numbe
 end
 
 -- ===== GETTING OUT OF A GUTTER =====
--- Steer away from it and it lets go. Not in yet, as in a slide with the wheels turned against it: it does not take the wheel at all
+-- Too fast, or steer away from it, and it lets go. Not in yet, as in a slide with the wheels turned against it: it does not take the wheel at all
 function Car.leave(car: Car, wheel: Wheel.Wheel, steer: number, dt: number)
 	local away = -steer * wheel.outward -- 1: fully away from the side this wheel is on
 	local inside = next(wheel.hooks) ~= nil
 	wheel.rode = if inside then wheel.rode + dt else 0
 	wheel.away = if away > car.settings.gutterLeave then wheel.away + dt else 0
 	local patient = wheel.rode > RIDES and wheel.ignores == 0 and math.abs(car.sliding) < SLIDES
-	if wheel.away > (if patient then MEANT else 0) then
+	if car.rushing then
+		wheel.ignores = if inside then math.min(wheel.ignores + dt / GO, 1) else 1
+	elseif wheel.away > (if patient then MEANT else 0) then
 		wheel.ignores = if inside then math.min(wheel.ignores + dt / GO, 1) else 1
 		wheel.alone = STAY
 	else
@@ -238,10 +241,11 @@ function Car.step(
 		}
 	end
 
-	-- A gutter takes the wheels that come near and keeps them, until you steer away from it. The handbrake lets go too
+	-- A gutter takes the wheels that come near and keeps them, until you steer away from it or go too fast. The handbrake lets go too
 	car.leaving = if inputs.handbrake then FREE else math.max(car.leaving - dt, 0)
+	car.rushing = forwards > settings.gutterFastest - (if car.rushing then CALM else 0)
 	for _, wheel in car.wheels do
-		wheel.wanted = forwards > 3 and car.leaving == 0
+		wheel.wanted = forwards > 3 and car.leaving == 0 and not car.rushing
 		Car.leave(car, wheel, inputs.steer, dt)
 	end
 

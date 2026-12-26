@@ -70,6 +70,7 @@ return {
 	gutterHold = 5, -- each real car has its own instead: `gutter` in its file, see CarSpecs. FEEL: of a wheel's parked weight, how hard a gutter's wall can hold it. More: faster in gutters
 	gutterCatch = 0, -- FEEL: how hard a gutter pulls the inside wheels in when they are near. 0: you hit it yourself
 	gutterLeave = 0.2, -- FEEL: steer this far away from a gutter (of full steering) and it lets go, or does not take you. 1: never
+	gutterFastest = 85 / 3.6, -- FEEL: m/s. Above it a gutter does not take the car, and lets go of one that rides in it (the owner's rule: 85 km/h)
 	gutterReach = 0, -- m between tyre and gutter where the pull starts. 0: the tyre has to touch it. More could be a power-up
 	gutterScrub = 0, -- FEEL: share of that which rubs off as drag
 	-- Leaning on a barrier. The game uses these (WallRide), the car itself does not. All FEEL
