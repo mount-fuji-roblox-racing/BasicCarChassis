@@ -156,7 +156,7 @@ function Engine.step(
 	if engine.kicking and not open then
 		-- The clutch slips: the flywheel gives what it has too much to the wheels
 		local carried = settings.clutchBite * settings.peakTorque * gain(settings, engine.boost)
-		engine.rpm -= (carried - torque) / settings.flywheel * RPM * dt
+		engine.rpm = math.max(engine.rpm - (carried - torque) / settings.flywheel * RPM * dt, wanted) -- not below it after a long frame
 		torque = carried
 	else
 		engine.rpm += (wanted - engine.rpm) * (1 - math.exp(-dt / math.max(settings.revTime, 0.001)))

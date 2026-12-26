@@ -160,7 +160,7 @@ end
 
 -- After a restart: the wheel is straight, the car is not in reverse, and it waits for the driver
 function Input.letGo()
-	reversing, handbrake, keySteer, parked = false, false, 0, true
+	reversing, handbrake, keySteer, parked, shift = false, false, 0, true, 0
 end
 
 function Input.stop()

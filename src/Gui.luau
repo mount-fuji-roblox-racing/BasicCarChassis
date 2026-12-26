@@ -144,6 +144,9 @@ function Gui.fit(label: any)
 		given = size
 	end
 	fitted[label] = again
+	label.Destroying:Once(function()
+		fitted[label] = nil -- its value holds on to it: a weak key alone never lets go
+	end)
 	label:GetPropertyChangedSignal("Text"):Connect(again)
 	task.defer(again)
 end
