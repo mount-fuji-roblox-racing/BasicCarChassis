@@ -60,7 +60,6 @@ export type Settings = {
 	gutterHold: number, -- times a wheel's parked weight: how hard a gutter's wall can hold it
 	gutterCatch: number, -- the same, for how hard a gutter pulls in a wheel beside it
 	gutterLeave: number, -- 0 to 1, of full steering: this far away from a gutter, and it lets go
-	gutterFastest: number, -- m/s: faster than this and no gutter holds or takes it
 	gutterReach: number, -- m from the gutter where that starts
 	gutterScrub: number, -- share of that which rubs off as drag
 	wallGrace: number, -- s. These six are for the game: what leaning on a barrier costs

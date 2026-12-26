@@ -74,7 +74,6 @@ local SETTINGS: { { any } } = {
 	{ "gutterHold", "TYRES", "Gutter hold", "more: faster in gutters, harder to fall out", "%", PERCENT, 50, 0, 3000 },
 	{ "gutterCatch", "TYRES", "Gutter catch", "pulls your wheels in. 0: you do it yourself", "%", PERCENT, 50, 0, 3000 },
 	{ "gutterLeave", "TYRES", "Gutter: let go at", "steering away from it. 100: never lets go", "%", PERCENT, 5, 0, 100 },
-	{ "gutterFastest", "TYRES", "Gutter: up to", "faster than this it does not hold you", "km/h", 3.6, 5, 0, 400 },
 	{ "gutterReach", "TYRES", "Gutter reach", "0: your tyre must touch the gutter", "m", 1, 0.1, 0, 1.9 },
 	{ "gutterScrub", "TYRES", "Gutter rub", "speed lost along the gutter's wall", "%", PERCENT, 1, 0, 50 },
 
