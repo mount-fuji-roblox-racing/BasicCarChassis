@@ -15,13 +15,15 @@ return CarSpecs.make({
 	gutter = "SOME", -- the God Foot's kind of car in Initial D
 	frontDrive = 0.25, -- share of the power that goes to the front wheels
 	dragArea = 0.93, -- so that it tops out near 285 km/h
-	-- FEEL: 45 % of the way from "Tarmac drift" to the setup of the AMG (Cars/GTR), and full gas takes less side grip from the rear (powerLoss, usually 1). Worked out
-	-- with a robot, 26 Dec 2026, not tuned by driving yet
+	-- FEEL: 60 % of the way from "Tarmac drift" to the AMG's setup (Cars/GTR), looser than the Z-Tune and the R35 (75 %). Full gas takes a little
+	-- less side grip from the rear (powerLoss 0.92 for 1): four driven wheels pull it straight.
+	-- Worked out 26 Dec 2026, compared with
+	-- the owner's own tuned cars with tests/bench. Not driven by the owner yet
 	own = {
 		tyreNumbers = {
-			front = { grip = 0.815, side = 0.955, sideFast = 0.973, peak = 7.45, deep = 0.905, brakeLoss = 0.412 },
-			rear = { side = 0.934, peak = 5.1, deep = 1.68, powerLoss = 0.85 },
-			shared = { lockedSide = 0.438 },
+			front = { grip = 0.8, side = 0.94, sideFast = 0.964, peak = 7.6, deep = 0.89, brakeLoss = 0.422 },
+			rear = { side = 0.952, peak = 4.8, deep = 1.74, powerLoss = 0.92 },
+			shared = { lockedSide = 0.4 },
 		},
 	},
 })

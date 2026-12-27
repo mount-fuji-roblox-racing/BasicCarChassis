@@ -14,13 +14,15 @@ return CarSpecs.make({
 	gutter = "LITTLE", -- a machine of the MFG kind
 	frontDrive = 0.2, -- share of the power that goes to the front wheels
 	dragArea = 0.95, -- so that it tops out near 308 km/h
-	-- FEEL: 70 % of the way from "Tarmac drift" to the setup of the AMG (Cars/GTR). Worked out
-	-- with a robot, 26 Dec 2026, not tuned by driving yet
+	-- FEEL: 75 % of the way from "Tarmac drift" to the AMG's setup (Cars/GTR), as the R35. With the engine in the middle the tail
+	-- still comes round more when it brakes in a bend.
+	-- Worked out 26 Dec 2026, compared with
+	-- the owner's own tuned cars with tests/bench. Not driven by the owner yet
 	own = {
 		tyreNumbers = {
-			front = { grip = 0.79, side = 0.93, sideFast = 0.958, peak = 7.7, deep = 0.88, brakeLoss = 0.429 },
-			rear = { side = 0.964, peak = 4.6, deep = 1.78 },
-			shared = { lockedSide = 0.375 },
+			front = { grip = 0.785, side = 0.925, sideFast = 0.955, peak = 7.75, deep = 0.875, brakeLoss = 0.432 },
+			rear = { side = 0.97, peak = 4.5, deep = 1.8 },
+			shared = { lockedSide = 0.362 },
 		},
 	},
 })

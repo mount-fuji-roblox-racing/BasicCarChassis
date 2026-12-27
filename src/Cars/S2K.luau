@@ -13,13 +13,11 @@ return CarSpecs.make({
 	gutter = "SOME", -- the God Hand's car in Initial D: a mountain racer
 	frontDrive = 0, -- share of the power that goes to the front wheels
 	dragArea = 0.83, -- so that it tops out near 240 km/h
-	-- FEEL: 10 % of the way from "Tarmac drift" to the setup of the AMG (Cars/GTR), and full gas takes less side grip from the rear (powerLoss, usually 1). Worked out
-	-- with a robot, 26 Dec 2026, not tuned by driving yet
+	-- FEEL: the usual "Tarmac drift", like the 86s: light, turns in fast and holds a long slide. Full gas takes a little less side grip from
+	-- the rear than usual (powerLoss 0.94 for 1), as it has more power than they have.
+	-- Worked out 26 Dec 2026, compared with
+	-- the owner's own tuned cars with tests/bench. Not driven by the owner yet
 	own = {
-		tyreNumbers = {
-			front = { grip = 0.85, side = 0.99, sideFast = 0.994, peak = 7.1, deep = 0.94, brakeLoss = 0.387 },
-			rear = { side = 0.892, peak = 5.8, deep = 1.54, powerLoss = 0.85 },
-			shared = { lockedSide = 0.525 },
-		},
+		tyreNumbers = { rear = { powerLoss = 0.94 } },
 	},
 })

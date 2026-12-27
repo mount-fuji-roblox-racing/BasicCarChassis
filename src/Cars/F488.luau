@@ -15,12 +15,14 @@ return CarSpecs.make({
 	gutter = "LITTLE", -- a machine of the MFG kind
 	frontDrive = 0, -- share of the power that goes to the front wheels
 	dragArea = 0.89, -- so that it tops out near 330 km/h
-	-- FEEL: the setup of the AMG (Cars/GTR). Worked out
-	-- with a robot, 26 Dec 2026, not tuned by driving yet
+	-- FEEL: all of the AMG's setup (Cars/GTR). It is stronger than the AMG, so full gas takes a little less side grip from the rear
+	-- (powerLoss 0.92 for 1), or it slides twice as far on the gas.
+	-- Worked out 26 Dec 2026, compared with
+	-- the owner's own tuned cars with tests/bench. Not driven by the owner yet
 	own = {
 		tyreNumbers = {
 			front = { grip = 0.76, side = 0.9, sideFast = 0.94, peak = 8, deep = 0.85, brakeLoss = 0.45 },
-			rear = { side = 1, peak = 4, deep = 1.9 },
+			rear = { side = 1, peak = 4, deep = 1.9, powerLoss = 0.92 },
 			shared = { lockedSide = 0.3 },
 		},
 	},

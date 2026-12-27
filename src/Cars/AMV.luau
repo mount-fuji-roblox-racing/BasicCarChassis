@@ -13,13 +13,15 @@ return CarSpecs.make({
 	gutter = "LITTLE", -- a machine of the MFG kind
 	frontDrive = 0, -- share of the power that goes to the front wheels
 	dragArea = 0.78, -- so that it tops out near 314 km/h
-	-- FEEL: 85 % of the way from "Tarmac drift" to the setup of the AMG (Cars/GTR). Worked out
-	-- with a robot, 26 Dec 2026, not tuned by driving yet
+	-- FEEL: 95 % of the way from "Tarmac drift" to the AMG's setup (Cars/GTR): the same kind of car with the same engine, 100 kg lighter. Full gas takes a
+	-- little less side grip from the rear (powerLoss 0.95 for 1), or it spins from 40 km/h.
+	-- Worked out 26 Dec 2026, compared with
+	-- the owner's own tuned cars with tests/bench. Not driven by the owner yet
 	own = {
 		tyreNumbers = {
-			front = { grip = 0.775, side = 0.915, sideFast = 0.949, peak = 7.85, deep = 0.865, brakeLoss = 0.44 },
-			rear = { side = 0.982, peak = 4.3, deep = 1.84 },
-			shared = { lockedSide = 0.338 },
+			front = { grip = 0.765, side = 0.905, sideFast = 0.943, peak = 7.95, deep = 0.855, brakeLoss = 0.447 },
+			rear = { side = 0.994, peak = 4.1, deep = 1.88, powerLoss = 0.95 },
+			shared = { lockedSide = 0.312 },
 		},
 	},
 })
