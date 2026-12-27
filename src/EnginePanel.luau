@@ -1,4 +1,4 @@
--- THE ENGINE HALF OF THE DEBUG PANEL. Shown beside it when F6 is on "full".
+-- THE ENGINE HALF OF THE DEBUG PANEL. Shown beside it when that is on "full".
 -- Top: the engine map. Orange: torque at full throttle. Blue: power. White line: the revs now. White dot: what the engine
 -- really gives now, so under the orange line with half a pedal, and below the bottom line when it brakes the car.
 -- Middle: gear, clutch and pedals. Bottom: the last 6 seconds. Orange: revs. White: speed. Blue: slide.

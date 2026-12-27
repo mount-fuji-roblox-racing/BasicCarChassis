@@ -1,6 +1,6 @@
--- THE DEBUG MENU (G). Change any number of the car while you drive it. What is in it: Tuning.
+-- THE DEBUG MENU. It has no key: the game has a button that calls Input.press("debug menu"). Change any number of the car while you drive it. What is in it: Tuning.
 -- The setups on top: the one in Setups, then the ones that developers saved.
--- Press + and -, or click a number and type one. Yellow: you changed it. B switches to the next setup, menu open or not.
+-- Press + and -, or click a number and type one. Yellow: you changed it.
 -- The game can add pages of buttons (DebugMenu.pages), such as money and cars to test with. SOUNDS is one of our own.
 -- SAVE SETUP keeps your numbers under a name. Only for who may: the game sets DebugMenu.saver, does the saving, and hands the
 -- list back with DebugMenu.setSaved. What you do not save lasts until you leave. COPY SETTINGS shows what you changed as text, and prints it to the Output window.
@@ -159,7 +159,7 @@ function DebugMenu.start(car: any, over: ((settings: any) -> ())?): (() -> (), (
 	local toastName, toastHint = Gui.text(toastPanel, 0, 4, 320, 18, 14), Gui.text(toastPanel, 0, 22, 320, 13, 10)
 	local toasts = 0
 	local function announce()
-		toastName.Text, toastHint.Text = `Setup: {session.setup.name}  (B: next)`, session.setup.hint
+		toastName.Text, toastHint.Text = `Setup: {session.setup.name}`, session.setup.hint
 		toast.Enabled = true
 		toasts += 1
 		local this = toasts

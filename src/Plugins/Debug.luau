@@ -1,5 +1,5 @@
 -- THE DEBUG PANEL.
--- What the car is doing, as a picture. On the left, off from the start. F6 steps through small, normal, full and off.
+-- What the car is doing, as a picture. On the left, off from the start. The action "debug" (no key, a button of the game) steps through small, normal, full and off.
 -- Top: the car from above. A wheel's colour is its grip: green has some left, yellow is at the limit, red slides, grey is in
 -- the air. The bar beside it is its weight, half full when parked. The blue line is where the car really goes.
 -- Bottom: how fast each gear goes. White line: the road. Orange line: the wheels. Apart means wheelspin or locked wheels.

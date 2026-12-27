@@ -14,7 +14,7 @@ local Input = {}
 -- The Studio checks (tests/studio) drive the car by setting this. nil: the player drives
 Input.scripted = nil :: Types.Inputs?
 Input.mouse = false -- steering with the mouse. N switches it
-Input.blocked = {} :: { [string]: boolean } -- actions that do nothing. The game puts the test keys in here, in the place for players
+Input.blocked = {} :: { [string]: boolean } -- actions that do nothing. The game puts the test actions in here, in the place for players
 -- How it feels to the hands. A game can change these at any time, for example from its settings. Those of the phone: Touch.feel
 Input.feel = {
 	keyTurn = 1, keyBack = 1, -- how fast the keys turn the wheel, and let it go: times what the car has
@@ -41,19 +41,17 @@ local PAD: { [string]: string } = {
 	throttle = "ButtonR2", brake = "ButtonL2", hand = "ButtonR1", clutch = "ButtonL1",
 	["gear up"] = "ButtonY", ["gear down"] = "ButtonX", gearbox = "DPadUp", camera = "DPadLeft", restart = "DPadDown", ["back on road"] = "DPadRight", ["get out"] = "ButtonB",
 }
-local ALWAYS = { F6 = "debug", P = "practice pad", G = "debug menu", B = "next setup" } -- for testers
 local HELD = { throttle = true, brake = true, left = true, right = true, hand = true, clutch = true, ["look left"] = true, ["look right"] = true } -- the others are pressed once
 local actions: { [Enum.KeyCode]: string } = {}
 local keys: { [string]: Enum.KeyCode }, buttons: { [string]: Enum.KeyCode } = {}, {}
 Input.changed = false -- the player has keys of their own
 Input.catching = false -- the menu waits for a key to give it something to do: the car hears nothing
 
--- keyboard, pad: the key for each thing, by name. "None", or not in it: there is none
+-- keyboard, pad: the key for each thing, by name. "None", or not in it: there is none.
+-- The test actions ("debug", "debug menu", "next setup", "practice pad") never have one, so that nobody presses them by accident: a button on
+-- the screen calls Input.press
 function Input.bind(keyboard: { [string]: string }, pad: { [string]: string }, changed: boolean?)
 	actions, keys, buttons, Input.changed = {}, {}, {}, changed == true
-	for name, action in ALWAYS do
-		actions[(KEY :: any)[name]] = action
-	end
 	for _, each in { { KEYBOARD, keyboard, keys }, { PAD, pad, buttons } } :: { any } do
 		for id in if each[1] == PAD then each[2] else each[1] do
 			local name = each[2][id]

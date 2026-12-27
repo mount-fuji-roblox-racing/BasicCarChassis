@@ -2,11 +2,9 @@
 -- the bottom. TWO DIALS: one for the revs with the gear in it, one for the speed. BAR: revs from left to right, with the gear and
 -- the speed under them. All turn red when it is time to shift.
 -- Where it stands, how big it is and which look it has: Gui.layout.
--- The testers' keys are in the corner while you stand still.
 local Types = require("../Types")
 local Gauge = require("../Gauge")
 local Gui = require("../Gui")
-local Input = require("../Input")
 
 local SHIFT_LIGHT = 0.93 -- of the redline
 local DIAL = 150 -- px
@@ -16,10 +14,8 @@ local BETWEEN = 22 -- px between two dials
 local FASTEST = { [false] = { 260, 40, 2 }, [true] = { 160, 20, 2 } } -- of the speed dial, in km/h and in mph: the end, between two numbers, ticks
 local SMALLER = 0.55 -- on a phone: how much of that size
 local PHONE = 214 -- px on a phone from the left to a gauge in the corner: right of the steering
-local STILL = 8 -- km/h: slower than this, the keys are shown
 local PIECES, ROUND = 36, 18 -- the ring of tyre around the dial: how many pieces, and px that it is wider than the dial
 local DIM = Color3.fromRGB(150, 157, 170)
-local TESTS = "F6 numbers | G debug menu | B next setup" -- the testers' keys. What a player can press is in the game's own list
 
 local function dash(_root: BasePart)
 	local screen = Instance.new("ScreenGui")
@@ -97,8 +93,6 @@ local function dash(_root: BasePart)
 	restBack = rest.Parent :: Frame
 	restBack.Visible = false
 
-	local keys = Gui.text(screen, 0, 0, 340, 28, 9)
-	keys.TextTransparency, keys.TextStrokeTransparency = 0.2, 0.7
 	local scale, scale2 = Instance.new("UIScale", panel), Instance.new("UIScale", strip)
 	local scale3 = Instance.new("UIScale", second)
 	local touch, two = false, false
@@ -128,13 +122,9 @@ local function dash(_root: BasePart)
 				second.Position = panel.Position + UDim2.fromOffset(step, 0)
 			end
 		end
-		local high = if center then 0 else (if bar then TALL else DIAL) * size + 8
-		keys.AnchorPoint, keys.TextXAlignment = Vector2.new(if right then 1 else 0, 1), if right then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
-		keys.Position = UDim2.new(if right then 1 else 0, if right then -EDGE else EDGE, 1, -EDGE - high)
 	end
 	local device = Gui.onDevice(function(device: Enum.PreferredInput)
 		touch = device == Enum.PreferredInput.Touch
-		keys.Text = if Input.blocked["debug menu"] or device ~= Enum.PreferredInput.KeyboardAndMouse then "" else TESTS
 		place()
 	end)
 	local unlay = Gui.onLayout(place)
@@ -185,7 +175,6 @@ local function dash(_root: BasePart)
 				speed3.Text, unit3.Text, unit3.TextColor3 = speed.Text, unit.Text, unit.TextColor3
 			end
 			behind2.Visible, boost2.Size = behind.Visible, boost.Size
-			keys.Visible = fast < STILL and state.tyres == nil
 			showTyres(state.tyres)
 		end,
 		stop = function()

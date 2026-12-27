@@ -50,6 +50,23 @@ return {
 		h.pad = { Thumbstick1 = Vector3.new(-0.525, 0, 0), ButtonR2 = Vector3.new(0, 0, 0.4) }
 		near(h.read().steer, -0.5, 1e-6, "stick"); near(h.read().throttle, 0.4, 1e-6, "trigger")
 	end,
+	["no key and no button does a test action, not even one that asks for it"] = function()
+		local h = hands()
+		local pressed = {}
+		local TESTS = { "debug", "debug menu", "next setup", "practice pad" }
+		for _, action in TESTS do
+			h.Input.on(action, function() table.insert(pressed, action) end)
+		end
+		local function all()
+			for _, code in require("@lune/roblox").Enum.KeyCode:GetEnumItems() do h.press(code.Name) end
+		end
+		all()
+		h.Input.bind({ debug = "F6", ["debug menu"] = "G", throttle = "W" }, { ["next setup"] = "ButtonL3", ["practice pad"] = "ButtonA" }, true)
+		all()
+		assert(#pressed == 0, table.concat(pressed, ", "))
+		for _, action in TESTS do h.Input.press(action) end
+		assert(#pressed == 4, "a button on the screen can")
+	end,
 	["buttons of the player's own: clutch and handbrake swapped, gas on a button, nothing while the menu waits"] = function()
 		local h = hands()
 		h.pad = { ButtonR2 = Vector3.new(0, 0, 1) }
