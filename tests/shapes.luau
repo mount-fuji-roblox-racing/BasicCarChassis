@@ -1,4 +1,4 @@
--- THE SHAPE OF EACH CAR, as measured in Studio from the surfaces of its model on 23 December 2026 (the last five from their files, 25 December). Studs; the road is y = 0, forwards is -z.
+-- THE SHAPE OF EACH CAR, as measured in Studio from the surfaces of its model on 23 December 2026 (from the EVO3 on from their files, 25 and 26 December). Studs; the road is y = 0, forwards is -z.
 -- seat: the middle of DriveSeat. nose: the foremost point. screen: where the windscreen begins. bonnet: its highest point.
 -- roof: how high the roof is inside, over the driver. wheel: the top of the steering wheel. wheelZ: its middle
 return {
@@ -27,4 +27,11 @@ return {
 	AE86K = { seat = Vector3.new(1.26, 0.21, 0.37), nose = -7.79, screen = -2.69, bonnet = 3.25, roof = 4.55, wheel = 3.58, wheelZ = -1.03 },
 	FD3SK = { seat = Vector3.new(1.50, -0.08, 1.08), nose = -7.86, screen = -2.56, bonnet = 2.99, roof = 4.24, wheel = 3.34, wheelZ = -0.47 },
 	FD3SB = { seat = Vector3.new(1.50, -0.08, 1.08), nose = -7.86, screen = -2.56, bonnet = 2.99, roof = 4.24, wheel = 3.34, wheelZ = -0.47 },
+	S15 = { seat = Vector3.new(1.40, 0.21, 0.68), nose = -8.23, screen = -3.23, bonnet = 3.11, roof = 4.51, wheel = 3.44, wheelZ = -0.87 },
+	S2K = { seat = Vector3.new(1.41, 0.43, 1.82), nose = -7.63, screen = -1.93, bonnet = 3.33, roof = 4.9, wheel = 3.75, wheelZ = 0.27 },
+	R34C = { seat = Vector3.new(1.41, 0.51, 0.01), nose = -8.93, screen = -3.33, bonnet = 3.46, roof = 4.78, wheel = 3.66, wheelZ = -1.55 },
+	R34Z = { seat = Vector3.new(1.36, 0.43, 0.57), nose = -8.65, screen = -3.35, bonnet = 3.32, roof = 4.73, wheel = 3.72, wheelZ = -0.99 },
+	NSX = { seat = Vector3.new(1.34, 0.32, 0.17), nose = -8.66, screen = -4.76, bonnet = 2.94, roof = 4.54, wheel = 3.47, wheelZ = -1.4 },
+	F488 = { seat = Vector3.new(-1.29, 0.24, -0.45), nose = -9.39, screen = -5.09, bonnet = 2.9, roof = 4.34, wheel = 3.43, wheelZ = -2.02 },
+	AMV = { seat = Vector3.new(1.43, 0.17, 1.66), nose = -8.38, screen = -2.98, bonnet = 3.39, roof = 4.64, wheel = 3.71, wheelZ = 0.08 },
 }

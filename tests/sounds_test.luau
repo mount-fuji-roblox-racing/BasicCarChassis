@@ -25,7 +25,7 @@ return {
 			end
 			assert(set.rev[2] >= 3000 and set.release[2] >= 3000, `{car}: rev {set.rev[2]}, release {set.release[2]}`)
 		end
-		assert(count == 25, `{count} cars`)
+		assert(count == 32, `{count} cars`)
 	end,
 	["several recordings: always equally loud together, never more than two at once, and near its own revs only that one"] = function()
 		local set = { { rpm = 2600 }, { rpm = 3600 }, { rpm = 5000 } }

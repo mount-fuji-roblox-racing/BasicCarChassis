@@ -30,9 +30,11 @@ local cars: { [string]: any } = {
 	EVO4 = { idle = { 131060731252428, 907, 0.4 }, rev = blend({ { 120744069577057, 2217, 0.71 }, { 98357482257840, 3152, 0.57 }, { 131265528656159, 3984, 0.56 }, { 131360465992517, 5095, 0.84 }, { 106858025261118, 5981, 0.54 } }) },
 	GC8 = { idle = { 127429082601383, 724, 0.42 }, rev = blend({ { 107594252948803, 2019, 1 }, { 102683610465408, 2779, 1.1 }, { 74013197190300, 3744, 0.78 }, { 131160601126853, 5336, 0.81 }, { 119987442135373, 6739, 0.49 } }) },
 	R35 = { idle = { 127166371077448, 1040, 0.77 }, rev = blend({ { 76033060277324, 5139, 1.11 }, { 138887523813318, 7214, 1.14 } }), release = { 98595433809298, 4963, 1.04 }, limiter = { 97284483044626, 0.56 } },
+	S2K = { idle = { 139345600429124, 1005, 1.04 }, rev = blend({ { 131247644669389, 2044, 1.42 }, { 88959557385393, 3144, 1.34 }, { 72550478750520, 3993, 1.22 }, { 85795257621435, 4834, 1.16 }, { 82340364480744, 5781, 1.1 }, { 109527038770705, 6997, 1.22 }, { 74537274726724, 8185, 1.18 } }) },
+	R34C = { idle = { 122640499926609, 962, 0.52 }, rev = blend({ { 129374836635020, 1997, 1.27 }, { 137513636270255, 3000, 1.67 }, { 131045244150735, 4002, 1.58 }, { 113723278190162, 5004, 1.27 }, { 125091926154062, 6011, 1.31 }, { 114047215473371, 6519, 1.28 } }) },
 }
 -- These have the same recordings for foot down and foot off, as in their mods. Plugins/Sounds makes them duller with the foot off
-for _, id in { "DE5", "GT86", "FD3S", "EVO4", "EVO3", "GC8", "A90" } do
+for _, id in { "DE5", "GT86", "FD3S", "EVO4", "EVO3", "GC8", "A90", "S2K", "R34C" } do
 	cars[id].release = cars[id].rev
 end
 cars.VB = cars.GC8 -- also a Subaru flat four with a turbo. The WRX's own mod has only a recording from inside
@@ -49,5 +51,22 @@ cars.A110 = cars.A4C -- the same recordings in its mod too
 cars.AE86K = cars.AE86 -- boss 1
 cars.FD3SK = cars.FD3S -- the same rotary engine
 cars.GC8B, cars.FD3SB = cars.GC8, cars.FD3S -- kept for bosses
+-- Cars whose own mod has the sounds of another car, from a maker who did not allow it: they borrow from the closest engine we have
+cars.R34Z = cars.R34C -- the same straight six
+cars.S15 = cars.EVO3 -- also two litres, four cylinders and a turbo
+cars.NSX = cars.R35 -- also a V6 with two turbos
+cars.AMV = cars.GTR -- really the same V8, AMG builds it for Aston Martin
+-- Also a V8 with two turbos. This one revs higher and fires evenly: the same recordings, played 18 % faster
+local function faster(sound: any, times: number): any
+	return { sound[1], math.round(sound[2] / times), sound[3] }
+end
+local function allFaster(from: any, times: number): any
+	local all = {}
+	for i, sound in from.all do
+		all[i] = faster(sound, times)
+	end
+	return blend(all)
+end
+cars.F488 = { idle = faster(cars.GTR.idle, 1.18), rev = allFaster(cars.GTR.rev, 1.18), release = allFaster(cars.GTR.release, 1.18) }
 
 return cars
