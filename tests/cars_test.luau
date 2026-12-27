@@ -33,7 +33,7 @@ return {
 			assert(value >= least and value <= most, `{what} is {value}`)
 		end
 		for name, car in cars do
-			between(car.mass, 800, 1900, `{name}: mass`)
+			between(car.mass, 800, 2000, `{name}: mass`)
 			between(car.frontWeight, 0.35, 0.66, `{name}: weight on the front`)
 			between(car.power / 745.7, 100, 650, `{name}: horsepower`)
 			between(car.redline, car.fullTorqueRpm + 500, 11000, `{name}: redline`)
@@ -81,6 +81,17 @@ return {
 		end
 		local amg = cars.GTR.own.tyreNumbers
 		for name, share in { R34C = 0.6, R34Z = 0.7, R35 = 0.75, NSX = 0.75, AMV = 0.95, F488 = 1 } do
+			local numbers = cars[name].own.tyreNumbers
+			near(numbers.front.grip, 0.86 + (amg.front.grip - 0.86) * share, 0.006, `{name}: front grip`)
+			near(numbers.rear.deep, 1.5 + (amg.rear.deep - 1.5) * share, 0.006, `{name}: rear deep`)
+			near(numbers.shared.lockedSide, 0.55 + (amg.shared.lockedSide - 0.55) * share, 0.006, `{name}: locked`)
+		end
+	end,
+	["the eight of the evening of 26 December: the FC3S has the tyres of the 86s, the others go their share of the way to the AMG's"] = function()
+		local fc = cars.FC3S.own.tyreNumbers
+		assert(fc.front == nil and fc.shared == nil and fc.rear.powerLoss > 0.9)
+		local amg = cars.GTR.own.tyreNumbers
+		for name, share in { Z33 = 0.15, FD3SR = 0.25, RZ34 = 0.4, LC5 = 0.7, R8 = 0.75, M4 = 0.8, HURA = 0.8 } do
 			local numbers = cars[name].own.tyreNumbers
 			near(numbers.front.grip, 0.86 + (amg.front.grip - 0.86) * share, 0.006, `{name}: front grip`)
 			near(numbers.rear.deep, 1.5 + (amg.rear.deep - 1.5) * share, 0.006, `{name}: rear deep`)

@@ -91,7 +91,8 @@ return {
 	-- S15 and S2K have the tyres of the 86s: the GT86 slides 66 deg here
 	["without it: a pull on the handbrake and then full gas is a slide, not a spin, in the four wheel drive cars, the RX-7s and the newest cars"] = function()
 		for id, limit in { EVO3 = 35, EVO4 = 35, GC8 = 35, R35 = 35, FD3S = 60, FD3SK = 60,
-			R34C = 35, R34Z = 35, NSX = 35, S15 = 75, S2K = 75, F488 = 60, AMV = 60 } do
+			R34C = 35, R34Z = 35, NSX = 35, S15 = 75, S2K = 75, F488 = 60, AMV = 60,
+			R8 = 35, HURA = 35, LC5 = 35, M4 = 60, RZ34 = 60, Z33 = 75, FC3S = 75, FD3SR = 60 } do
 			local w, most = make(id, 70, 0), 0
 			w:run(0.3, { throttle = 0.3, steer = 0 })
 			for i = 1, 150 do

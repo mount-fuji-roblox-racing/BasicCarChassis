@@ -34,4 +34,12 @@ return {
 	NSX = { seat = Vector3.new(1.34, 0.32, 0.17), nose = -8.66, screen = -4.76, bonnet = 2.94, roof = 4.54, wheel = 3.47, wheelZ = -1.4 },
 	F488 = { seat = Vector3.new(-1.29, 0.24, -0.45), nose = -9.39, screen = -5.09, bonnet = 2.9, roof = 4.34, wheel = 3.43, wheelZ = -2.02 },
 	AMV = { seat = Vector3.new(1.43, 0.17, 1.66), nose = -8.38, screen = -2.98, bonnet = 3.39, roof = 4.64, wheel = 3.71, wheelZ = 0.08 },
+	R8 = { seat = Vector3.new(-1.35, -0.05, -0.62), nose = -8.88, screen = -4.63, bonnet = 3.18, roof = 4.51, wheel = 3.50, wheelZ = -2.19 },
+	M4 = { seat = Vector3.new(-1.35, 0.43, 0.64), nose = -8.46, screen = -3.39, bonnet = 3.47, roof = 4.98, wheel = 3.96, wheelZ = -0.91 },
+	HURA = { seat = Vector3.new(-1.35, -0.30, -0.11), nose = -8.94, screen = -5.48, bonnet = 2.83, roof = 4.33, wheel = 3.45, wheelZ = -1.69 },
+	LC5 = { seat = Vector3.new(1.25, 0.21, 0.32), nose = -9.13, screen = -3.15, bonnet = 3.59, roof = 4.85, wheel = 3.75, wheelZ = -1.23 },
+	RZ34 = { seat = Vector3.new(1.39, 0.07, 1.20), nose = -8.25, screen = -2.73, bonnet = 3.45, roof = 4.79, wheel = 3.79, wheelZ = -0.36 },
+	Z33 = { seat = Vector3.new(1.40, 0.07, 0.86), nose = -8.08, screen = -2.99, bonnet = 3.46, roof = 4.74, wheel = 3.77, wheelZ = -0.70 },
+	FC3S = { seat = Vector3.new(1.33, -0.02, 1.29), nose = -8.22, screen = -2.72, bonnet = 3.17, roof = 4.53, wheel = 3.47, wheelZ = -0.27 },
+	FD3SR = { seat = Vector3.new(1.34, -0.17, 1.51), nose = -7.69, screen = -2.53, bonnet = 3.09, roof = 4.49, wheel = 3.51, wheelZ = -0.05 },
 }

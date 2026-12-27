@@ -3,7 +3,7 @@
 -- The volumes make all cars equally loud, measured (LUFS) at the pitch the game plays them. A new sound needs measuring too. Uploaded to the group that owns the game.
 -- Always the exhaust, never the engine bay: in the mods' file names Exh, ExhL and ext are the exhaust; Eng, EngA, EngB, intake and int are not.
 -- The revs are measured from the firing pulses where a mod's own number was wrong (EK9, DE5, GT86, FD3S, RX8, and the idles of GTR and EXS).
--- The idles of GT86, GR86, FK8, FD3S and AE86T are their exhausts with overtones added: the recordings are so deep that a phone or laptop plays nothing.
+-- The idles of GT86, GR86, FK8, FD3S, FC3S and AE86T are their exhausts with overtones added: the recordings are so deep that a phone or laptop plays nothing.
 -- From the Assetto Corsa mods in the owner's MFGHOST folder. The owner says that we have permission to use them (23 Dec 2026).
 -- blend: several recordings of one car, from low to high revs; Plugins/Sounds goes from one to the next. Who plays only one (replays, the
 -- crew's film) gets the one in the middle. Each is as loud as the others at its own revs. Dull ones have more treble than the mod's file.
@@ -32,9 +32,11 @@ local cars: { [string]: any } = {
 	R35 = { idle = { 127166371077448, 1040, 0.77 }, rev = blend({ { 76033060277324, 5139, 1.11 }, { 138887523813318, 7214, 1.14 } }), release = { 98595433809298, 4963, 1.04 }, limiter = { 97284483044626, 0.56 } },
 	S2K = { idle = { 139345600429124, 1005, 1.04 }, rev = blend({ { 131247644669389, 2044, 1.42 }, { 88959557385393, 3144, 1.34 }, { 72550478750520, 3993, 1.22 }, { 85795257621435, 4834, 1.16 }, { 82340364480744, 5781, 1.1 }, { 109527038770705, 6997, 1.22 }, { 74537274726724, 8185, 1.18 } }) },
 	R34C = { idle = { 122640499926609, 962, 0.52 }, rev = blend({ { 129374836635020, 1997, 1.27 }, { 137513636270255, 3000, 1.67 }, { 131045244150735, 4002, 1.58 }, { 113723278190162, 5004, 1.27 }, { 125091926154062, 6011, 1.31 }, { 114047215473371, 6519, 1.28 } }) },
+	R8 = { idle = { 121528119584438, 1156, 0.64 }, rev = blend({ { 87437899016457, 2010, 1.46 }, { 72637703282892, 2863, 1.34 }, { 115961334520168, 3857, 1.04 }, { 93671247730626, 5038, 1.03 }, { 114360321569716, 6346, 1.33 }, { 76912444200424, 7650, 0.96 } }), release = blend({ { 120987077210361, 2838, 1.21 }, { 92580574264724, 3787, 1.14 }, { 138306596472492, 4960, 1.27 }, { 76563192808586, 6946, 1.15 } }) }, -- a real V10. Its mod's recordings run forwards, then backwards: only the forward part is used
+	FC3S = { idle = { 140545411251453, 888, 0.76 }, rev = blend({ { 92756896863283, 2169, 1.67 }, { 104669845076227, 2816, 1.17 }, { 96413544336831, 3700, 1.27 }, { 101147738620744, 4705, 1.27 }, { 100101407793721, 5708, 1.05 }, { 109365122973639, 6664, 1.09 } }) },
 }
 -- These have the same recordings for foot down and foot off, as in their mods. Plugins/Sounds makes them duller with the foot off
-for _, id in { "DE5", "GT86", "FD3S", "EVO4", "EVO3", "GC8", "A90", "S2K", "R34C" } do
+for _, id in { "DE5", "GT86", "FD3S", "EVO4", "EVO3", "GC8", "A90", "S2K", "R34C", "FC3S" } do
 	cars[id].release = cars[id].rev
 end
 cars.VB = cars.GC8 -- also a Subaru flat four with a turbo. The WRX's own mod has only a recording from inside
@@ -50,12 +52,18 @@ cars.AE86T = { idle = cars.AE86.idle, rev = blend(high), release = cars.AE86.rel
 cars.A110 = cars.A4C -- the same recordings in its mod too
 cars.AE86K = cars.AE86 -- boss 1
 cars.FD3SK = cars.FD3S -- the same rotary engine
+cars.FD3SR = cars.FD3S -- the late FD3S: the same recordings in its mod too
 cars.GC8B, cars.FD3SB = cars.GC8, cars.FD3S -- kept for bosses
 -- Cars whose own mod has the sounds of another car, from a maker who did not allow it: they borrow from the closest engine we have
 cars.R34Z = cars.R34C -- the same straight six
 cars.S15 = cars.EVO3 -- also two litres, four cylinders and a turbo
 cars.NSX = cars.R35 -- also a V6 with two turbos
 cars.AMV = cars.GTR -- really the same V8, AMG builds it for Aston Martin
+cars.HURA = cars.R8 -- really the same V10, Audi and Lamborghini share it
+cars.M4 = cars.A90 -- also a BMW straight six with a turbo. This one revs to 7,600: the top recording plays 1.23 times as fast there
+cars.LC5 = cars.GTR -- also a V8. The real one has no turbos, the GTR has two: the closest we have
+cars.RZ34 = cars.R35 -- also a V6 with two turbos
+cars.Z33 = cars.R35 -- also a Nissan V6, but the real one has no turbos
 -- Also a V8 with two turbos. This one revs higher and fires evenly: the same recordings, played 18 % faster
 local function faster(sound: any, times: number): any
 	return { sound[1], math.round(sound[2] / times), sound[3] }

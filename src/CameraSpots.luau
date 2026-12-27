@@ -2,7 +2,7 @@
 -- Measured from the surface of the models, because no two bonnets and roofs are as high:
 -- Bonnet: 0.45 above the highest point of the bonnet, just before the windscreen. Bumper: 0.35 before the foremost point, 1.55 above
 -- the road. Inside: the driver's eyes, 0.65 under the roof, 1.05 behind the steering wheel: any higher or further back and the roof fills the picture.
--- In the R35, the FD3SK, the F488 and the AMV they are 0.52 under the roof: the steering wheel is high.
+-- In the R35, the FD3SK, the F488, the AMV and some of the newest cars they are 0.52 under the roof: the steering wheel is high.
 -- A new or changed model needs a new line. Its shape is in tests/shapes too, and the tests say when the two do not fit.
 return {
 	A110 = { Bonnet = Vector3.new(1.24, 3.77, -4.82), Bumper = Vector3.new(1.24, 1.68, -9.32), Inside = Vector3.new(0.00, 3.99, -0.53) },
@@ -37,4 +37,12 @@ return {
 	NSX = { Bonnet = Vector3.new(-1.34, 3.07, -5.28), Bumper = Vector3.new(-1.34, 1.23, -9.18), Inside = Vector3.new(0.00, 3.57, -0.52) },
 	F488 = { Bonnet = Vector3.new(1.29, 3.11, -4.99), Bumper = Vector3.new(1.29, 1.31, -9.29), Inside = Vector3.new(0.00, 3.58, -0.52) },
 	AMV = { Bonnet = Vector3.new(-1.43, 3.67, -4.99), Bumper = Vector3.new(-1.43, 1.38, -10.39), Inside = Vector3.new(0.00, 3.95, -0.53) },
+	R8 = { Bonnet = Vector3.new(1.35, 3.68, -4.36), Bumper = Vector3.new(1.35, 1.60, -8.61), Inside = Vector3.new(0.00, 3.91, -0.52) },
+	M4 = { Bonnet = Vector3.new(1.35, 3.49, -4.38), Bumper = Vector3.new(1.35, 1.12, -9.45), Inside = Vector3.new(0.00, 3.90, -0.50) },
+	HURA = { Bonnet = Vector3.new(1.35, 3.58, -5.72), Bumper = Vector3.new(1.35, 1.85, -9.18), Inside = Vector3.new(0.00, 4.11, -0.53) },
+	LC5 = { Bonnet = Vector3.new(-1.25, 3.83, -3.82), Bumper = Vector3.new(-1.25, 1.34, -9.80), Inside = Vector3.new(0.00, 3.99, -0.50) },
+	RZ34 = { Bonnet = Vector3.new(-1.39, 3.83, -4.28), Bumper = Vector3.new(-1.39, 1.48, -9.80), Inside = Vector3.new(0.00, 4.07, -0.51) },
+	Z33 = { Bonnet = Vector3.new(-1.40, 3.84, -4.20), Bumper = Vector3.new(-1.40, 1.48, -9.29), Inside = Vector3.new(0.00, 4.15, -0.51) },
+	FC3S = { Bonnet = Vector3.new(-1.33, 3.64, -4.36), Bumper = Vector3.new(-1.33, 1.57, -9.86), Inside = Vector3.new(0.00, 3.90, -0.51) },
+	FD3SR = { Bonnet = Vector3.new(-1.34, 3.71, -4.39), Bumper = Vector3.new(-1.34, 1.72, -9.55), Inside = Vector3.new(0.00, 4.14, -0.51) },
 } :: { [string]: { [string]: Vector3 } }
