@@ -11,7 +11,7 @@ local HEIGHT = 1.06 -- m, of the solid box that stands for the car. The same for
 local FLYWHEEL_LIKE = 205 -- Nm, the torque that the coupe's flywheel belongs to
 
 -- How hard a gutter's wall holds this car, times a wheel's parked weight. Three steps and nothing between (owner's rule), after who drives
--- the car in Initial D and MF Ghost. MASTER: the 86s, and the Impreza of the man who taught Takumi. SOME: the other mountain racers of
+-- the car in Initial D and MF Ghost. MASTER: the 86s, and the blue Impreza that is kept for a boss (GC8B), not the one that people drive (GC8). SOME: the other mountain racers of
 -- Initial D. LITTLE: the modern machines, which live on grip and power
 CarSpecs.GUTTER = { MASTER = 6, SOME = 1, LITTLE = 0.5 }
 
