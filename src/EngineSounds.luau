@@ -56,7 +56,13 @@ cars.GC8B, cars.FD3SB = cars.GC8, cars.FD3S -- kept for bosses
 -- Cars whose own mod has the sounds of another car, from a maker who did not allow it: they borrow from the closest engine we have
 cars.R34Z = cars.R34C -- the same straight six
 cars.S15 = cars.EVO3 -- also two litres, four cylinders and a turbo
-cars.NSX = cars.R35 -- also a V6 with two turbos
+-- NSX: the exhaust of the racing version, from a sound mod by DJDialga1 that does not say where the recordings are from (the owner decided, 29 Dec 2026). Idle and limiter are the R35's, also a V6 with two turbos
+cars.NSX = {
+	idle = cars.R35.idle,
+	rev = blend({ { 79205968023511, 4246, 1.16 }, { 119398039609965, 5004, 0.92 }, { 121156278076911, 5706, 1.01 }, { 105549197074172, 7540, 1.04 } }),
+	release = { 91549423158793, 4434, 1.28 },
+	limiter = cars.R35.limiter,
+}
 cars.AMV = cars.GTR -- really the same V8, AMG builds it for Aston Martin
 cars.M4 = cars.A90 -- also a BMW straight six with a turbo. This one revs to 7,600: the top recording plays 1.23 times as fast there
 cars.LC5 = cars.GTR -- also a V8. The real one has no turbos, the GTR has two: the closest we have
@@ -74,8 +80,20 @@ local function allFaster(from: any, times: number): any
 	return blend(all)
 end
 cars.F488 = { idle = faster(cars.GTR.idle, 1.18), rev = allFaster(cars.GTR.rev, 1.18), release = allFaster(cars.GTR.release, 1.18) }
--- R8 and Huracan really have a V10; the highest engine that we have is this V8. The recordings in the R8's mod are not used: nobody knows whose they are
-cars.R8 = cars.F488
-cars.HURA = cars.F488
+-- R8 and Huracan: their real V10, the same engine in both. Below 4,000 rpm, at idle and with the foot off they share recordings; above it each has its own exhaust.
+-- From the mod of the R8 GT, which is "Decrypted" and does not say whose recordings they are. The owner decided to use them (29 Dec 2026)
+local V10_LOW = { { 126037162131705, 2248, 0.71 }, { 82286299877793, 2932, 0.85 }, { 86450380629172, 3937, 1.01 } }
+local function v10(high: { any }): any
+	local all = table.clone(V10_LOW)
+	table.move(high, 1, #high, #all + 1, all)
+	return {
+		idle = { 93596066220438, 803, 0.65 },
+		rev = blend(all),
+		release = blend({ { 81981031529114, 4078, 1.21 }, { 109577293626188, 6060, 0.81 } }),
+		limiter = { 101592914792724, 1.81 },
+	}
+end
+cars.R8 = v10({ { 137128588881911, 5252, 0.82 }, { 104739046294955, 6610, 0.96 }, { 93631015393029, 8007, 1.04 } })
+cars.HURA = v10({ { 117262977848650, 4694, 1.07 }, { 121776482134150, 6677, 1.4 }, { 94485110616427, 7518, 1.11 } })
 
 return cars
