@@ -1,24 +1,24 @@
 -- THE NUMBERS OF THE MR-S ZZW30 WITH THE CELICA'S ENGINE: the car's size, weight, engine and gearbox. The rest is the coupe's, scaled to
 -- this weight by CarSpecs. Kilograms, metres, watts, newton metres.
--- The 2ZZ-GE and its six speed gearbox out of the Celica ZZT231, in the middle of the car.
+-- Tuned like the shop cars of Best Motoring (owner, 29 December 2026).
 local CarSpecs = require(game:GetService("ReplicatedStorage"):WaitForChild("RIJ"):WaitForChild("CarSpecs"))
 
 return CarSpecs.make({
 	mass = 960, frontWeight = 0.43, length = 3.895, width = 1.695,
-	tyreRadius = 0.3080, -- the rear ones, which are driven. In front 0.294
-	power = 143422, -- 195 PS
-	peakTorque = 190, -- 190 Nm
-	fullTorqueRpm = 6000, idle = 850, redline = 8200,
+	tyreRadius = 0.3080,
+	power = 176520, -- 240 PS
+	peakTorque = 215, -- 215 Nm
+	fullTorqueRpm = 6200, idle = 850, redline = 8600,
 	gears = { 3.166, 2.05, 1.481, 1.166, 0.916, 0.725 }, finalDrive = 4.55, shiftTime = 0.1,
 	gutter = "SOME", -- a mountain racer's car in Initial D
 	frontDrive = 0, -- share of the power that goes to the front wheels
-	dragArea = 0.73, -- so that it tops out near 225 km/h
-	-- FEEL: the usual "Tarmac drift", like the 86s and the S2K: light, turns in fast and holds a long slide. Full gas takes a little less side
-	-- grip from the rear than usual (powerLoss 0.94 for 1), as it has more pull than the 86s.
-	-- Worked out 29 Dec 2026, compared with the owner's own tuned cars with tests/bench. Not driven by the owner yet
+	dragArea = 0.74, -- so that it tops out near 235 km/h
+	-- FEEL: 18 % of the way from "Tarmac drift" to the AMG's setup (Cars/GTR). By its pull (1.49): tier 4. Compared with tests/bench, 29 Dec 2026. Not driven by the owner yet
 	own = {
 		tyreNumbers = {
-			rear = { powerLoss = 0.94 },
+			front = { grip = 0.842, side = 0.982, sideFast = 0.989, peak = 7.18, deep = 0.932, brakeLoss = 0.393 },
+			rear = { side = 0.902, peak = 5.64, deep = 1.572, powerLoss = 0.94 },
+			shared = { lockedSide = 0.505 },
 		},
 	},
 })

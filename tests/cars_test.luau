@@ -98,18 +98,15 @@ return {
 			near(numbers.shared.lockedSide, 0.55 + (amg.shared.lockedSide - 0.55) * share, 0.006, `{name}: locked`)
 		end
 	end,
-	["the five of 29 December: four have the tyres of the 86s, the EVOX goes 60 % of the way to the AMG's, and only the GT86S grips more"] = function()
-		for _, name in { "S15S", "MRS" } do
+	["the five of 29 December: the stronger, the closer to the AMG's tyres, and nobody loses all grip on the gas"] = function()
+		local amg = cars.GTR.own.tyreNumbers
+		for name, share in { EVOX = 0.5, S15S = 0.51, MRS = 0.18, GT86S = 0.18 } do
 			local numbers = cars[name].own.tyreNumbers
-			assert(numbers.front == nil and numbers.shared == nil and numbers.rear.powerLoss >= 0.85, name)
+			near(numbers.front.grip, 0.86 + (amg.front.grip - 0.86) * share, 0.006, `{name}: front grip`)
+			near(numbers.shared.lockedSide, 0.55 + (amg.shared.lockedSide - 0.55) * share, 0.006, `{name}: locked`)
 		end
-		assert(cars.NA8.own == nil and cars.GT86S.own.tyreNumbers == nil)
-		near(cars.GT86S.own.grip, 0.83, 0, "GT86S: grip")
-		for _, name in { "EVOX", "S15S", "MRS" } do assert(cars[name].own.grip == nil, name) end
-		local amg, numbers = cars.GTR.own.tyreNumbers, cars.EVOX.own.tyreNumbers
-		near(numbers.front.grip, 0.86 + (amg.front.grip - 0.86) * 0.6, 0.006, "EVOX: front grip")
-		near(numbers.rear.deep, 1.5 + (amg.rear.deep - 1.5) * 0.6, 0.006, "EVOX: rear deep")
-		near(numbers.shared.lockedSide, 0.55 + (amg.shared.lockedSide - 0.55) * 0.6, 0.006, "EVOX: locked")
+		for _, name in { "EVOX", "S15S", "MRS", "GT86S", "NA8" } do assert(cars[name].own.tyreNumbers.rear.powerLoss >= 0.85 and cars[name].own.grip == nil, name) end
+		assert(cars.NA8.own.tyreNumbers.front == nil)
 	end,
 	["a gutter holds a car 600, 100 or 50 %, and the 86s best"] = function()
 		for name, car in cars do
