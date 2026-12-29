@@ -45,4 +45,9 @@ return {
 	Z33 = { Bonnet = Vector3.new(-1.40, 3.84, -4.20), Bumper = Vector3.new(-1.40, 1.48, -9.29), Inside = Vector3.new(0.00, 4.15, -0.51) },
 	FC3S = { Bonnet = Vector3.new(-1.33, 3.64, -4.36), Bumper = Vector3.new(-1.33, 1.57, -9.86), Inside = Vector3.new(0.00, 3.90, -0.51) },
 	FD3SR = { Bonnet = Vector3.new(-1.34, 3.71, -4.39), Bumper = Vector3.new(-1.34, 1.72, -9.55), Inside = Vector3.new(0.00, 4.14, -0.51) },
+	EVOX = { Bonnet = Vector3.new(-1.31, 3.49, -4.46), Bumper = Vector3.new(-1.31, 1.08, -8.79), Inside = Vector3.new(0.00, 4.02, -0.51) },
+	S15S = { Bonnet = Vector3.new(-1.36, 3.28, -4.38), Bumper = Vector3.new(-1.36, 1.34, -9.52), Inside = Vector3.new(0.00, 3.58, -0.51) },
+	MRS = { Bonnet = Vector3.new(-1.28, 3.39, -3.99), Bumper = Vector3.new(-1.28, 1.46, -8.03), Inside = Vector3.new(0.00, 3.60, -0.51) },
+	GT86S = { Bonnet = Vector3.new(-1.32, 3.32, -4.42), Bumper = Vector3.new(-1.32, 1.22, -9.52), Inside = Vector3.new(0.00, 3.69, -0.51) },
+	NA8 = { Bonnet = Vector3.new(-1.32, 3.55, -3.81), Bumper = Vector3.new(-1.32, 1.57, -8.79), Inside = Vector3.new(0.00, 3.74, -0.51) },
 } :: { [string]: { [string]: Vector3 } }
