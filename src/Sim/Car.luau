@@ -23,8 +23,8 @@ local TOWARDS = 0.1 -- of full steering
 -- sliding: rad between where it points and where it goes, right is positive, eased the same way
 -- leaving: s until a gutter may take it again
 -- traction: 0 to 1, how much the traction control helps. For the game to set, the player chooses it. playing: s that it still lets the driver slide
--- tread: times the grip of all four, for the game to change while driving: worn tyres, or a boost
-export type Car = Solver.Car & { swing: number, sliding: number, engine: Engine.Engine, lowered: number, leaving: number, tread: number, traction: number, playing: number }
+-- tread: times the grip of all four, for the game to change while driving: worn tyres, or a boost. front, rear: the same for one axle
+export type Car = Solver.Car & { swing: number, sliding: number, engine: Engine.Engine, lowered: number, leaving: number, tread: number, front: number, rear: number, traction: number, playing: number }
 
 local function isFront(name: Types.WheelName): boolean
 	return name == "FL" or name == "FR"
@@ -72,7 +72,7 @@ function Car.new(settings: Types.Settings, model: Types.ModelData, tyre: Types.T
 	end
 	local fl, fr, rl, rr = wheel("FL", -1), wheel("FR", 1), wheel("RL", -1), wheel("RR", 1)
 	fl.other, fr.other, rl.other, rr.other = fr, fl, rr, rl
-	local car = { settings = settings, wheels = { fl, fr, rl, rr }, swing = 0, sliding = 0, engine = Engine.new(settings), lowered = 0, leaving = 0, tread = 1, traction = 0, playing = 0 }
+	local car = { settings = settings, wheels = { fl, fr, rl, rr }, swing = 0, sliding = 0, engine = Engine.new(settings), lowered = 0, leaving = 0, tread = 1, front = 1, rear = 1, traction = 0, playing = 0 }
 	Car.lower(car)
 	return car
 end
@@ -217,7 +217,7 @@ function Car.step(
 	local drive = Engine.step(car.engine, settings, inputs, forwards, spin, car.wheels[1].model.radius, dt)
 
 	for _, wheel in car.wheels do
-		wheel.grip = settings.grip * car.tread
+		wheel.grip = settings.grip * car.tread * (if isFront(wheel.name) then car.front else car.rear)
 	end
 	drive *= Car.tame(car, drive, inputs, forwards, dt)
 
