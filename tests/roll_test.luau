@@ -32,6 +32,12 @@ local SIZES = { AE86 = { 1.418, 1.413, 2.4, 0.292, 0.7 }, EK9 = { 1.451, 1.448, 
 	Z33 = { 1.555, 1.550, 2.643, 0.330, 0.7 },
 	FC3S = { 1.450, 1.450, 2.440, 0.300, 0.7 },
 	FD3SR = { 1.473, 1.473, 2.432, 0.312, 0.7 },
+	-- the five of 29 December, from their models. The MRS has smaller tyres in front (0.294)
+	EVOX = { 1.510, 1.505, 2.650, 0.334, 0.7 },
+	S15S = { 1.470, 1.460, 2.525, 0.297, 0.7 },
+	MRS = { 1.479, 1.467, 2.450, 0.308, 0.7 },
+	GT86S = { 1.555, 1.577, 2.576, 0.312, 0.7 },
+	NA8 = { 1.422, 1.423, 2.264, 0.280, 0.7 },
 }
 
 local function sideways(id: string, kmh: number, angle: number, yaw: number, upgraded: boolean, guard: number?): (number, any)

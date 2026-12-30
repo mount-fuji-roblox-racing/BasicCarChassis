@@ -33,9 +33,10 @@ local cars: { [string]: any } = {
 	S2K = { idle = { 139345600429124, 1005, 1.04 }, rev = blend({ { 131247644669389, 2044, 1.42 }, { 88959557385393, 3144, 1.34 }, { 72550478750520, 3993, 1.22 }, { 85795257621435, 4834, 1.16 }, { 82340364480744, 5781, 1.1 }, { 109527038770705, 6997, 1.22 }, { 74537274726724, 8185, 1.18 } }) },
 	R34C = { idle = { 122640499926609, 962, 0.52 }, rev = blend({ { 129374836635020, 1997, 1.27 }, { 137513636270255, 3000, 1.67 }, { 131045244150735, 4002, 1.58 }, { 113723278190162, 5004, 1.27 }, { 125091926154062, 6011, 1.31 }, { 114047215473371, 6519, 1.28 } }) },
 	FC3S = { idle = { 140545411251453, 888, 0.76 }, rev = blend({ { 92756896863283, 2169, 1.67 }, { 104669845076227, 2816, 1.17 }, { 96413544336831, 3700, 1.27 }, { 101147738620744, 4705, 1.27 }, { 100101407793721, 5708, 1.05 }, { 109365122973639, 6664, 1.09 } }) },
+	MRS = { idle = { 86032561611303, 819, 0.75 }, rev = blend({ { 85677564977374, 2197, 1.6 }, { 130681030579591, 3043, 1.44 }, { 111579852431849, 4091, 1.32 }, { 128996182965607, 5064, 0.98 }, { 103332255137809, 6013, 0.75 }, { 131292893788901, 6970, 0.67 }, { 79822184049551, 7842, 0.71 } }) }, -- its own exhaust, from its mod; none with the foot off
 }
 -- These have the same recordings for foot down and foot off, as in their mods. Plugins/Sounds makes them duller with the foot off
-for _, id in { "DE5", "GT86", "FD3S", "EVO4", "EVO3", "GC8", "A90", "S2K", "R34C", "FC3S" } do
+for _, id in { "DE5", "GT86", "FD3S", "EVO4", "EVO3", "GC8", "A90", "S2K", "R34C", "FC3S", "MRS" } do
 	cars[id].release = cars[id].rev
 end
 cars.VB = cars.GC8 -- also a Subaru flat four with a turbo. The WRX's own mod has only a recording from inside
@@ -68,6 +69,10 @@ cars.M4 = cars.A90 -- also a BMW straight six with a turbo. This one revs to 7,6
 cars.LC5 = cars.GTR -- also a V8. The real one has no turbos, the GTR has two: the closest we have
 cars.RZ34 = cars.R35 -- also a V6 with two turbos
 cars.Z33 = cars.R35 -- also a Nissan V6, but the real one has no turbos
+cars.S15S = cars.S15 -- the same car, and the same file in its mod too: a KTM's sounds
+cars.EVOX = cars.EVO3 -- also two litres, four cylinders and a turbo. Its mod is "Decrypted" and says "Sound Mod By: ???": nobody knows whose they are. It revs to 7,600: the top recording plays 1.16 times as fast there
+cars.GT86S = cars.GT86 -- the same flat four: by their revs, the same recordings in its mod too
+cars.NA8 = cars.AE86 -- also a small twin cam with four cylinders in a row and no turbo, up to 7,600. Its own mod has a motorcycle's engine
 -- Also a V8 with two turbos. This one revs higher and fires evenly: the same recordings, played 18 % faster
 local function faster(sound: any, times: number): any
 	return { sound[1], math.round(sound[2] / times), sound[3] }

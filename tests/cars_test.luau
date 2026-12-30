@@ -98,6 +98,16 @@ return {
 			near(numbers.shared.lockedSide, 0.55 + (amg.shared.lockedSide - 0.55) * share, 0.006, `{name}: locked`)
 		end
 	end,
+	["the five of 29 December: the stronger, the closer to the AMG's tyres, and nobody loses all grip on the gas"] = function()
+		local amg = cars.GTR.own.tyreNumbers
+		for name, share in { EVOX = 0.5, S15S = 0.51, MRS = 0.18, GT86S = 0.18 } do
+			local numbers = cars[name].own.tyreNumbers
+			near(numbers.front.grip, 0.86 + (amg.front.grip - 0.86) * share, 0.006, `{name}: front grip`)
+			near(numbers.shared.lockedSide, 0.55 + (amg.shared.lockedSide - 0.55) * share, 0.006, `{name}: locked`)
+		end
+		for _, name in { "EVOX", "S15S", "MRS", "GT86S", "NA8" } do assert(cars[name].own.tyreNumbers.rear.powerLoss >= 0.85 and cars[name].own.grip == nil, name) end
+		assert(cars.NA8.own.tyreNumbers.front == nil)
+	end,
 	["a gutter holds a car 600, 100 or 50 %, and the 86s best"] = function()
 		for name, car in cars do
 			if name ~= "Coupe" then
@@ -105,7 +115,7 @@ return {
 				assert(not car.own or car.own.gutterHold == nil, `{name}: own would hide it`)
 			end
 		end
-		for _, name in { "AE86", "AE86T", "AE86K", "GT86", "GR86", "GC8B" } do near(cars[name].gutterHold, 6, 0, name) end
+		for _, name in { "AE86", "AE86T", "AE86K", "GT86", "GT86S", "GR86", "GC8B" } do near(cars[name].gutterHold, 6, 0, name) end
 		near(cars.GC8.gutterHold, 1, 0, "the Impreza that is not a boss's")
 		near(cars.GTR.gutterHold, 0.5, 0, "GTR")
 	end,
