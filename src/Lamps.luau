@@ -28,7 +28,7 @@ local KINDS: { [string]: { [State]: Color3 } } = {
 
 -- How bright the light behind a lamp is, by its name. Third: on the boot lid, a wing or the roof. ThirdInside: behind the rear window, so dimmer
 local SHINE: { [string]: { on: number?, braking: number } } = {
-	Tail = { on = 0.35, braking = 1.5 },
+	Tail = { on = 0.5, braking = 2.2 },
 	Third = { braking = 1 },
 	ThirdInside = { braking = 0.35 },
 }
