@@ -108,6 +108,17 @@ return {
 		for _, name in { "EVOX", "S15S", "MRS", "GT86S", "NA8" } do assert(cars[name].own.tyreNumbers.rear.powerLoss >= 0.85 and cars[name].own.grip == nil, name) end
 		assert(cars.NA8.own.tyreNumbers.front == nil)
 	end,
+	["the ten of 31 December, for the heads and drivers of the companies: their share of the way to the AMG's tyres"] = function()
+		local amg = cars.GTR.own.tyreNumbers
+		for name, share in { ST185 = 0.14, EVO6 = 0.2, SW20 = 0.26, NSXR = 0.33, A80 = 0.6, R34S = 0.75, DBS = 0.88, C992 = 0.92 } do
+			local numbers = cars[name].own.tyreNumbers
+			near(numbers.front.grip, 0.86 + (amg.front.grip - 0.86) * share, 0.006, `{name}: front grip`)
+			near(numbers.rear.deep, 1.5 + (amg.rear.deep - 1.5) * share, 0.006, `{name}: rear deep`)
+			near(numbers.shared.lockedSide, 0.55 + (amg.shared.lockedSide - 0.55) * share, 0.006, `{name}: locked`)
+			assert(numbers.rear.powerLoss >= 0.85, name)
+		end
+		assert(cars.S14R.own.tyreNumbers.front == nil and cars.S14R.own.tyreNumbers.rear.powerLoss > 0.9)
+	end,
 	["a gutter holds a car 600, 100 or 50 %, and the 86s best"] = function()
 		for name, car in cars do
 			if name ~= "Coupe" then

@@ -34,9 +34,14 @@ local cars: { [string]: any } = {
 	R34C = { idle = { 122640499926609, 962, 0.52 }, rev = blend({ { 129374836635020, 1997, 1.27 }, { 137513636270255, 3000, 1.67 }, { 131045244150735, 4002, 1.58 }, { 113723278190162, 5004, 1.27 }, { 125091926154062, 6011, 1.31 }, { 114047215473371, 6519, 1.28 } }) },
 	FC3S = { idle = { 140545411251453, 888, 0.76 }, rev = blend({ { 92756896863283, 2169, 1.67 }, { 104669845076227, 2816, 1.17 }, { 96413544336831, 3700, 1.27 }, { 101147738620744, 4705, 1.27 }, { 100101407793721, 5708, 1.05 }, { 109365122973639, 6664, 1.09 } }) },
 	MRS = { idle = { 86032561611303, 819, 0.75 }, rev = blend({ { 85677564977374, 2197, 1.6 }, { 130681030579591, 3043, 1.44 }, { 111579852431849, 4091, 1.32 }, { 128996182965607, 5064, 0.98 }, { 103332255137809, 6013, 0.75 }, { 131292893788901, 6970, 0.67 }, { 79822184049551, 7842, 0.71 } }) }, -- its own exhaust, from its mod; none with the foot off
+	A80 = { idle = { 133232597697163, 1072, 0.74 }, rev = blend({ { 110159068610639, 1766, 0.95 }, { 108643457546550, 3262, 0.89 }, { 112255644747755, 4374, 0.79 }, { 91435712433505, 5631, 0.71 }, { 138159595495400, 6560, 0.68 } }), release = { 93248058009806, 4800, 0.85 } }, -- its own exhaust, a 2JZ
+	EVO6 = { idle = { 124043066161152, 841, 0.64 }, rev = blend({ { 81082369784451, 2038, 1.21 }, { 77514517947607, 3070, 1.13 }, { 131594924926413, 3903, 0.96 }, { 137860853790122, 4803, 1.32 }, { 98648952508446, 6219, 1.1 } }) }, -- its own exhaust
+	NSXR = { idle = { 85177465553995, 856, 0.59 }, rev = blend({ { 126217857345577, 2485, 1.2 }, { 71920965390572, 3015, 1.36 }, { 131039560804727, 4403, 1.43 }, { 85276946450632, 5879, 1.36 }, { 88583557679044, 7234, 1.1 } }) }, -- its own exhaust
+	S14R = { idle = { 127493187321413, 996, 0.5 }, rev = blend({ { 78143672374095, 1878, 0.76 }, { 102207505776443, 3030, 0.72 }, { 83953264797283, 3911, 0.78 }, { 76218719517039, 4913, 0.76 }, { 118723715248087, 6072, 0.64 } }) }, -- its own exhaust, an SR20
+	ST185 = { idle = { 124043066161152, 841, 0.64 }, rev = blend({ { 82818407310713, 2214, 0.71 }, { 107865722044901, 3151, 0.57 }, { 80609837896447, 3984, 0.56 }, { 73559381797923, 5094, 0.61 }, { 105201971638028, 5980, 0.54 } }) }, -- its own exhaust; the idle is the EVO6's (the other sound file in its mod has the EVO6's recordings)
 }
 -- These have the same recordings for foot down and foot off, as in their mods. Plugins/Sounds makes them duller with the foot off
-for _, id in { "DE5", "GT86", "FD3S", "EVO4", "EVO3", "GC8", "A90", "S2K", "R34C", "FC3S", "MRS" } do
+for _, id in { "DE5", "GT86", "FD3S", "EVO4", "EVO3", "GC8", "A90", "S2K", "R34C", "FC3S", "MRS", "EVO6", "NSXR", "S14R", "ST185" } do
 	cars[id].release = cars[id].rev
 end
 cars.VB = cars.GC8 -- also a Subaru flat four with a turbo. The WRX's own mod has only a recording from inside
@@ -100,5 +105,13 @@ local function v10(high: { any }): any
 end
 cars.R8 = v10({ { 137128588881911, 5252, 0.82 }, { 104739046294955, 6610, 0.96 }, { 93631015393029, 8007, 1.04 } })
 cars.HURA = v10({ { 117262977848650, 4694, 1.07 }, { 121776482134150, 6677, 1.4 }, { 94485110616427, 7518, 1.11 } })
+
+-- THE CARS OF THE LAND WAR (31 Dec 2026). A80, EVO6, NSXR, S14R and ST185 have their own, above
+cars.SW20 = cars.ST185 -- the same engine, Toyota's 3S-GTE. Its own mod has names in the style of Kunos
+cars.FN2 = cars.S2K -- also a Honda with four cylinders, high revs and no turbo. Nothing in its mod says which recording is the exhaust
+cars.R34S = cars.R34C -- the same straight six
+cars.C992 = cars.NSXR -- also six cylinders without a turbo that fire evenly. It revs to 9,000: the top recording plays 1.24 times as fast there. Its own mod is "Decrypted"
+-- A V12 fires 1.2 times as often as a V10: the R8's recordings, played as much faster. Its own mod only has a V8 heard from inside
+cars.DBS = { idle = faster(cars.R8.idle, 1.05), rev = allFaster(cars.R8.rev, 1.2), release = allFaster(cars.R8.release, 1.2), limiter = cars.R8.limiter }
 
 return cars
