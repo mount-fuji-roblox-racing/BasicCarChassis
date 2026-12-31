@@ -55,7 +55,28 @@ return {
 				assert(most < 30, `{id} slides {most} deg from {kmh} km/h`)
 			end
 		end
-		assert(flat("GTR", 40, 0) > 60 and flat("A90", 80, 0) > 60, "without it they do: that is what this is for")
+		assert(flat("GTR", 40, 0) > 60 and flat("FD3SK", 40, 0) > 60, "without it they do: that is what this is for")
+	end,
+	["the Supra A90 slides no further than the touge RX-7, whose tyres it has: gas in a bend, handbrake, brakes in a bend"] = function()
+		local function handbrake(id: string): number
+			local w, most = make(id, 70, 1), 0
+			for i = 1, 120 do
+				local pull = i < 24
+				w:step({ throttle = if pull then 0 else 0.8, brake = 0, steer = if pull then 1 else 0.3, handbrake = pull }, 60)
+				most = math.max(most, math.abs(w:slip()))
+			end
+			return most
+		end
+		local function brakes(id: string): number
+			local w = make(id, 100, 1)
+			w:run(1, { throttle = 0.5, steer = 0.5 })
+			w:run(1.2, { throttle = 0, brake = 1, steer = 0.5 })
+			return math.abs(w:slip())
+		end
+		for name, slide in { gas = function(id) return flat(id, 80, 1) end, handbrake = handbrake, brakes = brakes } :: { [string]: (string) -> number } do
+			local supra, rx7 = slide("A90"), slide("FD3SK")
+			assert(supra < rx7 + 5, `{name}: Supra {supra} deg, RX-7 {rx7} deg`)
+		end
 	end,
 	["on a straight it costs nothing"] = function()
 		for id in cars do
@@ -90,7 +111,7 @@ return {
 	end,
 	-- S15 and S2K have the tyres of the 86s: the GT86 slides 66 deg here
 	["without it: a pull on the handbrake and then full gas is a slide, not a spin, in the four wheel drive cars, the RX-7s and the newest cars"] = function()
-		for id, limit in { EVO3 = 35, EVO4 = 35, GC8 = 35, R35 = 35, FD3S = 60, FD3SK = 60,
+		for id, limit in { EVO3 = 35, EVO4 = 35, GC8 = 35, R35 = 35, FD3S = 60, FD3SK = 60, A90 = 60,
 			R34C = 35, R34Z = 35, NSX = 35, S15 = 75, S2K = 75, F488 = 60, AMV = 60,
 			R8 = 35, HURA = 35, LC5 = 35, M4 = 60, RZ34 = 60, Z33 = 75, FC3S = 75, FD3SR = 60,
 			EVOX = 35, S15S = 75, MRS = 75, GT86S = 75, NA8 = 75,
