@@ -77,6 +77,8 @@ cars.Z33 = cars.R35 -- also a Nissan V6, but the real one has no turbos
 cars.S15S = cars.S15 -- the same car, and the same file in its mod too: a KTM's sounds
 cars.EVOX = cars.EVO3 -- also two litres, four cylinders and a turbo. Its mod is "Decrypted" and says "Sound Mod By: ???": nobody knows whose they are. It revs to 7,600: the top recording plays 1.16 times as fast there
 cars.GT86S = cars.GT86 -- the same flat four: by their revs, the same recordings in its mod too
+cars.SHIO = cars.GT86 -- our own two on the GT86 (31 Dec 2026): the same flat four. ARASHI has a turbo: there is no recording of one yet
+cars.ARASHI = cars.GT86
 cars.NA8 = cars.AE86 -- also a small twin cam with four cylinders in a row and no turbo, up to 7,600. Its own mod has a motorcycle's engine
 -- Also a V8 with two turbos. This one revs higher and fires evenly: the same recordings, played 18 % faster
 local function faster(sound: any, times: number): any

@@ -49,6 +49,9 @@ local SIZES = { AE86 = { 1.418, 1.413, 2.4, 0.292, 0.7 }, EK9 = { 1.451, 1.448, 
 	SW20 = { 1.470, 1.450, 2.390, 0.314, 0.7 },
 	DBS = { 1.564, 1.595, 2.743, 0.348, 0.7 },
 	ST185 = { 1.510, 1.521, 2.525, 0.290, 0.7 },
+	-- our own two on the GT86, 31 December: its wheels
+	SHIO = { 1.507, 1.507, 2.572, 0.313, 0.7 },
+	ARASHI = { 1.507, 1.507, 2.572, 0.313, 0.7 },
 }
 
 local function sideways(id: string, kmh: number, angle: number, yaw: number, upgraded: boolean, guard: number?): (number, any)

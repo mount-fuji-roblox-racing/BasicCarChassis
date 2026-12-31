@@ -45,6 +45,8 @@ return {
 	EVOX = { seat = Vector3.new(1.31, 0.47, -0.19), nose = -8.63, screen = -4.30, bonnet = 3.51, roof = 5.14, wheel = 3.88, wheelZ = -1.74 },
 	S15S = { seat = Vector3.new(1.36, 0.21, 0.70), nose = -8.47, screen = -3.32, bonnet = 3.04, roof = 4.44, wheel = 3.38, wheelZ = -0.85 },
 	MRS = { seat = Vector3.new(1.28, 0.09, 0.21), nose = -7.47, screen = -3.43, bonnet = 3.04, roof = 4.34, wheel = 3.30, wheelZ = -1.34 },
+	SHIO = { seat = Vector3.new(1.32, 0.29, 0.90), nose = -8.01, screen = -3.19, bonnet = 3.20, roof = 4.67, wheel = 3.63, wheelZ = -0.66 },
+	ARASHI = { seat = Vector3.new(1.32, 0.29, 0.90), nose = -8.16, screen = -3.19, bonnet = 3.20, roof = 4.67, wheel = 3.63, wheelZ = -0.66 },
 	GT86S = { seat = Vector3.new(1.32, 0.33, 0.88), nose = -8.29, screen = -3.19, bonnet = 3.20, roof = 4.67, wheel = 3.62, wheelZ = -0.68 },
 	NA8 = { seat = Vector3.new(1.32, -0.02, 1.16), nose = -7.29, screen = -2.30, bonnet = 3.08, roof = 4.37, wheel = 3.39, wheelZ = -0.40 },
 	A80 = { seat = Vector3.new(1.28, 0.13, 1.21), nose = -8.58, screen = -2.74, bonnet = 3.29, roof = 4.56, wheel = 3.58, wheelZ = -0.35 },
