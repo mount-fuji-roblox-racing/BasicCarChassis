@@ -17,7 +17,7 @@ return CarSpecs.make({
 	-- FEEL: the owner's setup for the Arashi, but its tyres halfway between the Arashi's and the GT86's (31 December 2026)
 	own = {
 		efficiency = 1, -- all of the engine reaches the road. The others: 0.85
-		grip = 0.844, -- the menu shows 114 % with every tyre upgrade (1.35 times as much). "Tarmac drift": 0.8, shown as 108 %
+		grip = 0.844, -- the menu shows 114 % with the owner's upgrades and crew (1.35 times as much). "Tarmac drift": 0.8, shown as 108 %
 		tyreNumbers = {
 			front = { grip = 0.88 },
 			rear = { grip = 0.88, side = 0.89 },

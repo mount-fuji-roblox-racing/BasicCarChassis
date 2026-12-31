@@ -17,7 +17,7 @@ return CarSpecs.make({
 	-- FEEL: the setup the owner found while driving, from "Tarmac drift" (31 December 2026)
 	own = {
 		efficiency = 1, -- all of the engine reaches the road. The others: 0.85
-		grip = 0.889, -- the menu shows 120 % with every tyre upgrade (1.35 times as much). "Tarmac drift": 0.8, shown as 108 %
+		grip = 0.889, -- the menu shows 120 % with the owner's upgrades and crew (1.35 times as much). "Tarmac drift": 0.8, shown as 108 %
 		tyreNumbers = {
 			front = { grip = 0.9 },
 			rear = { grip = 0.9, side = 0.9 },
