@@ -119,6 +119,22 @@ return {
 		end
 		assert(cars.S14R.own.tyreNumbers.front == nil and cars.S14R.own.tyreNumbers.rear.powerLoss > 0.9)
 	end,
+	["our own two on the GT86: the owner's setup, and the Shiokaze's tyres halfway to the GT86's"] = function()
+		local setup = require("../src/Setups")[1].changes
+		local a, s = cars.ARASHI, cars.SHIO
+		for _, car in { a, s } do
+			assert(car.aspiration == "Turbo" and car.boostBar == 0.5 and car.finalDrive == 3.8 and car.own.efficiency == 1)
+			assert(car.power == cars.GT86.power and car.peakTorque == cars.GT86.peakTorque)
+		end
+		near(a.own.grip / setup.grip, 120 / 108, 0.002, "Arashi: grip")
+		near(s.own.grip, (a.own.grip + setup.grip) / 2, 0.001, "Shiokaze: grip")
+		near(a.own.tyreNumbers.rear.side, 0.9, 0, "Arashi: side")
+		near(s.own.tyreNumbers.rear.side, (0.9 + setup.tyreNumbers.rear.side) / 2, 0.001, "Shiokaze: side")
+		for _, axle in { "front", "rear" } do
+			near(a.own.tyreNumbers[axle].grip, 0.9, 0, axle)
+			near(s.own.tyreNumbers[axle].grip, (0.9 + 0.86) / 2, 0.001, axle)
+		end
+	end,
 	["a gutter holds a car 600, 100 or 50 %, and the 86s best"] = function()
 		for name, car in cars do
 			if name ~= "Coupe" then
@@ -126,7 +142,7 @@ return {
 				assert(not car.own or car.own.gutterHold == nil, `{name}: own would hide it`)
 			end
 		end
-		for _, name in { "AE86", "AE86T", "AE86K", "GT86", "GT86S", "GR86", "GC8B" } do near(cars[name].gutterHold, 6, 0, name) end
+		for _, name in { "AE86", "AE86T", "AE86K", "GT86", "GT86S", "SHIO", "ARASHI", "GR86", "GC8B" } do near(cars[name].gutterHold, 6, 0, name) end
 		near(cars.GC8.gutterHold, 1, 0, "the Impreza that is not a boss's")
 		near(cars.GTR.gutterHold, 0.5, 0, "GTR")
 	end,

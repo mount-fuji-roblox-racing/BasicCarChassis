@@ -109,6 +109,7 @@ return {
 		w:run(2, { throttle = 0.3, steer = 0 })
 		near(w.car.playing, 0, 0, "s")
 	end,
+	-- Not SHIO and ARASHI: with the owner's own setup for them (31 December 2026) they do spin here
 	-- S15 and S2K have the tyres of the 86s: the GT86 slides 66 deg here
 	["without it: a pull on the handbrake and then full gas is a slide, not a spin, in the four wheel drive cars, the RX-7s and the newest cars"] = function()
 		for id, limit in { EVO3 = 35, EVO4 = 35, GC8 = 35, R35 = 35, FD3S = 60, FD3SK = 60, A90 = 60,

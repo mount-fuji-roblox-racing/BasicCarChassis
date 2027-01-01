@@ -49,6 +49,8 @@ return {
 	S15S = { Bonnet = Vector3.new(-1.36, 3.28, -4.38), Bumper = Vector3.new(-1.36, 1.34, -9.52), Inside = Vector3.new(0.00, 3.58, -0.51) },
 	MRS = { Bonnet = Vector3.new(-1.28, 3.39, -3.99), Bumper = Vector3.new(-1.28, 1.46, -8.03), Inside = Vector3.new(0.00, 3.60, -0.51) },
 	GT86S = { Bonnet = Vector3.new(-1.32, 3.32, -4.42), Bumper = Vector3.new(-1.32, 1.22, -9.52), Inside = Vector3.new(0.00, 3.69, -0.51) },
+	SHIO = { Bonnet = Vector3.new(-1.32, 3.36, -4.44), Bumper = Vector3.new(-1.32, 1.26, -9.26), Inside = Vector3.new(0.00, 3.73, -0.51) },
+	ARASHI = { Bonnet = Vector3.new(-1.32, 3.36, -4.44), Bumper = Vector3.new(-1.32, 1.26, -9.40), Inside = Vector3.new(0.00, 3.73, -0.51) },
 	NA8 = { Bonnet = Vector3.new(-1.32, 3.55, -3.81), Bumper = Vector3.new(-1.32, 1.57, -8.79), Inside = Vector3.new(0.00, 3.74, -0.51) },
 	A80 = { Bonnet = Vector3.new(-1.28, 3.60, -4.30), Bumper = Vector3.new(-1.28, 1.42, -10.14), Inside = Vector3.new(0.00, 3.78, -0.51) },
 	ST185 = { Bonnet = Vector3.new(-1.25, 3.42, -4.16), Bumper = Vector3.new(-1.25, 1.34, -9.17), Inside = Vector3.new(0.00, 3.78, -0.51) },
