@@ -108,7 +108,9 @@ cars.HURA = v10({ { 117262977848650, 4694, 1.07 }, { 121776482134150, 6677, 1.4 
 
 -- THE CARS OF THE LAND WAR (31 Dec 2026). A80, EVO6, NSXR, S14R and ST185 have their own, above
 cars.SW20 = cars.ST185 -- the same engine, Toyota's 3S-GTE. Its own mod has names in the style of Kunos
-cars.FN2 = cars.S2K -- also a Honda with four cylinders, high revs and no turbo. Its own mod has a full set, but the maker wrote into the file names that nobody should take them
+-- FN2: the S2K's recordings, made sharper by us (more treble, more overtones). Also a Honda with four cylinders, high revs and no turbo. Its own mod has a full set, but the maker wrote into the file names that nobody should take them
+cars.FN2 = { idle = cars.S2K.idle, rev = blend({ { 122591505896259, 2044, 1.73 }, { 126945041042952, 3144, 1.23 }, { 103703612246762, 3993, 1.13 }, { 124958066309549, 4834, 1.1 }, { 124782426218694, 5781, 1.08 }, { 88275993622431, 6997, 1.06 }, { 73701754216556, 8185, 1.07 } }) }
+cars.FN2.release = cars.FN2.rev
 cars.R34S = cars.R34C -- the same straight six
 -- C992: its own exhaust, a flat six. Its mod is "Decrypted" and does not say whose recordings they are. The owner listened and decided to use them (31 Dec 2026)
 cars.C992 = { idle = { 93193710071636, 1107, 0.46 }, rev = blend({ { 122811992199923, 2535, 0.9 }, { 79954118505890, 3517, 0.89 }, { 114333758669210, 4555, 1.37 }, { 97727921263073, 5509, 1.16 }, { 123288830429115, 7014, 1.06 }, { 107003084254900, 8505, 0.91 } }), release = blend({ { 88887000611649, 4369, 0.91 }, { 120900502699634, 5173, 0.75 }, { 81341311612499, 6035, 0.88 }, { 83412437312967, 7091, 0.93 }, { 119564281890603, 8524, 0.88 } }) }
