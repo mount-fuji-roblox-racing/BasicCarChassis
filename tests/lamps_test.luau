@@ -20,4 +20,12 @@ return {
 	["braking in reverse with the lights on: white and bright red together"] = function()
 		assert(Lamps.rear("TailRev", true, true, true) and Lamps.rear("TailBrake", true, true, true) and Lamps.rear("TailRun", true, true, true))
 	end,
+	["the light behind the lamps: dim with the lights on, brighter when braking, and the third one only then"] = function()
+		assert(Lamps.shine("Tail", false, false) == 0 and Lamps.shine("Tail", true, false) > 0)
+		assert(Lamps.shine("Tail", true, true) > 2 * Lamps.shine("Tail", true, false) and Lamps.shine("Tail", false, true) == Lamps.shine("Tail", true, true))
+		for _, name in { "Third", "ThirdInside" } do
+			assert(Lamps.shine(name, true, false) == 0 and Lamps.shine(name, true, true) > 0, name)
+		end
+		assert(Lamps.shine("ThirdInside", true, true) < Lamps.shine("Third", true, true), "behind the window it is dimmer")
+	end,
 }
