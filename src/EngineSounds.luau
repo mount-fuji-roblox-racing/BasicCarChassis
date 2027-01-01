@@ -108,9 +108,10 @@ cars.HURA = v10({ { 117262977848650, 4694, 1.07 }, { 121776482134150, 6677, 1.4 
 
 -- THE CARS OF THE LAND WAR (31 Dec 2026). A80, EVO6, NSXR, S14R and ST185 have their own, above
 cars.SW20 = cars.ST185 -- the same engine, Toyota's 3S-GTE. Its own mod has names in the style of Kunos
-cars.FN2 = cars.S2K -- also a Honda with four cylinders, high revs and no turbo. Nothing in its mod says which recording is the exhaust
+cars.FN2 = cars.S2K -- also a Honda with four cylinders, high revs and no turbo. Its own mod has a full set, but the maker wrote into the file names that nobody should take them
 cars.R34S = cars.R34C -- the same straight six
-cars.C992 = cars.NSXR -- also six cylinders without a turbo that fire evenly. It revs to 9,000: the top recording plays 1.24 times as fast there. Its own mod is "Decrypted"
+-- C992: its own exhaust, a flat six. Its mod is "Decrypted" and does not say whose recordings they are. The owner listened and decided to use them (31 Dec 2026)
+cars.C992 = { idle = { 93193710071636, 1107, 0.46 }, rev = blend({ { 122811992199923, 2535, 0.9 }, { 79954118505890, 3517, 0.89 }, { 114333758669210, 4555, 1.37 }, { 97727921263073, 5509, 1.16 }, { 123288830429115, 7014, 1.06 }, { 107003084254900, 8505, 0.91 } }), release = blend({ { 88887000611649, 4369, 0.91 }, { 120900502699634, 5173, 0.75 }, { 81341311612499, 6035, 0.88 }, { 83412437312967, 7091, 0.93 }, { 119564281890603, 8524, 0.88 } }) }
 -- A V12 fires 1.2 times as often as a V10: the R8's recordings, played as much faster. Its own mod only has a V8 heard from inside
 cars.DBS = { idle = faster(cars.R8.idle, 1.05), rev = allFaster(cars.R8.rev, 1.2), release = allFaster(cars.R8.release, 1.2), limiter = cars.R8.limiter }
 
